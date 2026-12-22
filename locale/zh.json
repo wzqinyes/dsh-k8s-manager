@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Kubernetes 管理器",
+    "description": "通过自定义 kubeconfig 将 DeepSeek Harness 连接到 Kubernetes 集群。提供基于 kubectl 的 k8s_* 工具：集群状态、资源查看、日志、事件、指标、原始 API 读取、apply、patch、delete、scale、rollout、wait，以及默认关闭的 exec；另提供 Kubernetes 侧栏页面，用于按需刷新的集群概览和连接设置。DSH 宿主机需安装 kubectl；请在 Kubernetes 页面配置 kubeconfig、上下文、kubectl 路径和安全开关。"
+  }
+}

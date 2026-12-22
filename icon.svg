@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
+  <defs>
+    <linearGradient id="dsh-k8s-shell" x1="8" y1="4" x2="29" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4a9ada"/>
+      <stop offset="1" stop-color="#28639e"/>
+    </linearGradient>
+  </defs>
+  <path d="M18 2.9 31.1 10.4v15.2L18 33.1 4.9 25.6V10.4Z" fill="url(#dsh-k8s-shell)"/>
+  <path d="M18 5.9 28.5 12v12L18 30.1 7.5 24V12Z" fill="#173f67" opacity=".55"/>
+  <path d="M18 10.4 11.1 24.3M18 10.4l6.9 13.9M12.6 22.9h10.8" fill="none" stroke="#d9f1ff" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="18" cy="9.9" r="2.45" fill="#f7fcff"/>
+  <circle cx="11.2" cy="24.8" r="2.45" fill="#f7fcff"/>
+  <circle cx="24.8" cy="24.8" r="2.45" fill="#f7fcff"/>
+  <circle cx="18" cy="18.1" r="2.05" fill="#8ed8ff"/>
+</svg>

@@ -1,0 +1,193 @@
+# dsh-k8s-manager
+
+**DeepSeek Harness（DSH）的 Kubernetes 管理器插件。** 配置 kubeconfig 后，DSH 可以通过基于 kubectl 的智能体工具查看并操作 Kubernetes 集群；侧栏还提供 Kubernetes 页面，用于配置连接、按需查看集群概览和 Pod 日志。
+
+[English](README.md) | 中文
+
+## 功能
+
+- **14 个智能体工具**：`k8s_status`、`k8s_get`、`k8s_describe`、`k8s_logs`、`k8s_events`、`k8s_top`、`k8s_api`、`k8s_apply`、`k8s_patch`、`k8s_delete`、`k8s_scale`、`k8s_rollout`、`k8s_wait`，以及默认关闭的 `k8s_exec`。
+- **Kubernetes 侧栏页面**：显示连接状态、上下文、API 服务器、节点就绪情况、Deployment、Pod、命名空间筛选、Pod 日志；提供 kubeconfig 路径、上下文、kubectl 路径、默认命名空间、安全开关和限额表单。
+- **通用 kubeconfig 支持**：客户端证书、Bearer Token、exec 凭据插件、云厂商 SSO 等由 kubectl 原生处理，插件自身不会打开或复制 kubeconfig 文件。
+- **无需构建、无硬编码集群**：Host 端只使用 Node 内置模块和 kubectl；浏览器端是普通 React 模块，只依赖少量 DSH API。
+
+## 前提条件
+
+| 条件 | 说明 |
+| --- | --- |
+| DSH | 0.3.x；本版本在 DSH `0.3.0-rc.3` 的 Web/Desktop 上验证 |
+| `kubectl` | 安装在 **DSH 宿主机**（运行 DSH 的机器，不一定是浏览器所在机器）。Windows 请使用真正的 `kubectl.exe`；出于安全考虑，插件不会执行 `.cmd` / `.bat` 包装脚本。 |
+| Kubernetes 访问权限 | DSH 宿主机可读的 kubeconfig 文件、可访问 API 服务器的网络，以及完成对应操作所需的 RBAC 权限 |
+| 可选 | `metrics-server` 用于 `k8s_top`；访问托管集群时 kubeconfig 中有效的 exec 凭据插件 |
+
+## 安装
+
+### 在 DSH 的插件页面安装
+
+1. 打开 DSH 侧栏的 **Plugins**（插件）。
+2. 点击 **Add plugin**，安装本包（发布后可直接输入包名），或选择本地 `dsh-k8s-manager` 目录 / 打包生成的 tarball。
+3. 如未自动启用，请启用 **Kubernetes 管理器**。
+4. 如果 DSH 提示需要重启（新链接的本地目录常见），重启一次 DSH。以干净配置启动时，启用的 bundle 会在启动阶段正常加载。
+
+### 命令行安装
+
+```sh
+# 发布后从 npm 安装：
+dsh plugin --profile <profile> add dsh-k8s-manager
+
+# 或从本地目录 / tarball 安装：
+dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager
+dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager-0.1.0.tgz
+```
+
+然后启动或重启对应 profile 的 DSH，打开侧栏的 **Kubernetes**。
+
+## 配置
+
+打开侧栏 **Kubernetes**，展开 **连接设置**。
+
+| 设置 | 配置键 | 填写说明 |
+| --- | --- | --- |
+| Kubeconfig 路径 | `kubeconfig` | DSH 宿主机上的 kubeconfig 文件路径。留空依次尝试 `KUBECONFIG`、`~/.kube/config`。支持 `~/`；相对路径按宿主机用户主目录解析。 |
+| 上下文 | `context` | kube context 名称。留空则使用 kubeconfig 的 `current-context`。下拉列表来自已保存的 kubeconfig。 |
+| kubectl 可执行文件 | `kubectlPath` | `kubectl` / `kubectl.exe` 的完整路径，或 PATH 中的命令名；留空自动查找。Windows 请填 `kubectl.exe`，批处理包装器会被拒绝。 |
+| 默认命名空间 | `namespace` | 当带命名空间的工具调用未明确指定 namespace 时使用。留空沿用 kubeconfig 的默认值。 |
+| 允许修改集群 | `allowMutations` | 默认开启。关闭后进入只读模式：`apply`、`patch`、`delete`、`scale`、rollout 变更和 `exec` 都会被阻止；dry-run 仍然可用。 |
+| 允许 k8s_exec | `allowExec` | 默认关闭。开启后允许在 Pod 容器内运行非交互命令；仍要求允许修改集群。 |
+| 超时（秒） | `timeoutSeconds` | 单次 kubectl 操作 5–300 秒，默认 30。支持的工具可单独传入 `timeoutSeconds`。 |
+| 最大输出（字节） | `maxOutputBytes` | 单次工具调用返回 4096–262144 字节，默认 65536。 |
+
+点击 **保存并测试** 后，配置立即保存并刷新连接、上下文和概览。配置保存在 DSH profile 中，对下一次工具调用生效。页面不会显示 kubeconfig 内容，插件也不会解析或保存 kubeconfig 正文。
+
+也可以把配置写进 profile patch：
+
+```yaml
+- id: dsh-k8s-manager
+  name: dsh-k8s-manager
+  config:
+    kubeconfig: ~/.kube/config
+    context: ''
+    kubectlPath: kubectl
+    namespace: ''
+    allowMutations: true
+    allowExec: false
+    timeoutSeconds: 30
+    maxOutputBytes: 65536
+```
+
+### 多集群
+
+一个 profile 同一时刻使用一个 kubeconfig/context。要切换集群，请在页面把 **Kubeconfig 路径** 改成另一个 kubeconfig，和/或选择另一个上下文。同一 kubeconfig 中的多个上下文完全支持。
+
+## 在对话中使用
+
+直接向 DSH 提出自然语言请求即可，模型能看到 `k8s_*` 工具；连接配置完成后，不打开 Kubernetes 页面也能操作。
+
+- “检查 Kubernetes 连接并列出节点。”
+- “列出所有非 Running 的 Pod，按命名空间显示。”
+- “读取 Pod `api-7f9c…` 最近 200 行日志，带时间戳。”
+- “应用这份 manifest，然后等待 Deployment rollout 完成。”
+- “先把 `prod` 命名空间中 `deployment/web` 扩到 3 个副本并做 server dry-run 预览，再正式执行。”
+- “把 `config` ConfigMap 里的 `LOG_LEVEL` 改成 `debug`。”
+- “重启 `worker` Deployment 并报告 rollout 状态。”
+- “先用 server dry-run 预览删除失败的 Job；确认目标正确后再删除。”
+
+参数由模型填写，插件负责严格校验并返回 kubectl 结果。修改/破坏性工具应只用于用户明确要求的操作。
+
+## 工具参考
+
+所有工具都使用已配置的 kubeconfig/context。“写操作”表示 `dryRun` 为 `none` 时需要 `allowMutations`；`k8s_exec` 额外需要 `allowExec`。
+
+| 工具 | 类型 | 用途与主要参数 |
+| --- | --- | --- |
+| `k8s_status` | 只读 | 连接报告：生效上下文、API 服务器、服务端/客户端版本、可用上下文、节点就绪情况和当前安全设置。连接不可达时不会抛错，适合首先诊断。 |
+| `k8s_get` | 只读 | 等价 `kubectl get`：`resource`（内置资源或 CRD 类型）、可选 `name`、`namespace`、`allNamespaces`、`selector`、`fieldSelector`、`output`（`table`/`wide`/`name`/`json`/`yaml`/`jsonpath`/`custom-columns`）以及后两种格式的 `expression`。 |
+| `k8s_describe` | 只读 | 等价 `kubectl describe`；`name` 与 `selector` 至少提供一项。 |
+| `k8s_logs` | 只读 | 获取 Pod 或 `TYPE/NAME` 目标的有界日志快照：`container`、`tailLines`（1–5000，默认 200）、`sinceSeconds`、`timestamps`、`previous`、`allContainers`、`prefix`。输出截断时保留最近的日志行；不支持 follow 流式输出。 |
+| `k8s_events` | 只读 | 按 `lastTimestamp` 排序的近期事件；`namespace` 或 `allNamespaces`，及 `warningsOnly`。 |
+| `k8s_top` | 只读 | Metrics API 用量：`nodes` 或 `pods`；可选 `name`、`namespace`、`allNamespaces`、`containers`、`sortBy=cpu|memory`。需要 metrics-server。 |
+| `k8s_api` | 只读 | 通过 `kubectl get --raw` 发起原始 GET：`/version`、`/readyz?verbose`、发现路径、Metrics API、CRD 子资源等。路径必须以 `/` 开头，无写操作。API 服务器代理路径和流式子资源（`proxy`、`portforward`、`exec`、`attach`）会被拒绝，避免“只读”GET 到达带副作用的集群内端点。 |
+| `k8s_apply` | 写 | 通过 stdin 应用 YAML/JSON 多文档 `manifest`：`serverSide`、`fieldManager`、`forceConflicts`（仅 server-side）、`dryRun=none|client|server`。 |
+| `k8s_patch` | 写 | 对单个资源应用 JSON/YAML `patch`：`type=strategic|merge|json`、`dryRun`。补丁写入私有临时文件，不放在命令行里。 |
+| `k8s_delete` | 破坏性 | 必须提供明确的 `name` 删除单个对象；没有 selector、批量、逗号多类型、`all` 或 `--all` 模式。选项：`namespace`、`dryRun`、`ignoreNotFound`、`wait`。Kubernetes 垃圾回收可能级联删除被拥有者引用的从属对象（Namespace 删除其内容、Deployment 删除其 ReplicaSet/Pod、CRD 删除其自定义资源），不确定时请先用 dry-run 预览目标。 |
+| `k8s_scale` | 写 | 设置 `replicas`（0–10000），支持带 scale 子资源的资源；`dryRun`。若 HPA 管理该负载，副本数可能被覆盖。 |
+| `k8s_rollout` | 混合 | `action=status|history|restart|undo|pause|resume`；`revision` 用于 history/undo；`timeoutSeconds`。只读模式下仅 status/history 可用。 |
+| `k8s_wait` | 只读 | `kubectl wait`，`condition` 如 `condition=Available`、`condition=Ready`；必须提供 `name` 或 `selector` 中的一个；由 `timeoutSeconds` 限制等待时间。 |
+| `k8s_exec` | 需显式开启 | 非交互 `kubectl exec`，`command` 为 argv 数组，可选 `container`。无 TTY、无 stdin。只有 `allowExec` 且允许修改集群时才可用。 |
+
+每次调用都有进程超时（由 `timeoutSeconds` 加短暂终止宽限计算）。错误信息会针对常见 kubectl 失败给出可操作提示：API 不可达、TLS、kubeconfig、上下文、RBAC、CRD 不存在、metrics-server 等。工具输出受 `maxOutputBytes` 限制（`k8s_status` 报告超过该上限时截断；`k8s_logs` 保留最新日志行）。
+
+## 安全模型
+
+- **Kubeconfig 留在 kubectl 一侧。** 插件只检查文件是否存在并通过 `--kubeconfig` 传给 kubectl；插件不会直接打开该文件，也不会返回其内容。页面只展示由 kubectl 选取的连接元数据（上下文、集群名、API 服务器）。工具结果也不会回显原始 kubectl 参数。
+- **无 shell 命令注入面。** 直接以可执行文件 + argv 方式启动 kubectl，从不经过 shell。resource、name、namespace、container、selector、patch、manifest 均先校验。Windows 下拒绝执行 `.cmd` / `.bat` 包装器。
+- **调用有界。** 每次 kubectl 进程都有运行时限，stdout/stderr 按配置字节上限收集。日志保留最新行；其他模式保留开头并明确报告截断。
+- **写操作与 exec 双重门禁。** `allowMutations` 可一键只读（仍允许 dry-run）；`allowExec` 单独默认关闭，且需要同时开启允许修改。`k8s_delete` 必须提供单个明确对象名，不提供 selector/批量/`all` 模式；但对带 ownerReference 的资源（Namespace、Deployment、CRD 等）删除时，Kubernetes 仍会按规则级联回收从属对象。`k8s_patch` 与 `k8s_apply` 是显式/声明式操作。
+- **Kubernetes Secret 仍是数据。** 有读权限的 kubeconfig 可通过 `k8s_get` 或 `k8s_api` 读到 Secret 值；插件不会对任意 Kubernetes Secret 内容脱敏。请配合 RBAC 与只读模式使用，除非确有需要，不要让智能体读取 Secret。
+- **侧栏路由只读且仅限所有者。** `/api/dsh-k8s-manager/overview`、`/contexts`、`/logs` 注册在 DSH 已认证连接上；DSH 只允许所有者连接并拒绝跨站/非所有者访问。这些路由只读取，不修改配置或集群；配置保存走 DSH 自带的设置表单。
+- **无遥测、无第三方网络调用。** 请求只发往 kubeconfig 指定的 API 服务器，以及 DSH 宿主机上的本地页面路由。
+
+## 限制
+
+- DSH 宿主机必须安装 `kubectl`；插件不内置 Kubernetes 客户端库，也不安装 kubectl。
+- 页面不支持直接粘贴 kubeconfig **内容**；文件必须存在于 DSH 宿主机。切换集群请修改路径。
+- 不支持日志 follow 流、port-forward、交互式 exec/attach、节点 drain/cordon 辅助命令、Helm/Kustomize 渲染，也不支持任意原始 API 写操作。这是 v0.1 的有意范围；常见只读操作和上表中的写操作均已覆盖。
+- 事件排序与 apply 顺序遵循 kubectl 的行为。特别注意：**新建 Namespace** 和该命名空间下的资源（ConfigMap、Deployment 等）放在同一次 `k8s_apply` 中可能报 “namespace not found”；请先 apply Namespace，再 apply 其余资源。
+- 侧栏概览会获取所选范围的 Pod 与 Deployment；其内部 JSON 读取有上限（节点 4 MiB、Pod/Deployment 8 MiB、命名空间 128 KiB），所有表格最多显示 250 行。超大集群可能超过这些上限；请选择命名空间或改用带 selector / JSONPath 的 `k8s_get`。
+- `k8s_top` 依赖正常工作的 `metrics-server`；托管集群的准入策略可能限制 `k8s_api` 路径或 exec。
+- 每个 DSH profile 同一时刻使用一个连接（kubeconfig/context）。kubeconfig 中角色变更在下次 kubectl 调用生效；上下文列表需重新加载或保存设置后刷新。
+- 新链接的本地插件目录可能需要重启 DSH 才能发布新的运行时映射；干净 profile 中从 registry/tarball 安装的插件可在启动时正常加载。
+
+## 故障排查
+
+| 现象 | 检查项 |
+| --- | --- |
+| “kubectl … is a Windows batch wrapper” | 把 **kubectl 可执行文件** 设为真正的 `kubectl.exe`。 |
+| “Could not find kubectl on PATH” | 安装 kubectl，或在 Kubernetes 页面填写完整路径。 |
+| “Kubeconfig file not found” | 使用 DSH 宿主机上存在的路径；`~/` 与相对路径按用户主目录解析。也可留空以使用 `KUBECONFIG` / `~/.kube/config`。 |
+| “Kubernetes is not configured yet” | 打开 Kubernetes 页面保存 kubeconfig 路径，或给 DSH 宿主机进程设置 `KUBECONFIG`。 |
+| API 服务器不可达 | 检查 kubeconfig 中 server 地址、VPN/网络、防火墙和集群是否运行。`k8s_status` 会分别报告服务器地址与服务端版本。 |
+| “Forbidden” / RBAC | kubeconfig 身份权限不足；检查 Role/RoleBinding 或 ClusterRole/ClusterRoleBinding。 |
+| 上下文不存在 | 清空 **上下文** 使用 `current-context`，或重新加载后在下拉框选择已有上下文。 |
+| `k8s_top` 提示 Metrics API 不可用 | 安装/修复 `metrics-server`；其他工具不依赖它。 |
+| `k8s_exec` 提示已禁用 | 打开 **允许 k8s_exec** 与 **允许修改集群** 并保存。 |
+| 写操作提示只读模式 | 打开 **允许修改集群**；只读模式下仍可使用 dry-run。 |
+| 设置区提示不可用 | 插件/界面尚未在当前窗口激活。在插件页启用后重新打开页面；本地链接安装可能需要重启 DSH。 |
+| 本地安装后设置没有出现 | DSH 可能需要重启以重新组合 profile；重启后重新打开侧栏入口。 |
+
+## 开发
+
+```sh
+npm install --ignore-scripts
+npm test                  # 单元测试 + 客户端模块测试，不需要集群
+npm run check:package     # 清单、元数据、本地路径扫描、实际 npm 包文件清单
+
+# 实时集成测试：会创建并删除自己的测试命名空间
+K8S_TEST_KUBECONFIG=/path/to/kubeconfig K8S_TEST_KUBECTL=/path/to/kubectl.exe npm run test:integration
+```
+
+集成测试默认镜像为 `busybox:1.36`，可通过 `K8S_TEST_IMAGE` 覆盖；设置 `K8S_TEST_METRICS=1` 可额外验证 `k8s_top`。请勿对生产集群运行集成测试：它会在临时命名空间内创建和删除 Deployment 等资源。
+
+### 目录
+
+| 文件 | 作用 |
+| --- | --- |
+| [`index.js`](index.js) | Host 入口：导出 `Config`、`name`、`inject`、`apply`；注册工具、设置展示策略与页面路由 |
+| [`src/config.js`](src/config.js) | 实时 Schemastery Config（全部 volatile）与配置规范化 |
+| [`src/kubectl.js`](src/kubectl.js) | kubectl 查找、kubeconfig 选择、有界执行、输出格式化 |
+| [`src/tools.js`](src/tools.js) | 14 个面向模型的工具定义与命令构造 |
+| [`src/cluster.js`](src/cluster.js) | 连接诊断、状态报告、概览归约、页面日志读取 |
+| [`src/routes.js`](src/routes.js) | `/api/dsh-k8s-manager/` 下三个只读同源路由 |
+| [`src/validate.js`](src/validate.js) | 参数校验与 Kubernetes 名称规则 |
+| [`src/errors.js`](src/errors.js) | 错误类型与常见 kubectl 失败提示 |
+| [`client.js`](client.js) | 浏览器模块：侧栏入口、Kubernetes 页面、设置表单、日志面板 |
+| [`locale/en.json`](locale/en.json)、[`locale/zh.json`](locale/zh.json) | 插件管理器元数据（标题/描述） |
+| [`docs/PUBLISHING.md`](docs/PUBLISHING.md) | 发布与插件市场提交清单 |
+
+## 兼容性与版本
+
+`engines.dsh` 为 `^0.3.0-rc.3`（DSH 0.3 系列，含当前 rc）。Host 端仅依赖 Node 内置模块，并把 `@deepseek-ai/schemastery` 声明为 peer（由 DSH 运行时提供）；浏览器端使用 DSH 提供的 `react`，不导入 DSH 客户端 UI 包。无需构建步骤。
+
+## 许可证
+
+[MIT](LICENSE)。本插件是独立社区插件，不是 Kubernetes 或 DeepSeek 官方产品。Kubernetes 与 kubectl 是其各自所有者的商标。

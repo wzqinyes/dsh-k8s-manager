@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Kubernetes manager",
+    "description": "Connect DeepSeek Harness to a Kubernetes cluster with a kubeconfig you choose. Adds kubectl-backed k8s_* tools for cluster status, resources, logs, events, metrics, raw API reads, apply, patch, delete, scale, rollout, wait, and opt-in exec, plus a Kubernetes sidebar page with a refreshable cluster overview and connection settings. Requires kubectl on the DSH host; configure the kubeconfig, context, kubectl path, and safety switches on the Kubernetes page."
+  }
+}

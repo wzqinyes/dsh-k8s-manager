@@ -1,0 +1,74 @@
+{
+  "name": "dsh-k8s-manager",
+  "version": "0.1.0",
+  "description": "Manage Kubernetes clusters from DeepSeek Harness: kubectl-backed agent tools and a cluster overview page with configurable kubeconfig, context, and safety limits.",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "kubernetes",
+    "k8s",
+    "kubectl",
+    "cluster-management",
+    "devops"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "src",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "assets",
+    "docs",
+    "README.md",
+    "README.zh.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "SECURITY.md"
+  ],
+  "engines": {
+    "node": ">=22",
+    "dsh": "^0.3.0-rc.3"
+  },
+  "scripts": {
+    "test": "node --test tests/unit.test.mjs tests/client.test.mjs",
+    "test:integration": "node --test tests/integration.test.mjs",
+    "test:all": "node --test tests/unit.test.mjs tests/client.test.mjs tests/integration.test.mjs",
+    "check:package": "node scripts/check-package.mjs"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/schemastery": "^3.20.1"
+  },
+  "devDependencies": {
+    "@deepseek-ai/schemastery": "^3.20.1"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    }
+  }
+}

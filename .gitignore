@@ -1,0 +1,10 @@
+node_modules/
+*.tgz
+coverage/
+.smoke*
+.debug*
+.client-check*
+.pack*
+*.local
+.env
+.env.*
