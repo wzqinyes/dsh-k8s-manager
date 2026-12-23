@@ -4,6 +4,8 @@
 
 English | [中文](README.zh.md)
 
+Repository: [wzqinyes/dsh-k8s-manager](https://github.com/wzqinyes/dsh-k8s-manager) · [Issues](https://github.com/wzqinyes/dsh-k8s-manager/issues)
+
 ## What you get
 
 - **14 agent tools** — `k8s_status`, `k8s_get`, `k8s_describe`, `k8s_logs`, `k8s_events`, `k8s_top`, `k8s_api`, `k8s_apply`, `k8s_patch`, `k8s_delete`, `k8s_scale`, `k8s_rollout`, `k8s_wait`, and opt-in `k8s_exec`.

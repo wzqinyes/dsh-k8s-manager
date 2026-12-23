@@ -13,6 +13,15 @@
     "devops"
   ],
   "license": "MIT",
+  "author": "wzqinyes",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wzqinyes/dsh-k8s-manager.git"
+  },
+  "homepage": "https://github.com/wzqinyes/dsh-k8s-manager#readme",
+  "bugs": {
+    "url": "https://github.com/wzqinyes/dsh-k8s-manager/issues"
+  },
   "type": "module",
   "main": "./index.js",
   "exports": {

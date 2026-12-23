@@ -12,11 +12,11 @@ This document is for the maintainer. It records everything that can be prepared 
 {
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/<owner>/dsh-k8s-manager.git"
+    "url": "git+https://github.com/wzqinyes/dsh-k8s-manager.git"
   },
-  "homepage": "https://github.com/<owner>/dsh-k8s-manager#readme",
-  "bugs": { "url": "https://github.com/<owner>/dsh-k8s-manager/issues" },
-  "author": "<owner>",
+  "homepage": "https://github.com/wzqinyes/dsh-k8s-manager#readme",
+  "bugs": { "url": "https://github.com/wzqinyes/dsh-k8s-manager/issues" },
+  "author": "wzqinyes",
   "private": false
 }
 ```
@@ -82,17 +82,17 @@ Confirm in that clean profile:
 The in-app market (`dshmarket`) reads the curated [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) registry. It is a **pull request** submission; an issue is not accepted. The repository's own README is not the catalog.
 
 1. Fork `awesome-dsh-plugin/awesome-dsh-plugin`.
-2. Add **one new file only**: `data/plugins/<owner>__dsh-k8s-manager.yml`, following [the contributing guide](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/contributing.md). Do not edit generated READMEs or unrelated entries. A PR can add at most three entries.
-3. Copy [`market-entry.yml`](market-entry.yml), replace `<owner>` and the description with the final facts, and omit `npm` fields (the catalog derives them). If the plugin is renamed/scoped, use the final GitHub repo name and package.
-4. Open the PR using the repository's PR template. Typical title: `Add <owner>/dsh-k8s-manager`.
+2. Add **one new file only**: `data/plugins/wzqinyes__dsh-k8s-manager.yml`, following [the contributing guide](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/contributing.md). Do not edit generated READMEs or unrelated entries. A PR can add at most three entries.
+3. Copy [`market-entry.yml`](market-entry.yml), update the description only if the final facts change, and omit `npm` fields (the catalog derives them). If the plugin is renamed/scoped, use the final GitHub repo name and package.
+4. Open the PR using the repository's PR template. Typical title: `Add wzqinyes/dsh-k8s-manager`.
 
 Template:
 
 ```yaml
-url: https://github.com/<owner>/dsh-k8s-manager
-name: <owner>/dsh-k8s-manager
+url: https://github.com/wzqinyes/dsh-k8s-manager
+name: wzqinyes/dsh-k8s-manager
 category: tools
-icon: https://raw.githubusercontent.com/<owner>/dsh-k8s-manager/main/assets/icon-180.png
+icon: https://raw.githubusercontent.com/wzqinyes/dsh-k8s-manager/main/assets/icon-180.png
 description:
   en: 'Kubeconfig-based Kubernetes operations for DeepSeek Harness: 14 kubectl-backed agent tools and a sidebar page for cluster overview, logs, connection settings, and safety limits.'
   zh: '基于 kubeconfig 的 DeepSeek Harness Kubernetes 运维插件：14 个 kubectl 智能体工具，以及用于集群概览、日志、连接设置和安全开关的侧栏页面。'
@@ -110,7 +110,7 @@ The catalog and market pick up merged entries automatically (usually within a da
 ## 5. Market assets
 
 - Package icon (DSH): `icon.svg`.
-- Market card icon (registry): `https://raw.githubusercontent.com/<owner>/dsh-k8s-manager/main/assets/icon-180.png`.
+- Market card icon (registry): `https://raw.githubusercontent.com/wzqinyes/dsh-k8s-manager/main/assets/icon-180.png`.
 - Screenshots: optional. If real captures are added later, put sanitized PNG/WebP files under `docs/screenshots/` and add `screenshots.json` at the repo root (1–8 relative paths or GitHub HTTPS URLs). Do not use screenshots containing local kubeconfig paths, private addresses, tokens, or Secret data. No screenshots are shipped in 0.1.0.
 - Do not add a `tarball:` entry when the npm mapping is available; npm is preferred. A `tarball:` fallback must be on this repository's own GitHub Release.
 

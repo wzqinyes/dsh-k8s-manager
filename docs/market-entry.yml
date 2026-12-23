@@ -1,10 +1,9 @@
-# Template for awesome-dsh-plugin: data/plugins/<owner>__dsh-k8s-manager.yml
-# Replace <owner> everywhere and use the final GitHub repository URL.
+# Ready to copy to awesome-dsh-plugin as data/plugins/wzqinyes__dsh-k8s-manager.yml.
 # Do not add an npm: field; the catalog derives the npm mapping from package.json repository.
-url: https://github.com/<owner>/dsh-k8s-manager
-name: <owner>/dsh-k8s-manager
+url: https://github.com/wzqinyes/dsh-k8s-manager
+name: wzqinyes/dsh-k8s-manager
 category: tools
-icon: https://raw.githubusercontent.com/<owner>/dsh-k8s-manager/main/assets/icon-180.png
+icon: https://raw.githubusercontent.com/wzqinyes/dsh-k8s-manager/main/assets/icon-180.png
 description:
   en: 'Kubeconfig-based Kubernetes operations for DeepSeek Harness: 14 kubectl-backed agent tools and a sidebar page for cluster overview, logs, connection settings, and safety limits.'
   zh: '基于 kubeconfig 的 DeepSeek Harness Kubernetes 运维插件：14 个 kubectl 智能体工具，以及用于集群概览、日志、连接设置和安全开关的侧栏页面。'

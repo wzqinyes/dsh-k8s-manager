@@ -4,6 +4,8 @@
 
 [English](README.md) | 中文
 
+仓库：[wzqinyes/dsh-k8s-manager](https://github.com/wzqinyes/dsh-k8s-manager) · [问题反馈](https://github.com/wzqinyes/dsh-k8s-manager/issues)
+
 ## 功能
 
 - **14 个智能体工具**：`k8s_status`、`k8s_get`、`k8s_describe`、`k8s_logs`、`k8s_events`、`k8s_top`、`k8s_api`、`k8s_apply`、`k8s_patch`、`k8s_delete`、`k8s_scale`、`k8s_rollout`、`k8s_wait`，以及默认关闭的 `k8s_exec`。
