@@ -118,7 +118,7 @@ test('global display metadata and icon are packaged and well-formed', () => {
 })
 
 test('page CSS stays inside the host theme tokens and does not use literal UI colors', () => {
-  const cssMatch = source.match(/const css = `([\s\S]*?)`\n/)
+  const cssMatch = source.match(/const css = `([\s\S]*?)`\r?\n/)
   assert.ok(cssMatch, 'CSS block found')
   const css = cssMatch[1]
   const allowedTokens = new Set([
