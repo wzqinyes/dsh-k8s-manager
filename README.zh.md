@@ -1,6 +1,6 @@
 # dsh-k8s-manager
 
-**DeepSeek Harness（DSH）的 Kubernetes 管理器插件。** 配置 kubeconfig 后，DSH 可以通过基于 kubectl 的智能体工具查看并操作 Kubernetes 集群；侧栏还提供 Kubernetes 页面，用于配置连接、按需查看集群概览和 Pod 日志。
+**DeepSeek Harness（DSH）的 Kubernetes 管理器插件。** 配置 kubeconfig 后，DSH 可以通过基于 kubectl 的智能体工具查看并操作 Kubernetes 集群；侧栏还提供 **K8s 控制台** 页面，用于配置连接、按需查看集群概览和 Pod 日志。
 
 [English](README.md) | 中文
 
@@ -9,7 +9,7 @@
 ## 功能
 
 - **14 个智能体工具**：`k8s_status`、`k8s_get`、`k8s_describe`、`k8s_logs`、`k8s_events`、`k8s_top`、`k8s_api`、`k8s_apply`、`k8s_patch`、`k8s_delete`、`k8s_scale`、`k8s_rollout`、`k8s_wait`，以及默认关闭的 `k8s_exec`。
-- **Kubernetes 侧栏页面**：显示连接状态、上下文、API 服务器、节点就绪情况、Deployment、Pod、命名空间筛选、Pod 日志；页面顶部的连接设置表单支持记忆 kubeconfig 路径，每条路径保留各自的上下文、kubectl 路径、默认命名空间、安全开关和限额。
+- **K8s 控制台侧栏页面**：显示连接状态、上下文、API 服务器、节点就绪情况、Deployment、Pod、命名空间筛选、Pod 日志；页面顶部的连接设置表单支持记忆 kubeconfig 路径，每条路径保留各自的上下文、kubectl 路径、默认命名空间、安全开关和限额。
 - **通用 kubeconfig 支持**：客户端证书、Bearer Token、exec 凭据插件、云厂商 SSO 等由 kubectl 原生处理，插件自身不会打开或复制 kubeconfig 文件。
 - **无需构建、无硬编码集群**：Host 端只使用 Node 内置模块和 kubectl；浏览器端是普通 React 模块，只依赖少量 DSH API。
 
@@ -39,14 +39,14 @@ dsh plugin --profile <profile> add dsh-k8s-manager
 
 # 或从本地目录 / tarball 安装：
 dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager
-dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager-0.1.1.tgz
+dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager-0.1.2.tgz
 ```
 
 然后启动或重启对应 profile 的 DSH，打开侧栏的 **Kubernetes**。
 
 ## 配置
 
-打开侧栏 **Kubernetes**，展开 **连接设置**。
+打开侧栏 **K8s 控制台**，展开 **连接设置**。
 
 | 设置 | 配置键 | 填写说明 |
 | --- | --- | --- |
@@ -93,7 +93,7 @@ dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager-0.1.1.tgz
 
 ## 在对话中使用
 
-直接向 DSH 提出自然语言请求即可，模型能看到 `k8s_*` 工具；连接配置完成后，不打开 Kubernetes 页面也能操作。
+直接向 DSH 提出自然语言请求即可，模型能看到 `k8s_*` 工具；连接配置完成后，不打开 K8s 控制台页面也能操作。
 
 - “检查 Kubernetes 连接并列出节点。”
 - “列出所有非 Running 的 Pod，按命名空间显示。”
@@ -155,9 +155,9 @@ dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager-0.1.1.tgz
 | 现象 | 检查项 |
 | --- | --- |
 | “kubectl … is a Windows batch wrapper” | 把 **kubectl 可执行文件** 设为真正的 `kubectl.exe`。 |
-| “Could not find kubectl on PATH” | 安装 kubectl，或在 Kubernetes 页面填写完整路径。 |
+| “Could not find kubectl on PATH” | 安装 kubectl，或在 K8s 控制台页面填写完整路径。 |
 | “Kubeconfig file not found” | 使用 DSH 宿主机上存在的路径；`~/` 与相对路径按用户主目录解析。也可留空以使用 `KUBECONFIG` / `~/.kube/config`。 |
-| “Kubernetes is not configured yet” | 打开 Kubernetes 页面保存 kubeconfig 路径，或给 DSH 宿主机进程设置 `KUBECONFIG`。 |
+| “Kubernetes is not configured yet” | 打开 K8s 控制台页面保存 kubeconfig 路径，或给 DSH 宿主机进程设置 `KUBECONFIG`。 |
 | API 服务器不可达 | 检查 kubeconfig 中 server 地址、VPN/网络、防火墙和集群是否运行。`k8s_status` 会分别报告服务器地址与服务端版本。 |
 | “Forbidden” / RBAC | kubeconfig 身份权限不足；检查 Role/RoleBinding 或 ClusterRole/ClusterRoleBinding。 |
 | 上下文不存在 | 清空 **上下文** 使用 `current-context`，或重新加载后在下拉框选择已有上下文。 |
@@ -192,7 +192,7 @@ K8S_TEST_KUBECONFIG=/path/to/kubeconfig K8S_TEST_KUBECTL=/path/to/kubectl.exe np
 | [`src/routes.js`](src/routes.js) | `/api/dsh-k8s-manager/` 下三个只读同源路由 |
 | [`src/validate.js`](src/validate.js) | 参数校验与 Kubernetes 名称规则 |
 | [`src/errors.js`](src/errors.js) | 错误类型与常见 kubectl 失败提示 |
-| [`client.js`](client.js) | 浏览器模块：侧栏入口、Kubernetes 页面、设置表单、日志面板 |
+| [`client.js`](client.js) | 浏览器模块：侧栏入口、K8s 控制台页面、设置表单、日志面板 |
 | [`locale/en.json`](locale/en.json)、[`locale/zh.json`](locale/zh.json) | 插件管理器元数据（标题/描述） |
 | [`docs/PUBLISHING.md`](docs/PUBLISHING.md) | 发布与插件市场提交清单 |
 

@@ -1,6 +1,6 @@
 # dsh-k8s-manager
 
-**Kubernetes manager for DeepSeek Harness (DSH).** Give DSH a kubeconfig and let it inspect and operate a Kubernetes cluster through kubectl-backed tools, with a Kubernetes page in the sidebar for connection settings and an on-demand cluster overview.
+**Kubernetes manager for DeepSeek Harness (DSH).** Give DSH a kubeconfig and let it inspect and operate a Kubernetes cluster through kubectl-backed tools, with the **K8s Console** page in the sidebar for connection settings and an on-demand cluster overview.
 
 English | [中文](README.zh.md)
 
@@ -9,7 +9,7 @@ Repository: [wzqinyes/dsh-k8s-manager](https://github.com/wzqinyes/dsh-k8s-manag
 ## What you get
 
 - **14 agent tools** — `k8s_status`, `k8s_get`, `k8s_describe`, `k8s_logs`, `k8s_events`, `k8s_top`, `k8s_api`, `k8s_apply`, `k8s_patch`, `k8s_delete`, `k8s_scale`, `k8s_rollout`, `k8s_wait`, and opt-in `k8s_exec`.
-- **A Kubernetes sidebar page** — connection state, context, API server, node readiness, Deployments, Pods, a namespace filter, in-page Pod logs, and a top connection-settings form with remembered kubeconfig paths. Each path keeps its own context, kubectl executable, default namespace, switches, and limits.
+- **A K8s Console sidebar page** — connection state, context, API server, node readiness, Deployments, Pods, a namespace filter, in-page Pod logs, and a top connection-settings form with remembered kubeconfig paths. Each path keeps its own context, kubectl executable, default namespace, switches, and limits.
 - **Generic kubeconfig support** — client certificates, bearer tokens, exec credential plugins, and cloud SSO work through kubectl without the plugin itself opening or copying your kubeconfig file.
 - **No build step and no hard-coded cluster** — the Host half uses Node built-ins plus kubectl; the browser half is a plain React module. Only a few DSH APIs are used.
 
@@ -39,14 +39,14 @@ dsh plugin --profile <profile> add dsh-k8s-manager
 
 # Or from a local package directory / packed tarball:
 dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager
-dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager-0.1.1.tgz
+dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager-0.1.2.tgz
 ```
 
 Then start or restart DSH for that profile and open the **Kubernetes** entry in the sidebar.
 
 ## Configure
 
-Open **Kubernetes** in the DSH sidebar and expand **Connection settings**.
+Open **K8s Console** in the DSH sidebar and expand **Connection settings**.
 
 | Setting | Key | What to enter |
 | --- | --- | --- |
@@ -93,7 +93,7 @@ One profile selects one kubeconfig/context at a time. Use the remembered-path dr
 
 ## Using it in chat
 
-Ask DSH naturally. It sees the `k8s_*` tools and the Kubernetes page is not required for chat operations once the connection is configured.
+Ask DSH naturally. It sees the `k8s_*` tools and the K8s Console page is not required for chat operations once the connection is configured.
 
 - “Check the Kubernetes connection and list the nodes.”
 - “Show all non-Running Pods across namespaces, newest first.”
@@ -155,9 +155,9 @@ Every call applies a process timeout derived from `timeoutSeconds` (plus a short
 | Symptom | What to check |
 | --- | --- |
 | “kubectl … is a Windows batch wrapper” | Set **kubectl executable** to the real `kubectl.exe` path. |
-| “Could not find kubectl on PATH” | Install kubectl or set its full path on the Kubernetes page. |
+| “Could not find kubectl on PATH” | Install kubectl or set its full path on the K8s Console page. |
 | “Kubeconfig file not found” | Use a path that exists on the DSH host. `~/` and relative paths resolve from the host home directory. Leave empty to use `KUBECONFIG` / `~/.kube/config`. |
-| “Kubernetes is not configured yet” | Open the Kubernetes page and save a kubeconfig path, or set `KUBECONFIG` for the DSH host process. |
+| “Kubernetes is not configured yet” | Open the K8s Console page and save a kubeconfig path, or set `KUBECONFIG` for the DSH host process. |
 | API server unreachable | Check the kubeconfig server URL, VPN/network access, firewalls, and that the cluster is running. `k8s_status` reports the effective server separately from server version. |
 | “Forbidden” / RBAC | The kubeconfig identity lacks permission. Check Role/RoleBinding or ClusterRole/ClusterRoleBinding. |
 | Context missing | Clear **Context** to use `current-context`, or pick an existing context from the dropdown after reloading. |
@@ -192,7 +192,7 @@ The integration test uses `busybox:1.36` by default; override `K8S_TEST_IMAGE` (
 | [`src/routes.js`](src/routes.js) | Three read-only same-origin routes under `/api/dsh-k8s-manager/` |
 | [`src/validate.js`](src/validate.js) | Strict argument validation and Kubernetes name rules |
 | [`src/errors.js`](src/errors.js) | Error type and actionable kubectl failure hints |
-| [`client.js`](client.js) | Browser module: sidebar entry, Kubernetes page, settings form, logs panel |
+| [`client.js`](client.js) | Browser module: sidebar entry, K8s Console page, settings form, logs panel |
 | [`locale/en.json`](locale/en.json), [`locale/zh.json`](locale/zh.json) | Plugin Manager metadata (title/description) |
 | [`docs/PUBLISHING.md`](docs/PUBLISHING.md) | Release and plugin-market checklist |
 

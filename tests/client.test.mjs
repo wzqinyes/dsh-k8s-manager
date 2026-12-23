@@ -93,7 +93,7 @@ test('client factory registers locales, the sidebar entry and the main page thro
     ['main', 'k8s-manager'],
     ['sidebar.panellist', 'k8s-manager'],
   ])
-  assert.equal(registrations.find(item => item.options?.name === 'sidebar.panellist').options.label(), 'Kubernetes')
+  assert.equal(registrations.find(item => item.options?.name === 'sidebar.panellist').options.label(), 'K8s Console')
   assert.ok(registrations.some(item => item.injected === 'main'))
 })
 

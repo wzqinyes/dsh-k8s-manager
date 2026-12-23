@@ -6,7 +6,7 @@ Report security issues privately to the maintainer of the repository where this 
 
 ## Threat model
 
-`dsh-k8s-manager` runs in the DSH Host process and invokes `kubectl` on the DSH host with the kubeconfig selected by the user. The model can request Kubernetes operations through agent tools; the user decides which kubeconfig identity to attach via RBAC, and can switch off writes or exec on the Kubernetes page.
+`dsh-k8s-manager` runs in the DSH Host process and invokes `kubectl` on the DSH host with the kubeconfig selected by the user. The model can request Kubernetes operations through agent tools; the user decides which kubeconfig identity to attach via RBAC, and can switch off writes or exec on the K8s Console page.
 
 ### Boundaries and intended controls
 

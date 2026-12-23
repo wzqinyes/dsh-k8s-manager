@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2 — 2026-12-23
+
+- Renamed the sidebar entry and page title from "Kubernetes" to **K8s 控制台** (Chinese) / **K8s Console** (English). The Plugin Manager title remains "Kubernetes 管理器" / "Kubernetes manager" for discoverability; the package name and tool names are unchanged.
+- Updated the README, security guide, plugin descriptions, and display-name test for the new name.
+
 ## 0.1.1 — 2026-12-23
 
 - Moved **Connection settings** directly below the **Refresh** and **Connection settings** buttons, keeping the same show/hide toggle and automatic opening when the connection is unavailable.

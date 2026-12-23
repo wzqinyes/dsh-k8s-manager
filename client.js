@@ -28,8 +28,8 @@ window.__ModuleLoader__.load({
     ]
 
     const en = {
-      panel: 'Kubernetes',
-      title: 'Kubernetes',
+      panel: 'K8s Console',
+      title: 'K8s Console',
       subtitle: 'Inspect the connected cluster and configure kubectl access. In a chat, ask DSH to operate the cluster with the k8s_* tools; this page is the connection and overview surface.',
       refresh: 'Refresh',
       refreshing: 'Refreshing…',
@@ -157,8 +157,8 @@ window.__ModuleLoader__.load({
     }
 
     const zh = {
-      panel: 'Kubernetes',
-      title: 'Kubernetes',
+      panel: 'K8s 控制台',
+      title: 'K8s 控制台',
       subtitle: '查看当前集群并配置 kubectl 访问。在对话中直接让 DSH 使用 k8s_* 工具操作集群；本页面负责连接配置与按需刷新的集群概览。',
       refresh: '刷新',
       refreshing: '正在刷新…',
