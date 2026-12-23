@@ -141,7 +141,7 @@ export function resolveKubectl(settings) {
 
   if (!configured) {
     throw new KubeError(
-      'kubectl executable is not configured. Open the K8s Manager page and choose the kubectl executable (for example kubectl.exe on Windows), then save.',
+      'kubectl executable is not configured. Enter or choose the kubectl executable in K8s Manager → Connection settings (for example kubectl.exe on Windows), then save.',
       { code: 'KUBECTL_REQUIRED' },
     )
   }
@@ -152,7 +152,7 @@ export function resolveKubectl(settings) {
   }
   if (!isFile(candidate)) {
     throw new KubeError(
-      `kubectl executable not found at "${candidate}". Choose a real kubectl executable file in the K8s Manager settings.`,
+      `kubectl executable not found at "${candidate}". Enter or choose a real kubectl executable file in K8s Manager → Connection settings.`,
       { code: 'KUBECTL_NOT_FOUND' },
     )
   }
@@ -171,14 +171,14 @@ export function resolveKubeconfig(settings) {
   const configured = typeof settings.kubeconfig === 'string' ? settings.kubeconfig.trim() : ''
   if (!configured) {
     throw new KubeError(
-      'Kubeconfig path is not configured. Open the K8s Manager page and choose a kubeconfig file, then save.',
+      'Kubeconfig path is not configured. Enter or choose a kubeconfig file in K8s Manager → Connection settings, then save.',
       { code: 'KUBECONFIG_REQUIRED' },
     )
   }
   const candidate = resolveUserPath(configured)
   if (!isFile(candidate)) {
     throw new KubeError(
-      `Kubeconfig file not found: "${candidate}". Choose a valid kubeconfig file in the K8s Manager settings.`,
+      `Kubeconfig file not found: "${candidate}". Enter or choose a valid kubeconfig file in K8s Manager → Connection settings.`,
       { code: 'KUBECONFIG_NOT_FOUND' },
     )
   }

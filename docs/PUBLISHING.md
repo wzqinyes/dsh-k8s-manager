@@ -72,7 +72,8 @@ Confirm in that clean profile:
 
 - **Plugins** lists the bundle with the localized title/description and icon.
 - The **K8s Manager** sidebar entry opens the page.
-- Expanding **Connection settings**, choosing a kubeconfig file and a kubectl executable, and pressing **Save & test** updates the overview without a restart. The context dropdown is populated and the default namespace/all-namespaces filter follows the configured default namespace.
+- Expanding **Connection settings**, entering or choosing a kubeconfig file and a kubectl executable, and pressing **Save & test** updates the overview without a restart. The context dropdown is populated and the default namespace/all-namespaces filter follows the configured default namespace.
+- Without the Desktop host-path bridge (plain browser / Linux Web), both path fields are editable text inputs, the `Choose file…` buttons are hidden, and the manual-entry note is shown. An invalid host path blocks saving with the localized context-list reminder; clicking a **History** row loads its saved settings.
 - Collapsing/expanding connection settings, connection details, and the Nodes/Deployments/Pods sections works; the Namespace filters on Deployments and Pods stay in sync.
 - **History** shows remembered kubeconfigs and row-level `×` deletion; **Reset** restores all defaults including clearing kubectl.
 - `k8s_status`, `k8s_get`, `k8s_apply`, `k8s_logs`, `k8s_delete` (on a disposable resource), and `k8s_exec` (after enabling) work from chat.

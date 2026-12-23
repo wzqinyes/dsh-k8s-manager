@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Removed the **Clear** button next to the kubectl executable label; the path field can be edited directly (and **Reset** still clears every option).
+- Moved the **History** button next to the Kubeconfig label (immediately after the required marker and help icon) instead of right-aligned at the end of the label row; it keeps the compact label-button style. The history popover now anchors to the Kubeconfig label row and opens below it, left-aligned, so it no longer extends past the left edge of the page.
+- **Manual path entry for Linux / Web / remote hosts.** The Kubeconfig path and kubectl executable fields are now editable text inputs everywhere. `Choose file…` buttons remain as optional shortcuts only when DSH Desktop exposes its host path bridge; without the bridge the buttons are hidden and a subtle inline note explains that paths must be typed on the DSH host.
+- Kubeconfig history rows are now selectable to load that path's saved settings; the kubeconfig `<select>` dropdown was removed. History rows keep their current marker and `×` delete action and add a footer hint on how to load them.
+- Typing a kubeconfig path does not auto-refresh contexts; selecting a file or a History entry still does. After typing, use the refresh icon or **Save & test**; the help copy explains both paths.
+- Save preflight still blocks persistence when the context list cannot be read and keeps the existing localized context error; the Host's raw English error is not spliced into the Chinese UI. Placeholder, help, validation, and Host error copy now say "enter or choose"; English and Chinese are synchronized.
+- README.md, README.zh.md, and docs/PUBLISHING.md updated for the manual-entry fallback; no version bump yet.
+
 ## 0.2.0 — 2026-12-24
 
 ### Breaking changes

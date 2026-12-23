@@ -57,12 +57,12 @@ window.__ModuleLoader__.load({
       settingsUnavailable: 'The configuration form is not available in this window. Make sure the plugin is enabled, then reopen the K8s Manager page.',
       settingsReadOnly: 'Settings are read-only in this window.',
       kubeconfigLabel: 'Kubeconfig path',
-      kubeconfigHelp: 'Pick a remembered path to load its saved context, namespace, switches, and limits. Choose “Choose a new kubeconfig…” to pick a file and start from defaults; Save & test applies the selection. The kubectl executable is shared across kubeconfigs and is kept when you switch paths.',
-      kubeconfigSelectPlaceholder: 'Select a kubeconfig',
-      kubeconfigNewOption: 'Choose a new kubeconfig…',
-      kubeconfigPendingOption: 'New path: {path}',
-      kubeconfigPlaceholder: 'e.g. ~/.kube/config or a full path to a kubeconfig file',
+      kubeconfigHelp: 'Enter the kubeconfig path on the DSH host, or use Choose file to pick one in DSH Desktop. Open History to load a remembered path’s context, namespace, switches, and limits — Save & test applies the selection. The kubectl executable is shared across kubeconfigs and kept when switching paths.',
+      kubeconfigPlaceholder: 'Full path to a kubeconfig file',
       historyHint: 'Removing a remembered path only forgets its settings. The kubeconfig file on disk is not deleted.',
+      historyPopoverHint: 'Select a remembered path to load its saved settings.',
+      historyLoadHint: 'Load the settings saved for this kubeconfig.',
+      historyLoadLabel: 'Load remembered kubeconfig: {path}',
       historyDelete: 'Remove',
       historyDeleteLabel: 'Forget remembered kubeconfig: {path}',
       historyListLabel: 'Remembered kubeconfigs',
@@ -81,22 +81,24 @@ window.__ModuleLoader__.load({
       historyDeleteFailed: 'Could not remove the remembered config: {message}',
       historyDeleteConflict: 'Could not remove the config because settings changed elsewhere. The latest values were loaded.',
       contextLabel: 'Context',
-      contextHelp: 'Which kubeconfig context to use for kubectl calls. The kubeconfig current-context is selected by default. Choosing a kubeconfig path automatically reads its contexts when the kubectl executable is set; the refresh icon re-reads using the current form values without saving. Save & test applies the selection. This only affects this plugin, not the kubeconfig file.',
+      contextHelp: 'Which kubeconfig context to use for kubectl calls. The kubeconfig current-context is selected by default. Choosing a file or a History entry automatically reads its contexts when the kubectl executable is set; after typing a path, use the refresh icon or Save & test. The refresh icon reads with the current form values without saving. This only affects this plugin, not the kubeconfig file.',
       contextRefresh: 'Refresh contexts',
       contextSelectPlaceholder: 'Select a context',
       contextUnset: 'Not set',
       contextsError: 'Could not read the context list. Check the kubeconfig and kubectl settings.',
       saveBlockedContexts: 'Not saved: fix the context list error first.',
       kubectlLabel: 'kubectl executable',
-      kubectlHelp: 'Choose the kubectl executable with the file picker (kubectl.exe on Windows; kubectl on Linux and macOS).',
-      kubectlClear: 'Clear',
-      kubectlClearLabel: 'Clear kubectl path',
-      filePickerUnavailable: 'File selection is available in the DSH Desktop app. In a plain browser, set this path in the profile config.',
+      kubectlHelp: 'Full path to the kubectl executable on the DSH host (kubectl.exe on Windows; kubectl on Linux and macOS), or use Choose file to pick it in DSH Desktop. A bare command name is not resolved through PATH.',
+      filePickerUnavailable: 'File selection is not available in this window. Enter the path directly instead.',
+      pickFile: 'Choose file…',
+      pickKubeconfigFile: 'Choose a kubeconfig file',
+      pickKubectlFile: 'Choose the kubectl executable',
+      pathPickerNote: 'No host file picker is available in this window. Enter the kubeconfig and kubectl paths on the DSH host directly — they are validated when you save.',
       fieldHelp: 'Show explanation for {field}',
       requiredField: 'Required',
-      validationKubectl: 'Choose a kubectl executable before saving.',
+      validationKubectl: 'Enter or choose the kubectl executable path before saving.',
       kubectlDownloadPrefix: 'Official kubectl download and install: ',
-      kubectlPlaceholder: 'Choose the kubectl executable',
+      kubectlPlaceholder: 'Full path to the kubectl executable',
       namespaceLabel: 'Default namespace',
       namespaceHelp: 'Used when a namespaced tool call omits its namespace. Leave empty to inherit the kubeconfig default.',
       namespacePlaceholder: 'kubeconfig default',
@@ -181,9 +183,9 @@ window.__ModuleLoader__.load({
       footer: 'DSH can use these k8s_* agent tools in chat: k8s_status, k8s_get, k8s_describe, k8s_logs, k8s_events, k8s_top, k8s_api, k8s_apply, k8s_patch, k8s_delete, k8s_scale, k8s_rollout, k8s_wait, k8s_exec. Mutating tools honor the switches above. Destructive calls should only be made at your explicit request; turn off cluster changes when you want the agent to stay read-only.',
       reading: 'Reading cluster data…',
       previous: 'Previous',
-      noConnectionHint: 'Choose a kubeconfig path above and save.',
-      validationKubeconfig: 'Choose a kubeconfig before saving.',
-      fixKubectlHint: 'Choose the kubectl executable above and save & test.',
+      noConnectionHint: 'Enter or choose a kubeconfig path above and save.',
+      validationKubeconfig: 'Enter or choose a kubeconfig path before saving.',
+      fixKubectlHint: 'Enter or choose the kubectl executable above and save & test.',
       viewNeedsConnection: 'Connect to the cluster to view this data.',
     }
 
@@ -217,12 +219,12 @@ window.__ModuleLoader__.load({
       settingsUnavailable: '当前窗口无法使用配置表单。请确认插件已启用，然后重新打开 K8s 管理器页面。',
       settingsReadOnly: '当前窗口的设置是只读的。',
       kubeconfigLabel: 'Kubeconfig 路径',
-      kubeconfigHelp: '选择历史路径会带出该路径上次保存的上下文、命名空间、开关与限制；选择“选择新的 kubeconfig…”会打开文件选择框并使用默认值，点击“保存并测试”后生效。kubectl 可执行文件为全局配置，切换路径时会保留。',
-      kubeconfigSelectPlaceholder: '选择 Kubeconfig',
-      kubeconfigNewOption: '选择新的 kubeconfig…',
-      kubeconfigPendingOption: '新路径：{path}',
-      kubeconfigPlaceholder: '例如 ~/.kube/config 或 kubeconfig 的完整路径',
+      kubeconfigHelp: '填写 DSH 宿主机上的 kubeconfig 路径；在 DSH Desktop 中也可以点击“选择文件…”选取。点击“历史配置”可载入历史路径保存的上下文、命名空间、开关和限制——点击“保存并测试”后生效。kubectl 可执行文件为全局配置，切换路径时会保留。',
+      kubeconfigPlaceholder: 'kubeconfig 文件的完整路径',
       historyHint: '删除历史配置只会移除记住的路径和设置，不会删除磁盘上的 kubeconfig 文件。',
+      historyPopoverHint: '点击历史路径可载入它保存的设置。',
+      historyLoadHint: '载入该路径保存的上下文、命名空间、开关和限制。',
+      historyLoadLabel: '载入历史配置：{path}',
       historyDelete: '删除',
       historyDeleteLabel: '删除历史配置：{path}',
       historyListLabel: '历史 kubeconfig 配置',
@@ -241,22 +243,24 @@ window.__ModuleLoader__.load({
       historyDeleteFailed: '删除历史配置失败：{message}',
       historyDeleteConflict: '设置已在其他地方被修改，未能删除该配置；已加载最新值。',
       contextLabel: '上下文（Context）',
-      contextHelp: '选择本插件调用 kubectl 时使用的 kubeconfig Context；默认选中 kubeconfig 当前上下文。选择 kubeconfig 路径后，如果已填写 kubectl 可执行文件，会自动读取对应的 Context 列表；刷新图标会按当前表单内容重新读取（无需先保存）。点击“保存并测试”后生效。只会影响本插件，不会修改 kubeconfig 文件。',
+      contextHelp: '选择本插件调用 kubectl 时使用的 kubeconfig Context；默认选中 kubeconfig 当前上下文。通过文件选择或“历史配置”选定路径后，如果已填写 kubectl 可执行文件，会自动读取对应的 Context 列表；手动填写路径后，请点击刷新图标或“保存并测试”。刷新图标会按当前表单内容重新读取（无需先保存）。只会影响本插件，不会修改 kubeconfig 文件。',
       contextRefresh: '刷新上下文',
       contextSelectPlaceholder: '选择 Context',
       contextUnset: '未指定',
       contextsError: '无法读取上下文列表，请检查 Kubeconfig 和 kubectl 配置。',
       saveBlockedContexts: '未保存：请先处理上下文列表错误。',
       kubectlLabel: 'kubectl 可执行文件',
-      kubectlHelp: '请通过文件选择框选择 kubectl 可执行文件（Windows 通常为 kubectl.exe；Linux 和 macOS 为 kubectl）。',
-      kubectlClear: '清空',
-      kubectlClearLabel: '清空 kubectl 可执行文件',
-      filePickerUnavailable: '文件选择仅在 DSH Desktop 中可用；普通浏览器请在 profile 配置中设置该路径。',
+      kubectlHelp: '填写 DSH 宿主机上 kubectl 可执行文件的完整路径（Windows 通常为 kubectl.exe；Linux 和 macOS 为 kubectl），在 DSH Desktop 中也可以点击“选择文件…”选取。不会通过 PATH 解析裸命令名。',
+      filePickerUnavailable: '当前窗口无法使用文件选择器，请直接填写路径。',
+      pickFile: '选择文件…',
+      pickKubeconfigFile: '选择 kubeconfig 文件',
+      pickKubectlFile: '选择 kubectl 可执行文件',
+      pathPickerNote: '当前窗口未连接宿主文件选择器，请直接填写 DSH 宿主机上的 kubeconfig 和 kubectl 路径；保存时会自动校验。',
       fieldHelp: '显示“{field}”说明',
       requiredField: '必填',
-      validationKubectl: '保存前请选择 kubectl 可执行文件。',
+      validationKubectl: '保存前请填写或选择 kubectl 可执行文件。',
       kubectlDownloadPrefix: 'kubectl 官方下载与安装：',
-      kubectlPlaceholder: '请选择 kubectl 可执行文件',
+      kubectlPlaceholder: 'kubectl 可执行文件的完整路径',
       namespaceLabel: '默认命名空间',
       namespaceHelp: '当带命名空间的工具调用未指定 namespace 时使用。留空则沿用 kubeconfig 的默认命名空间。',
       namespacePlaceholder: 'kubeconfig 默认值',
@@ -341,9 +345,9 @@ window.__ModuleLoader__.load({
       footer: '在对话中，DSH 可以使用这些 k8s_* 工具：k8s_status、k8s_get、k8s_describe、k8s_logs、k8s_events、k8s_top、k8s_api、k8s_apply、k8s_patch、k8s_delete、k8s_scale、k8s_rollout、k8s_wait、k8s_exec。修改类工具受上方开关约束。删除等破坏性操作应仅在你明确要求时执行；如果希望智能体保持只读，请关闭“允许修改集群”。',
       reading: '正在读取集群数据…',
       previous: '上一个',
-      noConnectionHint: '请在上方选择 kubeconfig 路径并保存。',
-      validationKubeconfig: '保存前请选择 kubeconfig 文件。',
-      fixKubectlHint: '请在上方选择 kubectl 可执行文件，然后保存并测试。',
+      noConnectionHint: '请在上方填写或选择 kubeconfig 路径并保存。',
+      validationKubeconfig: '保存前请填写或选择 kubeconfig 路径。',
+      fixKubectlHint: '请在上方填写或选择 kubectl 可执行文件后保存并测试。',
       viewNeedsConnection: '连接到集群后才能查看这些数据。',
     }
 
@@ -439,14 +443,14 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
 .dsh-k8s-field-wide{grid-column:1/-1}
 .dsh-k8s-label{color:var(--dsw-alias-label-primary);font-size:13px;font-weight:500}
 .dsh-k8s-label-row{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
-.dsh-k8s-label-action{display:inline-flex;align-items:center;flex:none;margin-left:auto}
 .dsh-k8s-label-extra{display:inline-flex;align-items:center;flex:none}
 .dsh-k8s-refresh-btn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--dsw-alias-label-secondary);opacity:.8;cursor:pointer;transition:background-color .12s ease,color .12s ease,opacity .12s ease}
 .dsh-k8s-refresh-btn:hover:not(:disabled){background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-brand-primary);opacity:1}
 .dsh-k8s-refresh-btn:disabled{opacity:.4;cursor:not-allowed}
 .dsh-k8s-refresh-btn svg{display:block}
 .dsh-k8s-refresh-btn[data-loading='true'] svg{animation:dsh-k8s-spin .8s linear infinite}
-.dsh-k8s-history-menu{position:relative;display:inline-flex;align-items:center}
+.dsh-k8s-history-anchor{position:relative}
+.dsh-k8s-history-menu{display:inline-flex;align-items:center;flex:none}
 .dsh-k8s-label-btn{display:inline-flex;align-items:center;gap:5px;flex:none;padding:3px 8px;border:1px solid var(--dsw-alias-border-l2);border-radius:7px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;font-weight:500;line-height:1.4;cursor:pointer;white-space:nowrap;transition:background-color .12s ease,border-color .12s ease,color .12s ease}
 .dsh-k8s-label-btn:hover:not(:disabled){background:var(--dsw-alias-bg-overlay);border-color:var(--dsw-alias-label-secondary)}
 .dsh-k8s-label-btn:disabled{opacity:.5;cursor:not-allowed}
@@ -454,11 +458,10 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
 .dsh-k8s-history-trigger{position:relative;z-index:41}
 .dsh-k8s-history-trigger[aria-expanded='true']{border-color:var(--dsw-alias-brand-primary);background:var(--dsw-alias-bg-overlay)}
 .dsh-k8s-history-trigger[aria-expanded='true'] svg{color:var(--dsw-alias-brand-primary)}
-.dsh-k8s-kubectl-clear:hover:not(:disabled){border-color:var(--dsw-alias-state-error-primary);color:var(--dsw-alias-state-error-primary)}
-.dsh-k8s-kubectl-clear:hover:not(:disabled) svg{color:var(--dsw-alias-state-error-primary)}
 .dsh-k8s-history-backdrop{position:fixed;inset:0;z-index:39;background:transparent}
-.dsh-k8s-history-popover{position:absolute;top:calc(100% + 8px);right:0;z-index:42;width:min(480px,calc(100vw - 56px));max-height:min(420px,60vh);overflow-y:auto;padding:10px;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-1);box-shadow:0 20px 48px -26px var(--dsw-alias-label-primary)}
+.dsh-k8s-history-popover{position:absolute;top:calc(100% + 8px);left:0;z-index:42;width:min(480px,calc(100vw - 56px));max-height:min(420px,60vh);overflow-y:auto;padding:10px;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-1);box-shadow:0 20px 48px -26px var(--dsw-alias-label-primary)}
 .dsh-k8s-history-popover .dsh-k8s-kubeconfig-list{max-height:none;margin-top:0;overflow:visible;padding-right:0}
+.dsh-k8s-history-popover-note{margin:2px 2px 8px;color:var(--dsw-alias-label-secondary);font-size:11.5px;line-height:1.5}
 .dsh-k8s-history-empty{padding:16px 12px}
 .dsh-k8s-required{color:var(--dsw-alias-state-error-primary);font-weight:600}
 .dsh-k8s-info{position:relative;display:inline-flex;flex:none;vertical-align:middle}
@@ -480,6 +483,10 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
 .dsh-k8s-kubeconfig-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:9px;background:var(--dsw-alias-bg-layer-2)}
 .dsh-k8s-kubeconfig-item[data-current='true']{border-color:var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1)}
 .dsh-k8s-kubeconfig-item-main{display:flex;flex-direction:column;gap:2px;min-width:0}
+.dsh-k8s-kubeconfig-item-pick{flex:1 1 auto;align-items:stretch;padding:0;border:0;border-radius:6px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.dsh-k8s-kubeconfig-item-pick:hover:not(:disabled) .dsh-k8s-kubeconfig-item-path{color:var(--dsw-alias-brand-primary)}
+.dsh-k8s-kubeconfig-item-pick:hover:not(:disabled) .dsh-k8s-kubeconfig-item-meta{color:var(--dsw-alias-label-primary)}
+.dsh-k8s-kubeconfig-item-pick:disabled{cursor:not-allowed;opacity:.6}
 .dsh-k8s-kubeconfig-item-path{color:var(--dsw-alias-label-primary);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
 .dsh-k8s-kubeconfig-item-meta{color:var(--dsw-alias-label-secondary);font-size:11px;line-height:1.45;overflow-wrap:anywhere}
 .dsh-k8s-kubeconfig-item-actions{display:flex;align-items:center;gap:6px;flex:none}
@@ -488,8 +495,12 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
 .dsh-k8s-kubeconfig-delete:hover:not(:disabled){border-color:var(--dsw-alias-state-error-primary);color:var(--dsw-alias-state-error-primary);background:var(--dsw-alias-bg-overlay)}
 .dsh-k8s-kubeconfig-delete:disabled{opacity:.45;cursor:not-allowed}
 .dsh-k8s-file-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.dsh-k8s-file-row .dsh-k8s-input{flex:1 1 200px;min-width:0;cursor:pointer;background:var(--dsw-alias-bg-layer-2)}
-.dsh-k8s-file-row .dsh-k8s-input:disabled{cursor:not-allowed}
+.dsh-k8s-file-row .dsh-k8s-input{flex:1 1 240px;min-width:0}
+.dsh-k8s-path-btn{flex:none;height:38px;padding:0 13px;border-radius:9px;font-size:12.5px;line-height:1;background:var(--dsw-alias-bg-layer-2)}
+.dsh-k8s-path-btn svg{display:block;color:var(--dsw-alias-label-secondary);transition:color .12s ease}
+.dsh-k8s-path-btn:hover:not(:disabled) svg{color:var(--dsw-alias-label-primary)}
+.dsh-k8s-path-note{grid-column:1/-1;display:flex;align-items:flex-start;gap:7px;margin:0;padding:9px 11px;border:1px dashed var(--dsw-alias-border-l2);border-radius:9px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.55}
+.dsh-k8s-path-note svg{display:block;flex:none;margin-top:2px}
 .dsh-k8s-context-row{display:flex;align-items:center;gap:8px}
 .dsh-k8s-context-row .dsh-k8s-select{min-width:0;flex:1}
 .dsh-k8s-switch-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
@@ -554,7 +565,7 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
 .dsh-k8s-page .dsh-k8s-input:focus-visible,.dsh-k8s-page .dsh-k8s-select:focus-visible{outline-offset:1px}
 @media (max-width:900px){.dsh-k8s-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:700px){.dsh-k8s-brand{gap:10px}.dsh-k8s-brand-mark{width:42px;height:42px;border-radius:12px}.dsh-k8s-title{font-size:22px;line-height:28px}.dsh-k8s-grid{grid-template-columns:1fr}.dsh-k8s-field-wide{grid-column:auto}.dsh-k8s-context-row{flex-wrap:wrap}.dsh-k8s-switch-row{gap:12px}}
-@media (max-width:480px){.dsh-k8s-shell{padding-top:22px;padding-bottom:36px}.dsh-k8s-summary{grid-template-columns:1fr}.dsh-k8s-summary-card{padding:15px 16px}.dsh-k8s-card{padding:16px}.dsh-k8s-switch-grid{gap:8px}.dsh-k8s-switch-row{gap:8px;padding:10px 10px}.dsh-k8s-switch-label{font-size:12px}.dsh-k8s-kubeconfig-item{gap:8px;padding:8px}}
+@media (max-width:480px){.dsh-k8s-shell{padding-top:22px;padding-bottom:36px}.dsh-k8s-summary{grid-template-columns:1fr}.dsh-k8s-summary-card{padding:15px 16px}.dsh-k8s-card{padding:16px}.dsh-k8s-switch-grid{gap:8px}.dsh-k8s-switch-row{gap:8px;padding:10px 10px}.dsh-k8s-switch-label{font-size:12px}.dsh-k8s-kubeconfig-item{gap:8px;padding:8px}.dsh-k8s-file-row .dsh-k8s-input{flex-basis:100%}.dsh-k8s-file-row .dsh-k8s-path-btn{flex:1 1 auto}}
 @media (prefers-reduced-motion:reduce){.dsh-k8s-page *{transition:none !important}}
 `
 
@@ -801,15 +812,14 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
     }
 
     function Field(props) {
-      const { t, id, label, help, error, wide, required, children, labelAction, labelExtra } = props
+      const { t, id, label, help, error, wide, required, children, labelExtra, labelRowClass } = props
       return h('div', { className: `dsh-k8s-field${wide ? ' dsh-k8s-field-wide' : ''}` },
-        h('div', { className: 'dsh-k8s-label-row' },
+        h('div', { className: `dsh-k8s-label-row${labelRowClass ? ` ${labelRowClass}` : ''}` },
           h('label', { className: 'dsh-k8s-label', htmlFor: id },
             label,
             required ? h('span', { className: 'dsh-k8s-required', 'aria-hidden': true, title: t('requiredField') }, ' *') : null),
           help ? h(InfoTip, { t, id: `${id}-help`, label, text: help }) : null,
-          labelExtra ? h('span', { className: 'dsh-k8s-label-extra' }, labelExtra) : null,
-          labelAction ? h('span', { className: 'dsh-k8s-label-action' }, labelAction) : null),
+          labelExtra ? h('span', { className: 'dsh-k8s-label-extra' }, labelExtra) : null),
         children,
         error ? h('p', { className: 'dsh-k8s-field-error', id: `${id}-error`, role: 'alert' }, error) : null)
     }
@@ -1228,23 +1238,14 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
         editField('kubectlPath', path)
       }
 
-      const onKubeconfigSelect = (value, event) => {
+      const loadHistoryEntry = (entry) => {
+        if (!entry) return
+        const nextDraft = { ...draftFromValue(entry), kubectlPath: draft.kubectlPath }
+        setDraft(nextDraft)
         setSaveMessage(null)
         setShowContextError(false)
-        if (value === '__new__') {
-          if (event && event.target) event.target.value = kubeconfigSelectValue
-          pickKubeconfigFile()
-          return
-        }
-        if (value.startsWith('history:')) {
-          const path = value.slice('history:'.length)
-          const entry = history.find(item => item.kubeconfig === path)
-          if (entry) {
-            const nextDraft = { ...draftFromValue(entry), kubectlPath: draft.kubectlPath }
-            setDraft(nextDraft)
-            refreshContextsForDraft(nextDraft)
-          }
-        }
+        setHistoryOpen(false)
+        void refreshContextsForDraft(nextDraft)
       }
 
       const onDeleteHistory = async (entry) => {
@@ -1471,10 +1472,20 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
         h('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
           h('path', { d: 'm6 9 6 6 6-6' })))
       }
-      const kubeconfigPath = draft.kubeconfig.trim()
-      const kubeconfigEntry = kubeconfigPath ? history.find(entry => pathKey(entry.kubeconfig) === pathKey(kubeconfigPath)) : null
-      const kubeconfigPending = kubeconfigPath !== '' && !kubeconfigEntry
-      const kubeconfigSelectValue = kubeconfigPath === '' ? '' : kubeconfigEntry ? `history:${kubeconfigEntry.kubeconfig}` : `pending:${kubeconfigPath}`
+      const filePickerAvailable = hostFilePickerAvailable()
+      const pathPickerButton = (labelKey, onClick) => filePickerAvailable ? h('button', {
+        type: 'button', className: 'dsh-k8s-btn dsh-k8s-path-btn',
+        disabled: inputsDisabled, title: t(labelKey), 'aria-label': t(labelKey), onClick,
+      },
+      h('svg', { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+        h('path', { d: 'M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z' })),
+      h('span', null, t('pickFile'))) : null
+      const pathPickerNote = !filePickerAvailable ? h('p', { id: 'dsh-k8s-path-picker-note', className: 'dsh-k8s-path-note', role: 'note' },
+        h('svg', { width: 14, height: 14, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true },
+          h('circle', { cx: 8, cy: 8, r: 6.5, stroke: 'currentColor', strokeWidth: 1.25 }),
+          h('path', { d: 'M8 7.2v3.4', stroke: 'currentColor', strokeWidth: 1.35, strokeLinecap: 'round' }),
+          h('circle', { cx: 8, cy: 5.2, r: 0.8, fill: 'currentColor' })),
+        h('span', null, t('pathPickerNote'))) : null
       const pendingDeleteIsActive = pendingDeletePath !== null && activeKubeconfigKey !== '' && pathKey(pendingDeletePath) === activeKubeconfigKey
       const contextRefreshButton = h('button', {
         type: 'button', className: 'dsh-k8s-refresh-btn',
@@ -1488,15 +1499,6 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
         h('path', { d: 'M3 12a9 9 0 0 1 15.5-6.3L21 8' }),
         h('path', { d: 'M21 3v5h-5' }),
         h('path', { d: 'M3 21v-5h5' })))
-      const kubectlClearAction = draft.kubectlPath !== '' ? h('button', {
-        type: 'button', className: 'dsh-k8s-label-btn dsh-k8s-kubectl-clear',
-        disabled: inputsDisabled,
-        title: t('kubectlClearLabel'), 'aria-label': t('kubectlClearLabel'),
-        onClick: () => { editField('kubectlPath', '') },
-      },
-      h('svg', { width: 12, height: 12, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
-        h('path', { d: 'M18 6 6 18' }), h('path', { d: 'm6 6 12 12' })),
-      h('span', null, t('kubectlClear'))) : null
       const kubeconfigHistoryAction = h('span', { className: 'dsh-k8s-history-menu' },
         historyOpen ? h('div', { className: 'dsh-k8s-history-backdrop', onMouseDown: () => setHistoryOpen(false) }) : null,
         h('button', {
@@ -1512,6 +1514,7 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
         historyOpen ? h('div', {
           id: 'dsh-k8s-history-popover', className: 'dsh-k8s-history-popover', role: 'dialog', 'aria-label': t('historyListLabel'),
         },
+        history.length > 0 ? h('p', { className: 'dsh-k8s-history-popover-note' }, t('historyPopoverHint')) : null,
         history.length > 0 ? h('div', { className: 'dsh-k8s-kubeconfig-list', role: 'list' },
           history.map(entry => {
             const entryKey = pathKey(entry.kubeconfig)
@@ -1521,7 +1524,12 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
               key: entryKey || entry.kubeconfig, role: 'listitem', className: 'dsh-k8s-kubeconfig-item',
               'data-current': inUse ? 'true' : undefined,
             },
-            h('div', { className: 'dsh-k8s-kubeconfig-item-main' },
+            h('button', {
+              type: 'button', className: 'dsh-k8s-kubeconfig-item-main dsh-k8s-kubeconfig-item-pick',
+              disabled: inputsDisabled, title: t('historyLoadHint'),
+              'aria-label': t('historyLoadLabel', { path: entry.kubeconfig }),
+              onClick: () => loadHistoryEntry(entry),
+            },
               h('div', { className: 'dsh-k8s-kubeconfig-item-path dsh-k8s-mono' }, entry.kubeconfig),
               h('div', { className: 'dsh-k8s-kubeconfig-item-meta' },
                 `${t('historyContext')}: ${entryContext} · ${t('historyNamespace')}: ${entry.namespace || t('namespacePlaceholder')}`)),
@@ -1581,43 +1589,38 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
                   !snapshot.writable ? h('div', { className: 'dsh-k8s-alert', 'data-tone': 'info' }, t('settingsReadOnly')) : null,
                   h('div', { className: 'dsh-k8s-grid' },
                     h(Field, {
-                      t, id: 'dsh-k8s-kubectl', label: t('kubectlLabel'), required: true, wide: true, labelAction: kubectlClearAction,
+                      t, id: 'dsh-k8s-kubectl', label: t('kubectlLabel'), required: true, wide: true,
                       help: h('span', null, t('kubectlHelp'), ' ', t('kubectlDownloadPrefix'),
                         h('a', { href: KUBECTL_DOWNLOAD_URL, target: '_blank', rel: 'noopener noreferrer' }, KUBECTL_DOWNLOAD_URL)),
                     },
                       h('div', { className: 'dsh-k8s-file-row' },
                         h('input', {
                           id: 'dsh-k8s-kubectl', className: 'dsh-k8s-input dsh-k8s-mono', type: 'text', value: draft.kubectlPath,
-                          placeholder: t('kubectlPlaceholder'), readOnly: true, disabled: inputsDisabled,
-                          'aria-describedby': 'dsh-k8s-kubectl-help', 'aria-required': 'true',
-                          onClick: () => { if (!inputsDisabled) pickKubectlFile() },
-                          onKeyDown: event => {
-                            if (inputsDisabled) return
-                            if (event.key === 'Enter' || event.key === ' ') {
-                              event.preventDefault()
-                              pickKubectlFile()
-                            }
-                          },
+                          placeholder: t('kubectlPlaceholder'), spellCheck: false, autoComplete: 'off', disabled: inputsDisabled,
+                          'aria-describedby': filePickerAvailable ? 'dsh-k8s-kubectl-help' : 'dsh-k8s-kubectl-help dsh-k8s-path-picker-note',
+                          'aria-required': 'true',
+                          onChange: event => editField('kubectlPath', event.target.value),
                         }),
+                        pathPickerButton('pickKubectlFile', pickKubectlFile),
                         h('input', {
                           id: 'dsh-k8s-kubectl-file', ref: kubectlFileRef, type: 'file',
                           className: 'dsh-k8s-sr-only', tabIndex: -1, 'aria-hidden': true, onChange: onKubectlFileChange,
                         }))),
-                    h(Field, { t, id: 'dsh-k8s-kubeconfig', label: t('kubeconfigLabel'), help: t('kubeconfigHelp'), wide: true, required: true, labelAction: kubeconfigHistoryAction },
-                      h('select', {
-                        id: 'dsh-k8s-kubeconfig', className: 'dsh-k8s-select dsh-k8s-mono', value: kubeconfigSelectValue, disabled: inputsDisabled,
-                        'data-muted': kubeconfigSelectValue === '' ? 'true' : undefined,
-                        'aria-describedby': 'dsh-k8s-kubeconfig-help',
-                        onChange: event => onKubeconfigSelect(event.target.value, event),
-                      },
-                      kubeconfigSelectValue === '' ? h('option', { value: '', disabled: true, style: { color: 'var(--dsw-alias-label-secondary)' } }, t('kubeconfigSelectPlaceholder')) : null,
-                      history.map(entry => h('option', { key: entry.kubeconfig, value: `history:${entry.kubeconfig}` }, entry.kubeconfig)),
-                      kubeconfigPending ? h('option', { value: `pending:${kubeconfigPath}` }, t('kubeconfigPendingOption', { path: kubeconfigPath })) : null,
-                      h('option', { value: '__new__' }, t('kubeconfigNewOption'))),
-                      h('input', {
-                        id: 'dsh-k8s-kubeconfig-file', ref: kubeconfigFileRef, type: 'file',
-                        className: 'dsh-k8s-sr-only', tabIndex: -1, 'aria-hidden': true, onChange: onKubeconfigFileChange,
-                      })),
+                    h(Field, { t, id: 'dsh-k8s-kubeconfig', label: t('kubeconfigLabel'), help: t('kubeconfigHelp'), wide: true, required: true, labelExtra: kubeconfigHistoryAction, labelRowClass: 'dsh-k8s-history-anchor' },
+                      h('div', { className: 'dsh-k8s-file-row' },
+                        h('input', {
+                          id: 'dsh-k8s-kubeconfig', className: 'dsh-k8s-input dsh-k8s-mono', type: 'text', value: draft.kubeconfig,
+                          placeholder: t('kubeconfigPlaceholder'), spellCheck: false, autoComplete: 'off', disabled: inputsDisabled,
+                          'aria-describedby': filePickerAvailable ? 'dsh-k8s-kubeconfig-help' : 'dsh-k8s-kubeconfig-help dsh-k8s-path-picker-note',
+                          'aria-required': 'true',
+                          onChange: event => editField('kubeconfig', event.target.value),
+                        }),
+                        pathPickerButton('pickKubeconfigFile', pickKubeconfigFile),
+                        h('input', {
+                          id: 'dsh-k8s-kubeconfig-file', ref: kubeconfigFileRef, type: 'file',
+                          className: 'dsh-k8s-sr-only', tabIndex: -1, 'aria-hidden': true, onChange: onKubeconfigFileChange,
+                        }))),
+                    pathPickerNote,
                     h(Field, { t, id: 'dsh-k8s-context', label: t('contextLabel'), help: t('contextHelp'), labelExtra: contextRefreshButton, error: contextError || undefined },
                       h('div', { className: 'dsh-k8s-context-row' },
                         h('select', {

@@ -165,6 +165,32 @@ test('connection settings are rendered before the status and summary cards', () 
   assert.match(source, /t\('kubectlDownloadPrefix'\)/)
 })
 
+test('kubeconfig and kubectl paths are manually editable with optional host picker shortcuts', () => {
+  assert.match(source, /const filePickerAvailable = hostFilePickerAvailable\(\)/)
+  assert.match(source, /const pathPickerButton = \(labelKey, onClick\) => filePickerAvailable \? h\('button'/)
+  assert.ok(source.includes("id: 'dsh-k8s-kubectl', className: 'dsh-k8s-input dsh-k8s-mono', type: 'text'"))
+  assert.ok(source.includes("id: 'dsh-k8s-kubeconfig', className: 'dsh-k8s-input dsh-k8s-mono', type: 'text'"))
+  assert.doesNotMatch(source, /id: 'dsh-k8s-kubectl'[^\n]*readOnly: true/)
+  assert.doesNotMatch(source, /id: 'dsh-k8s-kubeconfig', className: 'dsh-k8s-select/)
+  assert.match(source, /pathPickerButton\('pickKubectlFile', pickKubectlFile\)/)
+  assert.match(source, /pathPickerButton\('pickKubeconfigFile', pickKubeconfigFile\)/)
+  assert.match(source, /pathPickerNote,/)
+  assert.match(source, /className: 'dsh-k8s-kubeconfig-item-main dsh-k8s-kubeconfig-item-pick'/)
+  assert.match(source, /onClick: \(\) => loadHistoryEntry\(entry\)/)
+  assert.doesNotMatch(source, /labelAction: kubeconfigHistoryAction/)
+  assert.match(source, /labelExtra: kubeconfigHistoryAction/)
+  assert.match(source, /labelRowClass: 'dsh-k8s-history-anchor'/)
+  assert.doesNotMatch(source, /pathPickerButton\('pickKubeconfigFile', pickKubeconfigFile\),\s+kubeconfigHistoryAction,/)
+  assert.match(source, /className: 'dsh-k8s-label-btn dsh-k8s-history-trigger'/)
+  assert.ok(source.includes('top:calc(100% + 8px);left:0;z-index:42;'))
+  assert.doesNotMatch(source, /kubectlClear|kubectl-clear|labelAction:/)
+})
+
+test('context errors stay localized instead of exposing the raw Host error text', () => {
+  assert.match(source, /const contextError = showContextError && contextListMatchesDraft && contexts && contexts\.ok === false \? t\('contextsError'\) : null/)
+  assert.doesNotMatch(source, /contextsErrorDetail/)
+})
+
 test('kubeconfig history helpers keep per-path settings, default new paths, and cap the list', () => {
   const helpers = loadHistoryHelpers()
   const {
