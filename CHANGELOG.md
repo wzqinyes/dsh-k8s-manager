@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 — 2026-12-24
 
 - Replaced author-machine path examples and internal-address markers in tests and the package preflight with generic placeholders and generic private-path/address checks.
 - Removed the **Clear** button next to the kubectl executable label; the path field can be edited directly (and **Reset** still clears every option).
@@ -9,7 +9,14 @@
 - Kubeconfig history rows are now selectable to load that path's saved settings; the kubeconfig `<select>` dropdown was removed. History rows keep their current marker and `×` delete action and add a footer hint on how to load them.
 - Typing a kubeconfig path does not auto-refresh contexts; selecting a file or a History entry still does. After typing, use the refresh icon or **Save & test**; the help copy explains both paths.
 - Save preflight still blocks persistence when the context list cannot be read and keeps the existing localized context error; the Host's raw English error is not spliced into the Chinese UI. Placeholder, help, validation, and Host error copy now say "enter or choose"; English and Chinese are synchronized.
-- README.md, README.zh.md, and docs/PUBLISHING.md updated for the manual-entry fallback; no version bump yet.
+- README.md, README.zh.md, and docs/PUBLISHING.md updated for the manual-entry fallback.
+
+### Verification
+
+- 24/24 unit + client-module tests pass; package preflight passes.
+- 10/10 live-cluster integration tests pass.
+- GitHub Actions CI passes on Ubuntu/Windows and Node 22/24.
+- React renderer harness plus headless Chrome previews covered no-bridge manual editing, optional Desktop file pickers, History loading and placement, and localized validation feedback.
 
 ## 0.2.0 — 2026-12-24
 
