@@ -8,7 +8,7 @@ import { test } from 'node:test'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const source = fs.readFileSync(path.join(root, 'client.js'), 'utf8')
 
-function loadClient() {
+function loadClient(code = source) {
   let definition
   const sandbox = {
     window: { __ModuleLoader__: { load(value) { definition = value } } },
@@ -20,9 +20,30 @@ function loadClient() {
     console,
   }
   vm.createContext(sandbox)
-  vm.runInContext(source, sandbox, { filename: 'client.js' })
+  vm.runInContext(code, sandbox, { filename: 'client.js' })
   assert.ok(definition, 'client module registers through window.__ModuleLoader__.load')
   return { definition, sandbox }
+}
+
+function loadHistoryHelpers() {
+  const marker = '    function KubernetesPage({ t, form }) {'
+  assert.ok(source.includes(marker), 'KubernetesPage declaration found')
+  const instrumented = source.replace(marker,
+    '    globalThis.__dshK8sHistoryTestables = { parseKubeconfigHistory, historyFromSnapshot, rememberHistory, serializeHistory, draftForKubeconfig, draftFromValue }\n' + marker)
+  const { definition, sandbox } = loadClient(instrumented)
+  const fakeReact = {
+    createElement: () => null,
+    useCallback: fn => fn,
+    useEffect: () => {},
+    useMemo: fn => fn(),
+    useRef: value => ({ current: value }),
+    useState: value => [typeof value === 'function' ? value() : value, () => {}],
+  }
+  definition.factory(name => {
+    if (name === 'react') return fakeReact
+    throw new Error(`unexpected client require: ${name}`)
+  })
+  return sandbox.__dshK8sHistoryTestables
 }
 
 test('client module loads as a classic script with the package id and classic-script safety', () => {
@@ -132,4 +153,79 @@ test('page CSS stays inside the host theme tokens and does not use literal UI co
   for (const match of css.matchAll(/--[a-z0-9-]+/g)) assert.ok(allowedTokens.has(match[0]), `unexpected theme token ${match[0]}`)
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i)
   assert.doesNotMatch(css, /@import|url\(/i)
+})
+
+test('connection settings are rendered before the status and summary cards', () => {
+  const header = source.indexOf("className: 'dsh-k8s-header'")
+  const settings = source.indexOf("id: 'dsh-k8s-settings'")
+  const status = source.indexOf("className: 'dsh-k8s-card dsh-k8s-status-card'")
+  const summary = source.indexOf("className: 'dsh-k8s-summary'")
+  assert.ok(header >= 0 && settings > header && status > settings && summary > status)
+  assert.ok(source.includes("KUBECTL_DOWNLOAD_URL = 'https://kubernetes.io/docs/tasks/tools/'"))
+  assert.match(source, /t\('kubectlDownloadPrefix'\)/)
+})
+
+test('kubeconfig history helpers keep per-path settings, default new paths, and cap the list', () => {
+  const helpers = loadHistoryHelpers()
+  const {
+    parseKubeconfigHistory, historyFromSnapshot, rememberHistory, serializeHistory, draftForKubeconfig,
+  } = helpers
+
+  assert.deepEqual(Array.from(parseKubeconfigHistory('not json')), [])
+  assert.deepEqual(Array.from(parseKubeconfigHistory('{"kubeconfig":"/a"}')), [])
+  const parsed = parseKubeconfigHistory(JSON.stringify([
+    { kubeconfig: ' /a ', context: 'ctx-a', kubectlPath: '/bin/kubectl', namespace: 'ns-a', allowMutations: false, allowExec: true, timeoutSeconds: 45, maxOutputBytes: 12345 },
+    { kubeconfig: '/a' },
+    { kubeconfig: '' },
+    null,
+  ]))
+  assert.equal(parsed.length, 1)
+  assert.equal(parsed[0].kubeconfig, '/a')
+  assert.equal(parsed[0].context, 'ctx-a')
+  assert.equal(parsed[0].allowMutations, false)
+  assert.equal(parsed[0].allowExec, true)
+  assert.equal(parsed[0].timeoutSeconds, 45)
+  assert.equal(parsed[0].maxOutputBytes, 12345)
+
+  const snapshot = {
+    status: 'ready',
+    value: { kubeconfig: '/current', context: '', kubectlPath: '', namespace: '', allowMutations: true, allowExec: false, timeoutSeconds: 30, maxOutputBytes: 65536 },
+  }
+  const seeded = historyFromSnapshot(snapshot)
+  assert.equal(seeded.length, 1)
+  assert.equal(seeded[0].kubeconfig, '/current')
+
+  const other = {
+    kubeconfig: '/other', context: 'other', kubectlPath: '/bin/kubectl', namespace: 'ns-other',
+    allowMutations: false, allowExec: false, timeoutSeconds: 60, maxOutputBytes: 8192,
+  }
+  const withOther = rememberHistory(seeded, other)
+  assert.equal(withOther.length, 2)
+  assert.equal(withOther[0].kubeconfig, '/other')
+  assert.equal(withOther[0].allowMutations, false)
+  const updated = rememberHistory(withOther, { ...other, context: 'other-2' })
+  assert.equal(updated.length, 2)
+  assert.equal(updated[0].context, 'other-2')
+
+  const roundTrip = parseKubeconfigHistory(serializeHistory(updated))
+  assert.deepEqual(roundTrip, updated)
+  const fromSnapshotWithHistory = historyFromSnapshot({ status: 'ready', value: { ...snapshot.value, kubeconfig: '/other', kubeconfigHistory: serializeHistory(updated) } })
+  assert.equal(fromSnapshotWithHistory.length, 2)
+  assert.equal(fromSnapshotWithHistory[0].context, 'other-2')
+
+  const newDraft = draftForKubeconfig('/new')
+  assert.equal(newDraft.kubeconfig, '/new')
+  assert.equal(newDraft.context, '')
+  assert.equal(newDraft.kubectlPath, '')
+  assert.equal(newDraft.namespace, '')
+  assert.equal(newDraft.allowMutations, true)
+  assert.equal(newDraft.allowExec, false)
+  assert.equal(newDraft.timeoutSeconds, '30')
+  assert.equal(newDraft.maxOutputBytes, '65536')
+
+  let many = []
+  for (let index = 0; index < 25; index += 1) many = rememberHistory(many, { ...other, kubeconfig: `/kube/${index}` })
+  assert.equal(many.length, 20)
+  assert.equal(many[0].kubeconfig, '/kube/24')
+  assert.equal(many[19].kubeconfig, '/kube/5')
 })

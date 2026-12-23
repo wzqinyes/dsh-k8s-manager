@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1 — 2026-12-23
+
+- Moved **Connection settings** directly below the **Refresh** and **Connection settings** buttons, keeping the same show/hide toggle and automatic opening when the connection is unavailable.
+- Added the official kubectl download and installation link beside the kubectl executable field.
+- Added remembered kubeconfig paths (up to 20, most recently saved first). Selecting a remembered path restores its context, kubectl executable, default namespace, safety switches, timeout, and output limit; a new path starts from plugin defaults. The last saved configuration is restored on startup. History is stored in the internal `kubeconfigHistory` config field.
+- Reset the namespace filter after switching the saved kubeconfig/context target.
+- Added layout and kubeconfig-history tests (20 unit/client tests total).
+
 ## 0.1.0 — 2026-12-23
 
 Initial public release.

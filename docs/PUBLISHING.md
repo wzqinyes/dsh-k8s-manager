@@ -65,7 +65,7 @@ npm view dsh-k8s-manager version dist.tarball repository.url --json
 Then install the **pinned** published version into a clean DSH profile and verify it starts without a link:
 
 ```sh
-dsh plugin --profile <clean-test-profile> add dsh-k8s-manager@0.1.0
+dsh plugin --profile <clean-test-profile> add dsh-k8s-manager@0.1.1
 ```
 
 Confirm in that clean profile:
@@ -111,7 +111,7 @@ The catalog and market pick up merged entries automatically (usually within a da
 
 - Package icon (DSH): `icon.svg`.
 - Market card icon (registry): `https://raw.githubusercontent.com/wzqinyes/dsh-k8s-manager/main/assets/icon-180.png`.
-- Screenshots: optional. If real captures are added later, put sanitized PNG/WebP files under `docs/screenshots/` and add `screenshots.json` at the repo root (1–8 relative paths or GitHub HTTPS URLs). Do not use screenshots containing local kubeconfig paths, private addresses, tokens, or Secret data. No screenshots are shipped in 0.1.0.
+- Screenshots: optional. If real captures are added later, put sanitized PNG/WebP files under `docs/screenshots/` and add `screenshots.json` at the repo root (1–8 relative paths or GitHub HTTPS URLs). Do not use screenshots containing local kubeconfig paths, private addresses, tokens, or Secret data. No screenshots are shipped in 0.1.1.
 - Do not add a `tarball:` entry when the npm mapping is available; npm is preferred. A `tarball:` fallback must be on this repository's own GitHub Release.
 
 ## 6. After publishing
@@ -119,5 +119,5 @@ The catalog and market pick up merged entries automatically (usually within a da
 - Verify `npm view ...` returns the intended version and repository.
 - Confirm the catalog links the npm package to the correct GitHub URL.
 - Install pinned in a clean profile, exercise a read-only call, an apply, and one delete on a disposable namespace.
-- Tag the release in Git (`v0.1.0`) and add release notes from `CHANGELOG.md`.
+- Tag the release in Git (`v0.1.1`) and add release notes from `CHANGELOG.md`.
 - Keep `CHANGELOG.md` current and bump the version intentionally.

@@ -16,6 +16,7 @@ window.__ModuleLoader__.load({
     const NS = 'k8s-manager'
     const PANEL_ID = 'k8s-manager'
     const CONFIG_NAMESPACE = 'dsh-k8s-manager'
+    const KUBECTL_DOWNLOAD_URL = 'https://kubernetes.io/docs/tasks/tools/'
     const ROUTES = {
       overview: '/api/dsh-k8s-manager/overview',
       contexts: '/api/dsh-k8s-manager/contexts',
@@ -45,12 +46,15 @@ window.__ModuleLoader__.load({
       lastChecked: 'Checked {time}',
       connectionSettings: 'Connection settings',
       hideSettings: 'Hide settings',
-      connectionSettingsHint: 'Settings are saved in this DSH profile and apply to the next tool call. The kubeconfig file stays on the DSH host; the plugin never opens or uploads it and shows only connection metadata (context, cluster, API server).',
+      connectionSettingsHint: 'Settings are saved in this DSH profile and apply to the next tool call. Each remembered kubeconfig path keeps its own context, kubectl path, namespace, switches, and limits; the last saved configuration is loaded on startup. The kubeconfig file stays on the DSH host; the plugin never opens or uploads it and shows only connection metadata (context, cluster, API server).',
       loadingSettings: 'Loading settings…',
       settingsUnavailable: 'The configuration form is not available in this window. Make sure the plugin is enabled, then reopen the Kubernetes page.',
       settingsReadOnly: 'Settings are read-only in this window.',
       kubeconfigLabel: 'Kubeconfig path',
-      kubeconfigHelp: 'Leave empty to use KUBECONFIG or ~/.kube/config on the DSH host. Relative paths resolve from the host home directory.',
+      kubeconfigHelp: 'Pick a remembered path to load its saved context, kubectl path, namespace, switches, and limits. Choose “Enter a new kubeconfig path…” to start from defaults; Save & test applies the selection. Leave the default option empty to use KUBECONFIG or ~/.kube/config on the DSH host; relative paths resolve from the host home directory.',
+      kubeconfigDefaultOption: 'Use KUBECONFIG / ~/.kube/config (empty path)',
+      kubeconfigNewOption: 'Enter a new kubeconfig path…',
+      kubeconfigNewLabel: 'New kubeconfig path',
       kubeconfigPlaceholder: 'e.g. ~/.kube/config or a full path to a kubeconfig file',
       contextLabel: 'Context',
       contextHelp: 'Leave empty to use the kubeconfig current-context. Contexts are read from the saved kubeconfig; save a new path first, then reload the list.',
@@ -60,6 +64,7 @@ window.__ModuleLoader__.load({
       contextsError: 'Could not list contexts: {message}',
       kubectlLabel: 'kubectl executable',
       kubectlHelp: 'A full path is safest. On Windows choose kubectl.exe (batch .cmd wrappers are not executed). Leave empty to auto-detect kubectl from PATH.',
+      kubectlDownloadPrefix: 'Official kubectl download and install: ',
       kubectlPlaceholder: 'kubectl (auto-detect from PATH)',
       namespaceLabel: 'Default namespace',
       namespaceHelp: 'Used when a namespaced tool call omits its namespace. Leave empty to inherit the kubeconfig default.',
@@ -79,7 +84,7 @@ window.__ModuleLoader__.load({
       reset: 'Reset',
       unsaved: 'Unsaved changes',
       savedConnected: 'Saved. The cluster is connected.',
-      savedNotConnected: 'Saved. The connection is not available yet — review the error above.',
+      savedNotConnected: 'Saved. The connection is not available yet — review the connection error below.',
       checkedConnection: 'Connection checked.',
       saveConflict: 'Settings changed elsewhere or the write was refused. The latest values were loaded; review the draft and try again.',
       settingsChangedNotice: 'Settings changed elsewhere. Reset to load the latest values before saving.',
@@ -90,6 +95,7 @@ window.__ModuleLoader__.load({
       validationMaxOutput: 'Max output must be a whole number from 4096 to 262144 bytes.',
       validationNamespace: 'Default namespace must be a lowercase Kubernetes namespace name (at most 63 characters), or empty.',
       validationContext: 'Context must not contain newlines and must be at most 253 characters.',
+      validationKubeconfig: 'Enter a kubeconfig path, or choose the default KUBECONFIG option.',
       nodesReady: 'Nodes ready',
       podsRunning: 'Pods ready',
       deploymentsReady: 'Deployments ready',
@@ -145,8 +151,8 @@ window.__ModuleLoader__.load({
       footer: 'DSH can use these k8s_* agent tools in chat: k8s_status, k8s_get, k8s_describe, k8s_logs, k8s_events, k8s_top, k8s_api, k8s_apply, k8s_patch, k8s_delete, k8s_scale, k8s_rollout, k8s_wait, k8s_exec. Mutating tools honor the switches above. Destructive calls should only be made at your explicit request; turn off cluster changes when you want the agent to stay read-only.',
       reading: 'Reading cluster data…',
       previous: 'Previous',
-      noConnectionHint: 'Set a kubeconfig path below and save. If DSH already has KUBECONFIG or ~/.kube/config, leave the path empty.',
-      fixKubectlHint: 'Install kubectl or set the kubectl executable path below, then save and test.',
+      noConnectionHint: 'Set a kubeconfig path above and save. If DSH already has KUBECONFIG or ~/.kube/config, leave the path empty.',
+      fixKubectlHint: 'Install kubectl or set the kubectl executable path above, then save and test.',
       viewNeedsConnection: 'Connect to the cluster to view this data.',
     }
 
@@ -169,12 +175,15 @@ window.__ModuleLoader__.load({
       lastChecked: '检查于 {time}',
       connectionSettings: '连接设置',
       hideSettings: '收起设置',
-      connectionSettingsHint: '设置保存在当前 DSH 配置中，在下一次工具调用时生效。kubeconfig 文件始终留在 DSH 宿主机上；插件不会打开或上传该文件，只展示连接元数据（上下文、集群、API 服务器）。',
+      connectionSettingsHint: '设置保存在当前 DSH 配置中，在下一次工具调用时生效。每个历史 kubeconfig 路径都会记住各自的上下文、kubectl 路径、命名空间、开关和限制；启动时默认使用最后一次保存的配置。kubeconfig 文件始终留在 DSH 宿主机上；插件不会打开或上传该文件，只展示连接元数据（上下文、集群、API 服务器）。',
       loadingSettings: '正在加载设置…',
       settingsUnavailable: '当前窗口无法使用配置表单。请确认插件已启用，然后重新打开 Kubernetes 页面。',
       settingsReadOnly: '当前窗口的设置是只读的。',
       kubeconfigLabel: 'Kubeconfig 路径',
-      kubeconfigHelp: '留空则使用 DSH 宿主机上的 KUBECONFIG 或 ~/.kube/config。相对路径按宿主机用户主目录解析。',
+      kubeconfigHelp: '选择历史路径会带出该路径上次保存的上下文、kubectl 路径、命名空间、开关与限制；选择“输入新的 kubeconfig 路径…”会使用默认值，点击“保存并测试”后生效。选择默认选项（留空）则使用 DSH 宿主机上的 KUBECONFIG 或 ~/.kube/config，相对路径按宿主机用户主目录解析。',
+      kubeconfigDefaultOption: '使用 KUBECONFIG / ~/.kube/config（留空）',
+      kubeconfigNewOption: '输入新的 kubeconfig 路径…',
+      kubeconfigNewLabel: '新的 kubeconfig 路径',
       kubeconfigPlaceholder: '例如 ~/.kube/config 或 kubeconfig 的完整路径',
       contextLabel: '上下文（Context）',
       contextHelp: '留空则使用 kubeconfig 的 current-context。上下文列表来自已保存的 kubeconfig；修改路径后请先保存，再重新加载列表。',
@@ -184,6 +193,7 @@ window.__ModuleLoader__.load({
       contextsError: '无法读取上下文列表：{message}',
       kubectlLabel: 'kubectl 可执行文件',
       kubectlHelp: '建议填写完整路径。Windows 请选择 kubectl.exe（不会执行 .cmd 批处理包装器）。留空则从 PATH 自动查找 kubectl。',
+      kubectlDownloadPrefix: 'kubectl 官方下载与安装：',
       kubectlPlaceholder: 'kubectl（从 PATH 自动查找）',
       namespaceLabel: '默认命名空间',
       namespaceHelp: '当带命名空间的工具调用未指定 namespace 时使用。留空则沿用 kubeconfig 的默认命名空间。',
@@ -203,7 +213,7 @@ window.__ModuleLoader__.load({
       reset: '重置',
       unsaved: '有未保存的更改',
       savedConnected: '已保存，集群连接正常。',
-      savedNotConnected: '已保存，但连接仍不可用——请查看上方错误信息。',
+      savedNotConnected: '已保存，但连接仍不可用——请查看下方的连接错误信息。',
       checkedConnection: '连接检查完成。',
       saveConflict: '设置已在其他地方被修改，或本次写入被拒绝；已加载最新值，请检查草稿后重试。',
       settingsChangedNotice: '设置已在其他地方被修改。请点击“重置”加载最新值后再保存。',
@@ -214,6 +224,7 @@ window.__ModuleLoader__.load({
       validationMaxOutput: '最大输出必须是 4096 到 262144 之间的整数（字节）。',
       validationNamespace: '默认命名空间必须是合法的小写 Kubernetes 命名空间（最多 63 个字符），或留空。',
       validationContext: '上下文不能包含换行，且最多 253 个字符。',
+      validationKubeconfig: '请输入 kubeconfig 路径，或选择默认的 KUBECONFIG 选项。',
       nodesReady: '就绪节点',
       podsRunning: '就绪 Pod',
       deploymentsReady: '就绪的 Deployment',
@@ -269,8 +280,8 @@ window.__ModuleLoader__.load({
       footer: '在对话中，DSH 可以使用这些 k8s_* 工具：k8s_status、k8s_get、k8s_describe、k8s_logs、k8s_events、k8s_top、k8s_api、k8s_apply、k8s_patch、k8s_delete、k8s_scale、k8s_rollout、k8s_wait、k8s_exec。修改类工具受上方开关约束。删除等破坏性操作应仅在你明确要求时执行；如果希望智能体保持只读，请关闭“允许修改集群”。',
       reading: '正在读取集群数据…',
       previous: '上一个',
-      noConnectionHint: '请在下方填写 kubeconfig 路径并保存。如果 DSH 宿主机已经有 KUBECONFIG 或 ~/.kube/config，可以把路径留空。',
-      fixKubectlHint: '请安装 kubectl，或在下方填写 kubectl 可执行文件路径，然后保存并测试。',
+      noConnectionHint: '请在上方填写 kubeconfig 路径并保存。如果 DSH 宿主机已经有 KUBECONFIG 或 ~/.kube/config，可以把路径留空。',
+      fixKubectlHint: '请安装 kubectl，或在上方填写 kubectl 可执行文件路径，然后保存并测试。',
       viewNeedsConnection: '连接到集群后才能查看这些数据。',
     }
 
@@ -353,7 +364,10 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
 .dsh-k8s-input:disabled,.dsh-k8s-select:disabled{opacity:.6;cursor:not-allowed}
 .dsh-k8s-input:hover:not(:disabled),.dsh-k8s-select:hover:not(:disabled){border-color:var(--dsw-alias-label-secondary)}
 .dsh-k8s-help{margin:0;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.45}
+.dsh-k8s-help a{color:var(--dsw-alias-brand-primary);text-underline-offset:2px;overflow-wrap:anywhere}
+.dsh-k8s-help a:hover{text-decoration-thickness:2px}
 .dsh-k8s-help-error{color:var(--dsw-alias-state-error-primary)}
+.dsh-k8s-kubeconfig-new{margin-top:8px}
 .dsh-k8s-context-row{display:flex;align-items:center;gap:8px}
 .dsh-k8s-context-row .dsh-k8s-select{min-width:0;flex:1}
 .dsh-k8s-inline-btn{flex:none;height:36px;padding:0 10px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
@@ -487,6 +501,54 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
 
     function draftFromSnapshot(snapshot) {
       return draftFromValue(snapshot && snapshot.status === 'ready' ? snapshot.value : undefined)
+    }
+
+    const HISTORY_LIMIT = 20
+
+    function parseKubeconfigHistory(raw) {
+      if (typeof raw !== 'string' || raw.trim() === '') return []
+      let list
+      try { list = JSON.parse(raw) } catch { return [] }
+      if (!Array.isArray(list)) return []
+      const entries = []
+      const seen = new Set()
+      for (const item of list) {
+        if (!item || typeof item !== 'object') continue
+        const config = configFromValue(item)
+        const kubeconfig = config.kubeconfig.trim()
+        if (!kubeconfig || seen.has(kubeconfig)) continue
+        seen.add(kubeconfig)
+        entries.push({ ...config, kubeconfig })
+        if (entries.length >= HISTORY_LIMIT) break
+      }
+      return entries
+    }
+
+    function historyFromSnapshot(snapshot) {
+      const source = snapshot && snapshot.status === 'ready' ? snapshot.value : undefined
+      const entries = parseKubeconfigHistory(source && source.kubeconfigHistory)
+      const current = configFromValue(source)
+      current.kubeconfig = current.kubeconfig.trim()
+      if (current.kubeconfig && !entries.some(entry => entry.kubeconfig === current.kubeconfig)) {
+        entries.unshift(current)
+        if (entries.length > HISTORY_LIMIT) entries.pop()
+      }
+      return entries
+    }
+
+    function rememberHistory(entries, values) {
+      const kubeconfig = typeof values.kubeconfig === 'string' ? values.kubeconfig.trim() : ''
+      if (!kubeconfig) return entries
+      const nextEntry = { ...configFromValue(values), kubeconfig }
+      return [nextEntry, ...entries.filter(entry => entry.kubeconfig !== kubeconfig)].slice(0, HISTORY_LIMIT)
+    }
+
+    function serializeHistory(entries) {
+      return JSON.stringify(entries.map(entry => configFromValue(entry)))
+    }
+
+    function draftForKubeconfig(kubeconfig) {
+      return { ...draftFromValue(undefined), kubeconfig }
     }
 
     const CONFIG_KEYS = ['kubeconfig', 'context', 'kubectlPath', 'namespace', 'allowMutations', 'allowExec', 'timeoutSeconds', 'maxOutputBytes']
@@ -655,6 +717,7 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
       const [lastLoadedAt, setLastLoadedAt] = useState(null)
       const [selectedNamespace, setSelectedNamespace] = useState('')
       const [settingsOpen, setSettingsOpen] = useState(false)
+      const [newKubeconfigMode, setNewKubeconfigMode] = useState(false)
       const [saving, setSaving] = useState(false)
       const [saveMessage, setSaveMessage] = useState(null)
       const [logTarget, setLogTarget] = useState(null)
@@ -665,10 +728,12 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
       const logTriggerRef = useRef(null)
       const draftBaseRef = useRef(null)
       const autoOpenedSettingsRef = useRef(false)
+      const kubeconfigCustomRef = useRef(null)
       const selectedNamespaceRef = useRef(selectedNamespace)
       selectedNamespaceRef.current = selectedNamespace
 
       const baseDraft = useMemo(() => draftFromValue(snapshot.status === 'ready' ? snapshot.value : undefined), [snapshot])
+      const history = useMemo(() => historyFromSnapshot(snapshot), [snapshot])
       const dirty = !sameDraft(draft, baseDraft)
       const dirtyRef = useRef(dirty)
       const initializedDraftRef = useRef(false)
@@ -677,12 +742,14 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
         if (snapshot.status !== 'ready') return
         if (!initializedDraftRef.current) {
           setDraft(draftFromValue(snapshot.value))
+          setNewKubeconfigMode(false)
           draftBaseRef.current = { revision: snapshot.revision, value: snapshot.value }
           initializedDraftRef.current = true
           return
         }
         if (!dirtyRef.current) {
           setDraft(draftFromValue(snapshot.value))
+          setNewKubeconfigMode(false)
           draftBaseRef.current = { revision: snapshot.revision, value: snapshot.value }
           setExternalChange(false)
           return
@@ -695,6 +762,10 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
         setSnapshot(form.getSnapshot())
         return unsubscribe
       }, [form])
+
+      useEffect(() => {
+        if (newKubeconfigMode) kubeconfigCustomRef.current?.focus?.()
+      }, [newKubeconfigMode])
 
       useEffect(() => {
         return () => {
@@ -780,6 +851,7 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
       const onReset = () => {
         setDraft(draftFromValue(snapshot.status === 'ready' ? snapshot.value : undefined))
         if (snapshot.status === 'ready') draftBaseRef.current = { revision: snapshot.revision, value: snapshot.value }
+        setNewKubeconfigMode(false)
         setExternalChange(false)
         setSaveMessage(null)
       }
@@ -789,6 +861,36 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
         setSaveMessage(null)
       }
 
+      const onKubeconfigSelect = (value) => {
+        setSaveMessage(null)
+        if (value === '__new__') {
+          setNewKubeconfigMode(true)
+          setDraft(draftForKubeconfig(''))
+          return
+        }
+        setNewKubeconfigMode(false)
+        if (value === '__default__') {
+          setDraft(draftForKubeconfig(''))
+          return
+        }
+        if (value.startsWith('history:')) {
+          const path = value.slice('history:'.length)
+          const entry = history.find(item => item.kubeconfig === path)
+          if (entry) setDraft(draftFromValue(entry))
+        }
+      }
+
+      const onKubeconfigCustomChange = (value) => {
+        const entry = value.trim() ? history.find(item => item.kubeconfig === value.trim()) : null
+        if (entry) {
+          setNewKubeconfigMode(false)
+          setDraft(draftFromValue(entry))
+          setSaveMessage(null)
+          return
+        }
+        editField('kubeconfig', value)
+      }
+
       const onSubmit = async (event) => {
         if (event) event.preventDefault()
         if (saving) return
@@ -796,6 +898,10 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
         const checked = validateDraft(draft, t)
         if (checked.error) {
           setSaveMessage({ tone: 'error', text: checked.error })
+          return
+        }
+        if (newKubeconfigMode && checked.values.kubeconfig === '') {
+          setSaveMessage({ tone: 'error', text: t('validationKubeconfig') })
           return
         }
         const base = draftBaseRef.current
@@ -808,6 +914,10 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
           return
         }
         const ops = buildOps(base.value, checked.values)
+        if (ops.length > 0) {
+          const nextHistory = rememberHistory(historyFromSnapshot(form.getSnapshot()), checked.values)
+          ops.push({ op: 'set', path: ['kubeconfigHistory'], value: serializeHistory(nextHistory) })
+        }
         setSaving(true)
         setSaveMessage({ tone: 'idle', text: t('saving') })
         try {
@@ -823,6 +933,7 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
               const latest = form.getSnapshot()
               if (latest.status === 'ready') {
                 setDraft(draftFromValue(latest.value))
+                setNewKubeconfigMode(false)
                 draftBaseRef.current = { revision: latest.revision, value: latest.value }
                 setExternalChange(false)
               }
@@ -832,11 +943,22 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
             const nextSnapshot = form.getSnapshot()
             if (nextSnapshot.status === 'ready') {
               setDraft(draftFromValue(nextSnapshot.value))
+              setNewKubeconfigMode(false)
               draftBaseRef.current = { revision: nextSnapshot.revision, value: nextSnapshot.value }
               setExternalChange(false)
             }
           }
-          const nextOverview = await refreshAll(selectedNamespaceRef.current)
+          const previousConfig = configFromValue(base.value)
+          const targetChanged = previousConfig.kubeconfig.trim() !== checked.values.kubeconfig
+            || previousConfig.context.trim() !== checked.values.context
+          let nextNamespace = selectedNamespaceRef.current
+          if (targetChanged) {
+            nextNamespace = ''
+            setSelectedNamespace('')
+            selectedNamespaceRef.current = ''
+            setLogTarget(null)
+          }
+          const nextOverview = await refreshAll(nextNamespace)
           if (ops.length === 0) {
             setSaveMessage({ tone: nextOverview && nextOverview.connection && nextOverview.connection.ok ? 'success' : 'warn', text: t('checkedConnection') })
           } else if (nextOverview && nextOverview.connection && nextOverview.connection.ok) {
@@ -871,6 +993,10 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
       const namespaceOptions = [{ value: '', label: t('allNamespaces') }]
       for (const name of namespaceItems) namespaceOptions.push({ value: name, label: name })
       if (selectedNamespace && !namespaceItems.includes(selectedNamespace)) namespaceOptions.push({ value: selectedNamespace, label: selectedNamespace })
+      const kubeconfigPath = draft.kubeconfig.trim()
+      const kubeconfigKnown = kubeconfigPath === '' || history.some(entry => entry.kubeconfig === kubeconfigPath)
+      const showNewKubeconfig = newKubeconfigMode || !kubeconfigKnown
+      const kubeconfigSelectValue = showNewKubeconfig ? '__new__' : kubeconfigPath === '' ? '__default__' : `history:${kubeconfigPath}`
       const timeText = lastLoadedAt ? formatClock(lastLoadedAt) : ''
       const checking = loading && !overview
 
@@ -896,37 +1022,6 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
                 onClick: () => setSettingsOpen(value => !value),
               }, settingsOpen ? t('hideSettings') : t('connectionSettings')))),
 
-          h('section', { className: 'dsh-k8s-card dsh-k8s-status-card', 'data-tone': connectionTone, 'aria-busy': checking ? 'true' : 'false' },
-            h('div', { className: 'dsh-k8s-status-head' },
-              h('div', { className: 'dsh-k8s-status-label' },
-                h('span', { className: 'dsh-k8s-pill', 'data-tone': connectionTone },
-                  h('span', { className: 'dsh-k8s-dot', 'aria-hidden': true }), connectionLabel),
-                connection && connection.ok && connection.context && connection.context.effective
-                  ? h('span', { className: 'dsh-k8s-status-title dsh-k8s-mono' }, connection.context.effective) : null),
-              h('span', { className: 'dsh-k8s-status-time' }, timeText ? t('updatedAt', { time: timeText }) : '')),
-            connection ? h('dl', { className: 'dsh-k8s-facts' },
-              fact(t('context'), connection.context && connection.context.effective ? connection.context.effective : '—'),
-              fact(t('cluster'), connection.cluster && connection.cluster.name ? connection.cluster.name : '—'),
-              fact(t('apiServer'), connection.cluster && connection.cluster.server ? connection.cluster.server : '—'),
-              fact(t('serverVersion'), connection.cluster && connection.cluster.serverVersion ? connection.cluster.serverVersion : '—'),
-              fact(t('nodesFact'), hasNodeData ? `${nodeData.ready} / ${nodeData.total}` : '—'),
-              fact(t('kubectlLabel'), connection.kubectl && connection.kubectl.ok ? connection.kubectl.path : '—'),
-              fact(t('kubeconfigLabel'), connection.kubeconfig && connection.kubeconfig.ok ? (connection.kubeconfig.source === 'configured' ? connection.kubeconfig.path : connection.kubeconfig.path || t('kubeconfigPlaceholder')) : '—'))
-              : checking ? h('p', { className: 'dsh-k8s-section-subtitle', role: 'status' }, t('statusChecking')) : null,
-            connection && !connection.ok ? h('div', { className: 'dsh-k8s-alert', 'data-tone': 'error', role: 'alert' },
-              h('div', { className: 'dsh-k8s-alert-title' }, t('statusDisconnected')),
-              connection.error ? h('div', null, connection.error) : null,
-              connection.hint ? h('div', { className: 'dsh-k8s-muted' }, connection.hint) : null,
-              h('div', { className: 'dsh-k8s-muted' }, connection.kubectl && !connection.kubectl.ok ? t('fixKubectlHint') : t('noConnectionHint'))) : null,
-            loadError ? h('div', { className: 'dsh-k8s-alert', 'data-tone': 'error', role: 'alert' },
-              h('div', { className: 'dsh-k8s-alert-title' }, t('refreshFailed', { message: loadError }))) : null),
-
-          h('div', { className: 'dsh-k8s-summary' },
-            h(SummaryCard, { t, label: t('nodesReady'), value: hasNodeData ? `${nodeData.ready} / ${nodeData.total}` : '—', note: t('nodesReadyHint') }),
-            h(SummaryCard, { t, label: t('podsRunning'), value: hasPods ? `${overview.pods.ready} / ${overview.pods.total}` : '—', note: t('podsRunningHint') }),
-            h(SummaryCard, { t, label: t('deploymentsReady'), value: hasDeployments ? `${overview.deployments.ready} / ${overview.deployments.total}` : '—', note: t('deploymentsReadyHint') }),
-            h(SummaryCard, { t, label: t('namespaces'), value: hasNamespaces ? String(overview.namespaces.total) : '—', note: t('namespacesHint') })),
-
           settingsOpen ? h('section', { id: 'dsh-k8s-settings', className: 'dsh-k8s-card' },
             h('div', { className: 'dsh-k8s-settings-head' },
               h('div', null,
@@ -938,12 +1033,21 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
                   !snapshot.writable ? h('div', { className: 'dsh-k8s-alert', 'data-tone': 'info' }, t('settingsReadOnly')) : null,
                   h('div', { className: 'dsh-k8s-grid' },
                     h(Field, { id: 'dsh-k8s-kubeconfig', label: t('kubeconfigLabel'), help: t('kubeconfigHelp'), wide: true },
-                      h('input', {
-                        id: 'dsh-k8s-kubeconfig', className: 'dsh-k8s-input dsh-k8s-mono', type: 'text', value: draft.kubeconfig,
-                        placeholder: t('kubeconfigPlaceholder'), spellCheck: false, autoComplete: 'off', disabled: inputsDisabled,
+                      h('select', {
+                        id: 'dsh-k8s-kubeconfig', className: 'dsh-k8s-select dsh-k8s-mono', value: kubeconfigSelectValue, disabled: inputsDisabled,
                         'aria-describedby': 'dsh-k8s-kubeconfig-help',
-                        onChange: event => editField('kubeconfig', event.target.value),
-                      })),
+                        onChange: event => onKubeconfigSelect(event.target.value),
+                      },
+                      h('option', { value: '__default__' }, t('kubeconfigDefaultOption')),
+                      history.map(entry => h('option', { key: entry.kubeconfig, value: `history:${entry.kubeconfig}` }, entry.kubeconfig)),
+                      h('option', { value: '__new__' }, t('kubeconfigNewOption'))),
+                      showNewKubeconfig ? h('input', {
+                        id: 'dsh-k8s-kubeconfig-custom', ref: kubeconfigCustomRef,
+                        className: 'dsh-k8s-input dsh-k8s-mono dsh-k8s-kubeconfig-new', type: 'text', value: draft.kubeconfig,
+                        placeholder: t('kubeconfigPlaceholder'), spellCheck: false, autoComplete: 'off', disabled: inputsDisabled,
+                        'aria-label': t('kubeconfigNewLabel'), 'aria-describedby': 'dsh-k8s-kubeconfig-help',
+                        onChange: event => onKubeconfigCustomChange(event.target.value),
+                      }) : null),
                     h(Field, { id: 'dsh-k8s-context', label: t('contextLabel'), help: contextError ? t('contextsError', { message: contextError }) : t('contextHelp'), helpClassName: contextError ? 'dsh-k8s-help-error' : undefined },
                       h('div', { className: 'dsh-k8s-context-row' },
                         h('select', {
@@ -959,7 +1063,11 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
                         'aria-describedby': 'dsh-k8s-namespace-help',
                         onChange: event => editField('namespace', event.target.value),
                       })),
-                    h(Field, { id: 'dsh-k8s-kubectl', label: t('kubectlLabel'), help: t('kubectlHelp') },
+                    h(Field, {
+                      id: 'dsh-k8s-kubectl', label: t('kubectlLabel'),
+                      help: h('span', null, t('kubectlHelp'), ' ', t('kubectlDownloadPrefix'),
+                        h('a', { href: KUBECTL_DOWNLOAD_URL, target: '_blank', rel: 'noopener noreferrer' }, KUBECTL_DOWNLOAD_URL)),
+                    },
                       h('input', {
                         id: 'dsh-k8s-kubectl', className: 'dsh-k8s-input dsh-k8s-mono', type: 'text', value: draft.kubectlPath,
                         placeholder: t('kubectlPlaceholder'), spellCheck: false, autoComplete: 'off', disabled: inputsDisabled,
@@ -1001,6 +1109,37 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
                       ? h('span', { className: 'dsh-k8s-save-status', 'data-tone': 'warn', role: 'status' }, t('settingsChangedNotice'))
                       : dirty ? h('span', { className: 'dsh-k8s-save-status', 'data-tone': 'idle', role: 'status' }, t('unsaved')) : null,
                     saveMessage ? h('span', { className: 'dsh-k8s-save-status', 'data-tone': saveMessage.tone, role: 'status', 'aria-live': 'polite' }, saveMessage.text) : null))) : null,
+
+          h('section', { className: 'dsh-k8s-card dsh-k8s-status-card', 'data-tone': connectionTone, 'aria-busy': checking ? 'true' : 'false' },
+            h('div', { className: 'dsh-k8s-status-head' },
+              h('div', { className: 'dsh-k8s-status-label' },
+                h('span', { className: 'dsh-k8s-pill', 'data-tone': connectionTone },
+                  h('span', { className: 'dsh-k8s-dot', 'aria-hidden': true }), connectionLabel),
+                connection && connection.ok && connection.context && connection.context.effective
+                  ? h('span', { className: 'dsh-k8s-status-title dsh-k8s-mono' }, connection.context.effective) : null),
+              h('span', { className: 'dsh-k8s-status-time' }, timeText ? t('updatedAt', { time: timeText }) : '')),
+            connection ? h('dl', { className: 'dsh-k8s-facts' },
+              fact(t('context'), connection.context && connection.context.effective ? connection.context.effective : '—'),
+              fact(t('cluster'), connection.cluster && connection.cluster.name ? connection.cluster.name : '—'),
+              fact(t('apiServer'), connection.cluster && connection.cluster.server ? connection.cluster.server : '—'),
+              fact(t('serverVersion'), connection.cluster && connection.cluster.serverVersion ? connection.cluster.serverVersion : '—'),
+              fact(t('nodesFact'), hasNodeData ? `${nodeData.ready} / ${nodeData.total}` : '—'),
+              fact(t('kubectlLabel'), connection.kubectl && connection.kubectl.ok ? connection.kubectl.path : '—'),
+              fact(t('kubeconfigLabel'), connection.kubeconfig && connection.kubeconfig.ok ? (connection.kubeconfig.source === 'configured' ? connection.kubeconfig.path : connection.kubeconfig.path || t('kubeconfigPlaceholder')) : '—'))
+              : checking ? h('p', { className: 'dsh-k8s-section-subtitle', role: 'status' }, t('statusChecking')) : null,
+            connection && !connection.ok ? h('div', { className: 'dsh-k8s-alert', 'data-tone': 'error', role: 'alert' },
+              h('div', { className: 'dsh-k8s-alert-title' }, t('statusDisconnected')),
+              connection.error ? h('div', null, connection.error) : null,
+              connection.hint ? h('div', { className: 'dsh-k8s-muted' }, connection.hint) : null,
+              h('div', { className: 'dsh-k8s-muted' }, connection.kubectl && !connection.kubectl.ok ? t('fixKubectlHint') : t('noConnectionHint'))) : null,
+            loadError ? h('div', { className: 'dsh-k8s-alert', 'data-tone': 'error', role: 'alert' },
+              h('div', { className: 'dsh-k8s-alert-title' }, t('refreshFailed', { message: loadError }))) : null),
+
+          h('div', { className: 'dsh-k8s-summary' },
+            h(SummaryCard, { t, label: t('nodesReady'), value: hasNodeData ? `${nodeData.ready} / ${nodeData.total}` : '—', note: t('nodesReadyHint') }),
+            h(SummaryCard, { t, label: t('podsRunning'), value: hasPods ? `${overview.pods.ready} / ${overview.pods.total}` : '—', note: t('podsRunningHint') }),
+            h(SummaryCard, { t, label: t('deploymentsReady'), value: hasDeployments ? `${overview.deployments.ready} / ${overview.deployments.total}` : '—', note: t('deploymentsReadyHint') }),
+            h(SummaryCard, { t, label: t('namespaces'), value: hasNamespaces ? String(overview.namespaces.total) : '—', note: t('namespacesHint') })),
 
           h('section', { className: 'dsh-k8s-card dsh-k8s-section-card' },
             h('div', { className: 'dsh-k8s-toolbar' },

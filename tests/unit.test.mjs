@@ -44,6 +44,7 @@ function expectInvalid(fn, pattern) {
 test('Config has live defaults and validates its schema', () => {
   const parsed = Config({})
   assert.equal(typeof parsed.kubeconfig.get, 'function')
+  assert.equal(parsed.kubeconfigHistory.get(), '[]')
   assert.deepEqual(settingsOf(parsed), DEFAULT_SETTINGS)
   assert.equal(parsed.allowMutations.get(), true)
   assert.equal(parsed.allowExec.get(), false)

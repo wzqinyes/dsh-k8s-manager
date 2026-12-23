@@ -63,6 +63,10 @@ export const Config = z.object({
     .default(65536)
     .description('Maximum UTF-8 bytes of stdout returned from one tool call.')
     .volatile(),
+  kubeconfigHistory: z.string()
+    .default('[]')
+    .description('Internal JSON list of remembered kubeconfig paths with the other settings last saved for each path. Managed by the Kubernetes page.')
+    .volatile(),
 })
 
 /** Read one config entry whether it is a live Volatile reference or a plain value. */
