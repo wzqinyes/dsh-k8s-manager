@@ -262,21 +262,21 @@ test('kubeconfig history helpers keep per-path settings, default new paths, and 
 
 test('path helpers treat Windows slash styles as the same remembered kubeconfig path', () => {
   const { pathKey, sameConfigValues, parseKubeconfigHistory, historyFromSnapshot, rememberHistory, forwardSlashes } = loadHistoryHelpers()
-  assert.equal(forwardSlashes('F:\\VMware\\k8s-lab\\kubeconfig'), 'F:/VMware/k8s-lab/kubeconfig')
-  assert.equal(forwardSlashes('  C:\\Tools\\kubectl.exe  '), 'C:/Tools/kubectl.exe')
+  assert.equal(forwardSlashes('D:\\fixtures\\kubeconfig'), 'D:/fixtures/kubeconfig')
+  assert.equal(forwardSlashes('  D:\\fixtures\\kubectl.exe  '), 'D:/fixtures/kubectl.exe')
   assert.equal(forwardSlashes('\\\\server\\share\\config'), '//server/share/config')
   assert.equal(forwardSlashes(''), '')
-  assert.equal(pathKey('F:\\VMware\\k8s-lab\\kubeconfig'), pathKey('f:/VMware//k8s-lab/kubeconfig'))
+  assert.equal(pathKey('D:\\fixtures\\kubeconfig'), pathKey('d:/fixtures//kubeconfig'))
   assert.equal(pathKey('\\\\server\\share\\config'), '//server/share/config')
-  assert.equal(pathKey('  F:\\kube\\config  '), 'f:/kube/config')
+  assert.equal(pathKey('  D:\\kube\\config  '), 'd:/kube/config')
   assert.equal(pathKey('/opt/kube/config'), '/opt/kube/config')
   assert.equal(pathKey('relative\\kube\\config'), pathKey('relative/kube/config'))
   assert.equal(pathKey(''), '')
   assert.equal(pathKey(null), '')
 
   const entries = parseKubeconfigHistory(JSON.stringify([
-    { kubeconfig: 'F:\\VMware\\kubeconfig', context: 'win', timeoutSeconds: 45 },
-    { kubeconfig: 'f:/VMware/kubeconfig', context: 'duplicate' },
+    { kubeconfig: 'D:\\fixtures\\kubeconfig', context: 'win', timeoutSeconds: 45 },
+    { kubeconfig: 'd:/fixtures/kubeconfig', context: 'duplicate' },
   ]))
   assert.equal(entries.length, 1)
   assert.equal(entries[0].context, 'win')
@@ -284,19 +284,19 @@ test('path helpers treat Windows slash styles as the same remembered kubeconfig 
   const snap = historyFromSnapshot({
     status: 'ready',
     value: {
-      kubeconfig: 'F:/VMware/kubeconfig', context: 'active', timeoutSeconds: 30,
-      kubeconfigHistory: JSON.stringify([{ kubeconfig: 'F:\\VMware\\kubeconfig', context: 'old', timeoutSeconds: 45 }]),
+      kubeconfig: 'D:/fixtures/kubeconfig', context: 'active', timeoutSeconds: 30,
+      kubeconfigHistory: JSON.stringify([{ kubeconfig: 'D:\\fixtures\\kubeconfig', context: 'old', timeoutSeconds: 45 }]),
     },
   })
   assert.equal(snap.length, 1, 'a slash-style variant of the active path does not create a duplicate history row')
   assert.equal(snap[0].context, 'old')
 
   const changed = rememberHistory(snap, {
-    kubeconfig: 'F:\\VMware\\kubeconfig', context: 'new', kubectlPath: 'C:\\Tools\\kubectl.exe',
+    kubeconfig: 'D:\\fixtures\\kubeconfig', context: 'new', kubectlPath: 'D:\\fixtures\\kubectl.exe',
     namespace: '', allowMutations: true, allowExec: false, timeoutSeconds: 60, maxOutputBytes: 65536,
   })
   assert.equal(changed.length, 1)
-  assert.equal(changed[0].kubeconfig, 'F:/VMware/kubeconfig')
+  assert.equal(changed[0].kubeconfig, 'D:/fixtures/kubeconfig')
   assert.equal(changed[0].kubectlPath, undefined)
   assert.equal(changed[0].context, 'new')
 

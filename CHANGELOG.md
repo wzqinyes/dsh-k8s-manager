@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Replaced author-machine path examples and internal-address markers in tests and the package preflight with generic placeholders and generic private-path/address checks.
 - Removed the **Clear** button next to the kubectl executable label; the path field can be edited directly (and **Reset** still clears every option).
 - Moved the **History** button next to the Kubeconfig label (immediately after the required marker and help icon) instead of right-aligned at the end of the label row; it keeps the compact label-button style. The history popover now anchors to the Kubeconfig label row and opens below it, left-aligned, so it no longer extends past the left edge of the page.
 - **Manual path entry for Linux / Web / remote hosts.** The Kubeconfig path and kubectl executable fields are now editable text inputs everywhere. `Choose file…` buttons remain as optional shortcuts only when DSH Desktop exposes its host path bridge; without the bridge the buttons are hidden and a subtle inline note explains that paths must be typed on the DSH host.

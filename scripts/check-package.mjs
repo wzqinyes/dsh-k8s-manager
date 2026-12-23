@@ -28,8 +28,13 @@ for (const locale of ['en', 'zh']) {
   assert.ok(meta?.title && meta?.description, `${locale} meta exists`)
 }
 
-// No author-machine paths or test credentials can reach a published bundle.
-const forbidden = [/F:[\\/]VMware/i, /192\.168\.153\.(?:20|21|22)/, /C:\\Users\\wzqin/i, /[\\/]k8s-lab[\\/]/i]
+// No author-machine paths, internal addresses, or test credentials can reach a published bundle.
+const forbidden = [
+  /\b[A-Za-z]:[\\/]/,
+  /\b192\.168\.\d{1,3}\.\d{1,3}\b/,
+  /\b172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}\b/,
+  /\b10\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/,
+]
 const textExtensions = new Set(['.js', '.mjs', '.json', '.md', '.yml', '.yaml', '.svg', '.txt'])
 const skippedDirectories = new Set(['node_modules', '.git', 'tests', 'scripts', '.smoke.mjs'])
 const textFiles = []
