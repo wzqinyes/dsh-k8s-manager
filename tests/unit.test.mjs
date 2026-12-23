@@ -69,7 +69,7 @@ test('settingsOf reads Volatile and plain values and clamps numbers', () => {
 test('expandHome resolves ~ paths', () => {
   assert.equal(expandHome('~'), os.homedir())
   assert.equal(expandHome('~/kube/config'), path.join(os.homedir(), 'kube', 'config'))
-  assert.equal(expandHome('~\\kube\\config'), path.join(os.homedir(), 'kube', 'config'))
+  if (process.platform === 'win32') assert.equal(expandHome('~\\kube\\config'), path.join(os.homedir(), 'kube', 'config'))
   assert.equal(expandHome('  ~/.kube/config  '), path.join(os.homedir(), '.kube', 'config'))
   assert.equal(expandHome('relative'), 'relative')
 })
