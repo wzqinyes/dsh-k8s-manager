@@ -31,7 +31,7 @@ const HINTS = [
   },
   {
     test: /context ["']?[^"']+["']? does not exist|no context exists|context was not found/i,
-    hint: 'The configured context does not exist in this kubeconfig. Clear the Context field to use the kubeconfig current-context, or choose an existing context on the Kubernetes page.',
+    hint: 'The configured context does not exist in this kubeconfig. Choose an existing context on the K8s Manager page, or refresh the context list after checking that the kubeconfig defines it.',
   },
   {
     test: /getting credentials|exec: executable .* not found|no Auth Provider found|Unable to authenticate the request|token has expired|The provided credentials/i,

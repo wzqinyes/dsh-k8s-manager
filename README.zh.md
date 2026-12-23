@@ -1,6 +1,6 @@
 # dsh-k8s-manager
 
-**DeepSeek Harness（DSH）的 Kubernetes 管理器插件。** 配置 kubeconfig 后，DSH 可以通过基于 kubectl 的智能体工具查看并操作 Kubernetes 集群；侧栏还提供 **K8s 控制台** 页面，用于配置连接、按需查看集群概览和 Pod 日志。
+**DeepSeek Harness（DSH）的 Kubernetes 管理器插件。** 配置 kubeconfig 后，DSH 可以通过基于 kubectl 的智能体工具查看并操作 Kubernetes 集群；侧栏还提供 **K8s 管理器** 页面，用于配置连接、按需查看集群概览和 Pod 日志。
 
 [English](README.md) | 中文
 
@@ -9,7 +9,7 @@
 ## 功能
 
 - **14 个智能体工具**：`k8s_status`、`k8s_get`、`k8s_describe`、`k8s_logs`、`k8s_events`、`k8s_top`、`k8s_api`、`k8s_apply`、`k8s_patch`、`k8s_delete`、`k8s_scale`、`k8s_rollout`、`k8s_wait`，以及默认关闭的 `k8s_exec`。
-- **K8s 控制台侧栏页面**：显示连接状态、上下文、API 服务器、节点就绪情况、Deployment、Pod、命名空间筛选、Pod 日志；页面顶部的连接设置表单支持记忆 kubeconfig 路径，每条路径保留各自的上下文、kubectl 路径、默认命名空间、安全开关和限额。
+- **K8s 管理器侧栏页面**：显示连接状态与可折叠的连接详情（上下文、集群、API 服务器、节点就绪情况、kubectl 与 kubeconfig 路径、服务端版本），以及可收起/展开的节点、Deployment、Pod 表格；命名空间筛选位于 Deployment 与 Pod 区域，另有 Pod 日志、记忆 kubeconfig 路径和可折叠的连接设置。kubectl 可执行文件由所有 kubeconfig 共用；每条历史 kubeconfig 路径保留各自的上下文、默认命名空间、安全开关和限额。
 - **通用 kubeconfig 支持**：客户端证书、Bearer Token、exec 凭据插件、云厂商 SSO 等由 kubectl 原生处理，插件自身不会打开或复制 kubeconfig 文件。
 - **无需构建、无硬编码集群**：Host 端只使用 Node 内置模块和 kubectl；浏览器端是普通 React 模块，只依赖少量 DSH API。
 
@@ -18,7 +18,7 @@
 | 条件 | 说明 |
 | --- | --- |
 | DSH | 0.3.x；本版本在 DSH `0.3.0-rc.3` 的 Web/Desktop 上验证 |
-| `kubectl` | 安装在 **DSH 宿主机**（运行 DSH 的机器，不一定是浏览器所在机器）。Windows 请使用真正的 `kubectl.exe`；出于安全考虑，插件不会执行 `.cmd` / `.bat` 包装脚本。[官方下载与安装说明](https://kubernetes.io/docs/tasks/tools/) |
+| `kubectl` | 安装在 **DSH 宿主机**（运行 DSH 的机器，不一定是浏览器所在机器）。请选择真正的可执行文件：Windows 通常为 `kubectl.exe`，Linux 和 macOS 为 `kubectl`。[官方下载与安装说明](https://kubernetes.io/docs/tasks/tools/) |
 | Kubernetes 访问权限 | DSH 宿主机可读的 kubeconfig 文件、可访问 API 服务器的网络，以及完成对应操作所需的 RBAC 权限 |
 | 可选 | `metrics-server` 用于 `k8s_top`；访问托管集群时 kubeconfig 中有效的 exec 凭据插件 |
 
@@ -39,35 +39,38 @@ dsh plugin --profile <profile> add dsh-k8s-manager
 
 # 或从本地目录 / tarball 安装：
 dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager
-dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager-0.1.2.tgz
+dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager-0.2.0.tgz
 ```
 
-然后启动或重启对应 profile 的 DSH，打开侧栏的 **Kubernetes**。
+然后启动或重启对应 profile 的 DSH，打开侧栏的 **K8s 管理器**。
 
 ## 配置
 
-打开侧栏 **K8s 控制台**，展开 **连接设置**。
+打开侧栏 **K8s 管理器**。**连接设置** 默认收起，点击右侧箭头展开；下方状态卡里的连接详情同样默认收起。
 
 | 设置 | 配置键 | 填写说明 |
 | --- | --- | --- |
-| Kubeconfig 路径 | `kubeconfig` | DSH 宿主机上的 kubeconfig 文件路径。留空依次尝试 `KUBECONFIG`、`~/.kube/config`。支持 `~/`；相对路径按宿主机用户主目录解析。 |
-| 上下文 | `context` | kube context 名称。留空则使用 kubeconfig 的 `current-context`。下拉列表来自已保存的 kubeconfig。 |
-| kubectl 可执行文件 | `kubectlPath` | `kubectl` / `kubectl.exe` 的完整路径，或 PATH 中的命令名；留空自动查找。Windows 请填 `kubectl.exe`，批处理包装器会被拒绝。 |
-| 默认命名空间 | `namespace` | 当带命名空间的工具调用未明确指定 namespace 时使用。留空沿用 kubeconfig 的默认值。 |
+| Kubeconfig 路径 | `kubeconfig` | DSH 宿主机上的 kubeconfig 文件。可以从下拉框选择历史路径，或选择 **选择新的 kubeconfig…** 打开文件选择框。支持 `~/`；相对路径按宿主机用户主目录解析。已填写 kubectl 时，更换路径会自动刷新上下文。 |
+| 上下文 | `context` | kubectl 使用的 kube context。默认选中 kubeconfig 的 `current-context`，也可以从下拉框改选。刷新图标会按当前选择的 kubeconfig / kubectl 重新读取；已填写 kubectl 时，选择 kubeconfig 路径会自动刷新。 |
+| kubectl 可执行文件 | `kubectlPath` | kubectl 可执行文件的完整路径，通过文件选择框选择（Windows：`kubectl.exe`；Linux/macOS：`kubectl`）。全局设置：所有 kubeconfig 共用，切换路径时保留；可用 **清空** 按钮清除。历史记录不会保存该路径。 |
+| 默认命名空间 | `namespace` | 当带命名空间的工具调用未明确指定 namespace 时使用。留空沿用 kubeconfig 的默认值。该值也决定 Deployment / Pod 的命名空间筛选初始值（没有时回退到 `default`，再回退到第一个命名空间）。 |
 | 允许修改集群 | `allowMutations` | 默认开启。关闭后进入只读模式：`apply`、`patch`、`delete`、`scale`、rollout 变更和 `exec` 都会被阻止；dry-run 仍然可用。 |
 | 允许 k8s_exec | `allowExec` | 默认关闭。开启后允许在 Pod 容器内运行非交互命令；仍要求允许修改集群。 |
 | 超时（秒） | `timeoutSeconds` | 单次 kubectl 操作 5–300 秒，默认 30。支持的工具可单独传入 `timeoutSeconds`。 |
 | 最大输出（字节） | `maxOutputBytes` | 单次工具调用返回 4096–262144 字节，默认 65536。 |
 
-点击 **保存并测试** 后，配置立即保存并刷新连接、上下文和概览。配置保存在 DSH profile 中，对下一次工具调用生效。页面不会显示 kubeconfig 内容，插件也不会解析或保存 kubeconfig 正文。
+Kubeconfig 路径和 kubectl 可执行文件都必须选择，插件不会回退读取 `KUBECONFIG` 或 `PATH`。点击 **保存并测试** 后，配置立即保存并刷新连接、上下文和概览。如果所选 kubeconfig / kubectl 无法读取上下文列表，保存会被阻止——请先处理上下文错误。配置保存在 DSH profile 中，对下一次工具调用生效。页面不会显示 kubeconfig 内容，插件也不会解析或保存 kubeconfig 正文。
 
 ### 记忆 kubeconfig 路径
 
-**连接设置** 位于 **刷新** 和 **连接设置** 按钮的正下方。**Kubeconfig 路径** 字段会列出历史路径（最近保存的在最前，最多 20 条）以及 **输入新的 kubeconfig 路径…**：
+点击 Kubeconfig 路径标题右侧的 **历史配置** 按钮打开历史列表（最近保存的在最前，最多 20 条）。每行显示路径、上下文、默认命名空间和 `×` 删除按钮：
 
-- 选择历史路径时，会同时带出该路径上次保存的上下文、kubectl 可执行文件、默认命名空间、安全开关、超时和输出上限。
-- 选择 **输入新的 kubeconfig 路径…** 时，其他字段会重置为插件默认值。输入或粘贴新路径；如果输入的路径恰好是历史记录中的路径，会自动切换到该路径保存的设置。
-- 点击 **保存并测试** 后，当前配置会在该路径下被记住。页面或 DSH 下次启动时，默认使用最后一次保存的配置。
+- 选择历史路径时，会带出该路径上次保存的上下文、默认命名空间、安全开关、超时和输出上限。
+- 选择 **选择新的 kubeconfig…** 会打开文件选择框，其余按路径保存的字段从默认值开始。
+- **kubectl 可执行文件** 是全局设置：位于连接设置第一项，所有路径共用，切换 kubeconfig 时保留，且不会写入历史记录。
+- 点击 **保存并测试** 后，当前按路径保存的配置会被记住。页面或 DSH 下次启动时，默认使用最后一次保存的配置。
+- 点击某行的 `×` 会先弹出确认；当前配置也可以删除，删除后所有选项（包括 kubectl 可执行文件）都会恢复默认值。删除只影响历史记录，不会删除磁盘上的 kubeconfig 文件。
+- **重置** 会把表单中的所有选项恢复默认值，并清空 kubectl 可执行文件；即使表单当前没有未保存修改也可以点击。重置后仍需点击 **保存并测试** 才会写入配置。
 
 历史记录保存在 profile 配置行的内部字段 `kubeconfigHistory`（JSON 字符串）中；手写 profile patch 时无需填写它。kubectl 字段旁提供了 [kubectl 官方下载与安装说明](https://kubernetes.io/docs/tasks/tools/) 的链接。
 
@@ -79,7 +82,7 @@ dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager-0.1.2.tgz
   config:
     kubeconfig: ~/.kube/config
     context: ''
-    kubectlPath: kubectl
+    kubectlPath: /usr/local/bin/kubectl
     namespace: ''
     allowMutations: true
     allowExec: false
@@ -89,11 +92,11 @@ dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager-0.1.2.tgz
 
 ### 多集群
 
-一个 profile 同一时刻使用一个 kubeconfig/context。可以从 **Kubeconfig 路径** 的历史下拉框直接切换 kubeconfig，无需重新填写路径，同时会带出该路径对应的其余设置。同一 kubeconfig 中的多个上下文完全支持：保存路径后点击 **重新加载上下文**，再在下拉框中选择所需上下文。
+一个 profile 同一时刻使用一个 kubeconfig/context。可以从 Kubeconfig 路径下拉框或 **历史配置** 切换历史路径；每条路径会恢复自己的上下文、默认命名空间、安全开关和限额，kubectl 可执行文件则是全局共享。同一 kubeconfig 中的多个上下文完全支持：在下拉框中选择上下文；刷新图标会按当前选择的 kubeconfig / kubectl 重新读取，已填写 kubectl 时，选择 kubeconfig 路径也会自动刷新。
 
 ## 在对话中使用
 
-直接向 DSH 提出自然语言请求即可，模型能看到 `k8s_*` 工具；连接配置完成后，不打开 K8s 控制台页面也能操作。
+直接向 DSH 提出自然语言请求即可，模型能看到 `k8s_*` 工具；连接配置完成后，不打开 K8s 管理器页面也能操作。
 
 - “检查 Kubernetes 连接并列出节点。”
 - “列出所有非 Running 的 Pod，按命名空间显示。”
@@ -132,7 +135,7 @@ dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager-0.1.2.tgz
 ## 安全模型
 
 - **Kubeconfig 留在 kubectl 一侧。** 插件只检查文件是否存在并通过 `--kubeconfig` 传给 kubectl；插件不会直接打开该文件，也不会返回其内容。页面只展示由 kubectl 选取的连接元数据（上下文、集群名、API 服务器）。工具结果也不会回显原始 kubectl 参数。
-- **无 shell 命令注入面。** 直接以可执行文件 + argv 方式启动 kubectl，从不经过 shell。resource、name、namespace、container、selector、patch、manifest 均先校验。Windows 下拒绝执行 `.cmd` / `.bat` 包装器。
+- **无 shell 命令注入面。** 直接以可执行文件 + argv 方式启动 kubectl，从不经过 shell。resource、name、namespace、container、selector、patch、manifest 均先校验。
 - **调用有界。** 每次 kubectl 进程都有运行时限，stdout/stderr 按配置字节上限收集。日志保留最新行；其他模式保留开头并明确报告截断。
 - **写操作与 exec 双重门禁。** `allowMutations` 可一键只读（仍允许 dry-run）；`allowExec` 单独默认关闭，且需要同时开启允许修改。`k8s_delete` 必须提供单个明确对象名，不提供 selector/批量/`all` 模式；但对带 ownerReference 的资源（Namespace、Deployment、CRD 等）删除时，Kubernetes 仍会按规则级联回收从属对象。`k8s_patch` 与 `k8s_apply` 是显式/声明式操作。
 - **Kubernetes Secret 仍是数据。** 有读权限的 kubeconfig 可通过 `k8s_get` 或 `k8s_api` 读到 Secret 值；插件不会对任意 Kubernetes Secret 内容脱敏。请配合 RBAC 与只读模式使用，除非确有需要，不要让智能体读取 Secret。
@@ -142,25 +145,24 @@ dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager-0.1.2.tgz
 ## 限制
 
 - DSH 宿主机必须安装 `kubectl`；插件不内置 Kubernetes 客户端库，也不安装 kubectl。
-- 页面不支持直接粘贴 kubeconfig **内容**；文件必须存在于 DSH 宿主机。切换集群请修改路径。
-- 不支持日志 follow 流、port-forward、交互式 exec/attach、节点 drain/cordon 辅助命令、Helm/Kustomize 渲染，也不支持任意原始 API 写操作。这是 v0.1 的有意范围；常见只读操作和上表中的写操作均已覆盖。
+- 页面不支持直接粘贴 kubeconfig **内容**；文件必须存在于 DSH 宿主机。Kubeconfig 路径和 kubectl 可执行文件都必须选择；文件选择依赖 DSH Desktop 的 host 路径桥，普通浏览器请在 profile 配置中设置路径。
+- 不支持日志 follow 流、port-forward、交互式 exec/attach、节点 drain/cordon 辅助命令、Helm/Kustomize 渲染，也不支持任意原始 API 写操作。这是 v0.2 的有意范围；常见只读操作和上表中的写操作均已覆盖。
 - 事件排序与 apply 顺序遵循 kubectl 的行为。特别注意：**新建 Namespace** 和该命名空间下的资源（ConfigMap、Deployment 等）放在同一次 `k8s_apply` 中可能报 “namespace not found”；请先 apply Namespace，再 apply 其余资源。
-- 侧栏概览会获取所选范围的 Pod 与 Deployment；其内部 JSON 读取有上限（节点 4 MiB、Pod/Deployment 8 MiB、命名空间 128 KiB），所有表格最多显示 250 行。超大集群可能超过这些上限；请选择命名空间或改用带 selector / JSONPath 的 `k8s_get`。
+- 节点、Deployment、Pod 三个区域默认收起，可分别展开。Deployment 与 Pod 共用同一个命名空间筛选：默认取连接配置的“默认命名空间”，没有则 `default`，再没有则第一个命名空间；“全部命名空间”放在最后。概览内部 JSON 读取有上限（节点 4 MiB、Pod/Deployment 8 MiB、命名空间 128 KiB），所有表格最多显示 250 行。超大集群可能超过这些上限；请选择命名空间或改用带 selector / JSONPath 的 `k8s_get`。
 - `k8s_top` 依赖正常工作的 `metrics-server`；托管集群的准入策略可能限制 `k8s_api` 路径或 exec。
-- 每个 DSH profile 同一时刻使用一个连接（kubeconfig/context）。kubeconfig 中角色变更在下次 kubectl 调用生效；上下文列表需重新加载或保存设置后刷新。
+- 每个 DSH profile 同一时刻使用一个连接（kubeconfig/context）。kubeconfig 中角色变更在下次 kubectl 调用生效；上下文列表会在选择 kubeconfig 路径（已填写 kubectl）、点击刷新图标或保存并测试后刷新。
 - 新链接的本地插件目录可能需要重启 DSH 才能发布新的运行时映射；干净 profile 中从 registry/tarball 安装的插件可在启动时正常加载。
 
 ## 故障排查
 
 | 现象 | 检查项 |
 | --- | --- |
-| “kubectl … is a Windows batch wrapper” | 把 **kubectl 可执行文件** 设为真正的 `kubectl.exe`。 |
-| “Could not find kubectl on PATH” | 安装 kubectl，或在 K8s 控制台页面填写完整路径。 |
-| “Kubeconfig file not found” | 使用 DSH 宿主机上存在的路径；`~/` 与相对路径按用户主目录解析。也可留空以使用 `KUBECONFIG` / `~/.kube/config`。 |
-| “Kubernetes is not configured yet” | 打开 K8s 控制台页面保存 kubeconfig 路径，或给 DSH 宿主机进程设置 `KUBECONFIG`。 |
+| “kubectl executable not found” / “kubectl executable is not configured” | 在 **K8s 管理器 → 连接设置** 中选择真正的 `kubectl` / `kubectl.exe` 文件并保存。 |
+| “Kubeconfig file not found” / “Kubeconfig path is not configured” | 在 **K8s 管理器 → 连接设置** 中选择 DSH 宿主机上存在的 kubeconfig 文件；`~/` 与相对路径按用户主目录解析。 |
+| “Could not read the context list” / “Not saved: fix the context list error first” | 检查所选 kubeconfig 与 kubectl 可执行文件，然后刷新上下文或重试保存并测试。上下文列表无法读取时，保存会被阻止。 |
 | API 服务器不可达 | 检查 kubeconfig 中 server 地址、VPN/网络、防火墙和集群是否运行。`k8s_status` 会分别报告服务器地址与服务端版本。 |
 | “Forbidden” / RBAC | kubeconfig 身份权限不足；检查 Role/RoleBinding 或 ClusterRole/ClusterRoleBinding。 |
-| 上下文不存在 | 清空 **上下文** 使用 `current-context`，或重新加载后在下拉框选择已有上下文。 |
+| 上下文不存在 | 在下拉框中改选已有上下文并刷新上下文列表；kubeconfig 的 `current-context` 可作为默认值自动选中。 |
 | `k8s_top` 提示 Metrics API 不可用 | 安装/修复 `metrics-server`；其他工具不依赖它。 |
 | `k8s_exec` 提示已禁用 | 打开 **允许 k8s_exec** 与 **允许修改集群** 并保存。 |
 | 写操作提示只读模式 | 打开 **允许修改集群**；只读模式下仍可使用 dry-run。 |
@@ -192,7 +194,7 @@ K8S_TEST_KUBECONFIG=/path/to/kubeconfig K8S_TEST_KUBECTL=/path/to/kubectl.exe np
 | [`src/routes.js`](src/routes.js) | `/api/dsh-k8s-manager/` 下三个只读同源路由 |
 | [`src/validate.js`](src/validate.js) | 参数校验与 Kubernetes 名称规则 |
 | [`src/errors.js`](src/errors.js) | 错误类型与常见 kubectl 失败提示 |
-| [`client.js`](client.js) | 浏览器模块：侧栏入口、K8s 控制台页面、设置表单、日志面板 |
+| [`client.js`](client.js) | 浏览器模块：侧栏入口、K8s 管理器页面、设置表单、日志面板 |
 | [`locale/en.json`](locale/en.json)、[`locale/zh.json`](locale/zh.json) | 插件管理器元数据（标题/描述） |
 | [`docs/PUBLISHING.md`](docs/PUBLISHING.md) | 发布与插件市场提交清单 |
 

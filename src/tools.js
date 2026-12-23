@@ -56,7 +56,7 @@ function effectiveNamespace(args, settings) {
 
 function readOnlyMode(action) {
   return new KubeError(
-    `${action} is blocked: the Kubernetes plugin is in read-only mode. Turn on "Allow cluster changes" on the Kubernetes page or set allowMutations: true in the plugin settings.`,
+    `${action} is blocked: the Kubernetes plugin is in read-only mode. Turn on "Allow cluster changes" on the K8s Manager page or set allowMutations: true in the plugin settings.`,
     { code: 'READ_ONLY_MODE' },
   )
 }
@@ -68,7 +68,7 @@ function assertWritable(settings, action, dryRun = 'none') {
 function assertExecAllowed(settings) {
   if (!settings.allowExec) {
     throw new KubeError(
-      'k8s_exec is disabled. Enable "Allow k8s_exec" on the Kubernetes page (or set allowExec: true in the plugin settings) before running commands in containers.',
+    'k8s_exec is disabled. Enable "Allow k8s_exec" on the K8s Manager page (or set allowExec: true in the plugin settings) before running commands in containers.',
       { code: 'EXEC_DISABLED' },
     )
   }

@@ -28,8 +28,9 @@ window.__ModuleLoader__.load({
     ]
 
     const en = {
-      panel: 'K8s Console',
-      title: 'K8s Console',
+      panel: 'K8s Manager',
+      title: 'K8s Manager',
+      eyebrow: 'Kubernetes workspace',
       subtitle: 'Inspect the connected cluster and configure kubectl access. In a chat, ask DSH to operate the cluster with the k8s_* tools; this page is the connection and overview surface.',
       refresh: 'Refresh',
       refreshing: 'Refreshing…',
@@ -45,27 +46,57 @@ window.__ModuleLoader__.load({
       nodesFact: 'Nodes',
       lastChecked: 'Checked {time}',
       connectionSettings: 'Connection settings',
-      hideSettings: 'Hide settings',
-      connectionSettingsHint: 'Settings are saved in this DSH profile and apply to the next tool call. Each remembered kubeconfig path keeps its own context, kubectl path, namespace, switches, and limits; the last saved configuration is loaded on startup. The kubeconfig file stays on the DSH host; the plugin never opens or uploads it and shows only connection metadata (context, cluster, API server).',
+      collapseSettings: 'Collapse connection settings',
+      expandSettings: 'Expand connection settings',
+      collapseDetails: 'Collapse connection details',
+      expandDetails: 'Expand connection details',
+      collapseSection: 'Collapse {section}',
+      expandSection: 'Expand {section}',
+      connectionSettingsHint: 'Settings are saved in this DSH profile and apply to the next tool call. The kubectl executable is shared across kubeconfigs; each remembered kubeconfig path keeps its own context, namespace, switches, and limits. The last saved configuration is loaded on startup. The kubeconfig file stays on the DSH host; the plugin never opens or uploads it and shows only connection metadata.',
       loadingSettings: 'Loading settings…',
-      settingsUnavailable: 'The configuration form is not available in this window. Make sure the plugin is enabled, then reopen the Kubernetes page.',
+      settingsUnavailable: 'The configuration form is not available in this window. Make sure the plugin is enabled, then reopen the K8s Manager page.',
       settingsReadOnly: 'Settings are read-only in this window.',
       kubeconfigLabel: 'Kubeconfig path',
-      kubeconfigHelp: 'Pick a remembered path to load its saved context, kubectl path, namespace, switches, and limits. Choose “Enter a new kubeconfig path…” to start from defaults; Save & test applies the selection. Leave the default option empty to use KUBECONFIG or ~/.kube/config on the DSH host; relative paths resolve from the host home directory.',
-      kubeconfigDefaultOption: 'Use KUBECONFIG / ~/.kube/config (empty path)',
-      kubeconfigNewOption: 'Enter a new kubeconfig path…',
-      kubeconfigNewLabel: 'New kubeconfig path',
+      kubeconfigHelp: 'Pick a remembered path to load its saved context, namespace, switches, and limits. Choose “Choose a new kubeconfig…” to pick a file and start from defaults; Save & test applies the selection. The kubectl executable is shared across kubeconfigs and is kept when you switch paths.',
+      kubeconfigSelectPlaceholder: 'Select a kubeconfig',
+      kubeconfigNewOption: 'Choose a new kubeconfig…',
+      kubeconfigPendingOption: 'New path: {path}',
       kubeconfigPlaceholder: 'e.g. ~/.kube/config or a full path to a kubeconfig file',
+      historyHint: 'Removing a remembered path only forgets its settings. The kubeconfig file on disk is not deleted.',
+      historyDelete: 'Remove',
+      historyDeleteLabel: 'Forget remembered kubeconfig: {path}',
+      historyListLabel: 'Remembered kubeconfigs',
+      historyEntry: 'History',
+      historyEmpty: 'No kubeconfig history yet.',
+      historyContext: 'Context',
+      historyNamespace: 'Default namespace',
+      historyCurrent: 'Current',
+      historyDeleteConfirmTitle: 'Remove this kubeconfig config?',
+      historyDeleteConfirmBody: 'This removes the path from remembered configs and forgets its saved settings. The kubeconfig file on disk is not deleted.',
+      historyDeleteActiveWarning: 'This is the current config. After removal, all options—including the kubectl executable—will be reset to defaults.',
+      historyDeletedActive: 'Removed the current config. All options were reset to defaults.',
+      cancel: 'Cancel',
+      historyDeleting: 'Removing…',
+      historyDeleted: 'Removed the remembered config. The file on disk is untouched.',
+      historyDeleteFailed: 'Could not remove the remembered config: {message}',
+      historyDeleteConflict: 'Could not remove the config because settings changed elsewhere. The latest values were loaded.',
       contextLabel: 'Context',
-      contextHelp: 'Leave empty to use the kubeconfig current-context. Contexts are read from the saved kubeconfig; save a new path first, then reload the list.',
-      contextUseCurrent: 'Use kubeconfig current context',
-      contextReload: 'Reload contexts',
-      current: 'current',
-      contextsError: 'Could not list contexts: {message}',
+      contextHelp: 'Which kubeconfig context to use for kubectl calls. The kubeconfig current-context is selected by default. Choosing a kubeconfig path automatically reads its contexts when the kubectl executable is set; the refresh icon re-reads using the current form values without saving. Save & test applies the selection. This only affects this plugin, not the kubeconfig file.',
+      contextRefresh: 'Refresh contexts',
+      contextSelectPlaceholder: 'Select a context',
+      contextUnset: 'Not set',
+      contextsError: 'Could not read the context list. Check the kubeconfig and kubectl settings.',
+      saveBlockedContexts: 'Not saved: fix the context list error first.',
       kubectlLabel: 'kubectl executable',
-      kubectlHelp: 'A full path is safest. On Windows choose kubectl.exe (batch .cmd wrappers are not executed). Leave empty to auto-detect kubectl from PATH.',
+      kubectlHelp: 'Choose the kubectl executable with the file picker (kubectl.exe on Windows; kubectl on Linux and macOS).',
+      kubectlClear: 'Clear',
+      kubectlClearLabel: 'Clear kubectl path',
+      filePickerUnavailable: 'File selection is available in the DSH Desktop app. In a plain browser, set this path in the profile config.',
+      fieldHelp: 'Show explanation for {field}',
+      requiredField: 'Required',
+      validationKubectl: 'Choose a kubectl executable before saving.',
       kubectlDownloadPrefix: 'Official kubectl download and install: ',
-      kubectlPlaceholder: 'kubectl (auto-detect from PATH)',
+      kubectlPlaceholder: 'Choose the kubectl executable',
       namespaceLabel: 'Default namespace',
       namespaceHelp: 'Used when a namespaced tool call omits its namespace. Leave empty to inherit the kubeconfig default.',
       namespacePlaceholder: 'kubeconfig default',
@@ -95,7 +126,6 @@ window.__ModuleLoader__.load({
       validationMaxOutput: 'Max output must be a whole number from 4096 to 262144 bytes.',
       validationNamespace: 'Default namespace must be a lowercase Kubernetes namespace name (at most 63 characters), or empty.',
       validationContext: 'Context must not contain newlines and must be at most 253 characters.',
-      validationKubeconfig: 'Enter a kubeconfig path, or choose the default KUBECONFIG option.',
       nodesReady: 'Nodes ready',
       podsRunning: 'Pods ready',
       deploymentsReady: 'Deployments ready',
@@ -151,14 +181,16 @@ window.__ModuleLoader__.load({
       footer: 'DSH can use these k8s_* agent tools in chat: k8s_status, k8s_get, k8s_describe, k8s_logs, k8s_events, k8s_top, k8s_api, k8s_apply, k8s_patch, k8s_delete, k8s_scale, k8s_rollout, k8s_wait, k8s_exec. Mutating tools honor the switches above. Destructive calls should only be made at your explicit request; turn off cluster changes when you want the agent to stay read-only.',
       reading: 'Reading cluster data…',
       previous: 'Previous',
-      noConnectionHint: 'Set a kubeconfig path above and save. If DSH already has KUBECONFIG or ~/.kube/config, leave the path empty.',
-      fixKubectlHint: 'Install kubectl or set the kubectl executable path above, then save and test.',
+      noConnectionHint: 'Choose a kubeconfig path above and save.',
+      validationKubeconfig: 'Choose a kubeconfig before saving.',
+      fixKubectlHint: 'Choose the kubectl executable above and save & test.',
       viewNeedsConnection: 'Connect to the cluster to view this data.',
     }
 
     const zh = {
-      panel: 'K8s 控制台',
-      title: 'K8s 控制台',
+      panel: 'K8s 管理器',
+      title: 'K8s 管理器',
+      eyebrow: 'Kubernetes 工作台',
       subtitle: '查看当前集群并配置 kubectl 访问。在对话中直接让 DSH 使用 k8s_* 工具操作集群；本页面负责连接配置与按需刷新的集群概览。',
       refresh: '刷新',
       refreshing: '正在刷新…',
@@ -174,27 +206,57 @@ window.__ModuleLoader__.load({
       nodesFact: '节点',
       lastChecked: '检查于 {time}',
       connectionSettings: '连接设置',
-      hideSettings: '收起设置',
-      connectionSettingsHint: '设置保存在当前 DSH 配置中，在下一次工具调用时生效。每个历史 kubeconfig 路径都会记住各自的上下文、kubectl 路径、命名空间、开关和限制；启动时默认使用最后一次保存的配置。kubeconfig 文件始终留在 DSH 宿主机上；插件不会打开或上传该文件，只展示连接元数据（上下文、集群、API 服务器）。',
+      collapseSettings: '收起连接设置',
+      expandSettings: '展开连接设置',
+      collapseDetails: '收起连接详情',
+      expandDetails: '展开连接详情',
+      collapseSection: '收起{section}',
+      expandSection: '展开{section}',
+      connectionSettingsHint: '设置保存在当前 DSH 配置中，在下一次工具调用时生效。kubectl 可执行文件为全局配置，不随 kubeconfig 切换；每个历史 kubeconfig 路径都会记住各自的上下文、命名空间、开关和限制。启动时默认使用最后一次保存的配置。kubeconfig 文件始终留在 DSH 宿主机上；插件不会打开或上传该文件，只展示连接元数据。',
       loadingSettings: '正在加载设置…',
-      settingsUnavailable: '当前窗口无法使用配置表单。请确认插件已启用，然后重新打开 Kubernetes 页面。',
+      settingsUnavailable: '当前窗口无法使用配置表单。请确认插件已启用，然后重新打开 K8s 管理器页面。',
       settingsReadOnly: '当前窗口的设置是只读的。',
       kubeconfigLabel: 'Kubeconfig 路径',
-      kubeconfigHelp: '选择历史路径会带出该路径上次保存的上下文、kubectl 路径、命名空间、开关与限制；选择“输入新的 kubeconfig 路径…”会使用默认值，点击“保存并测试”后生效。选择默认选项（留空）则使用 DSH 宿主机上的 KUBECONFIG 或 ~/.kube/config，相对路径按宿主机用户主目录解析。',
-      kubeconfigDefaultOption: '使用 KUBECONFIG / ~/.kube/config（留空）',
-      kubeconfigNewOption: '输入新的 kubeconfig 路径…',
-      kubeconfigNewLabel: '新的 kubeconfig 路径',
+      kubeconfigHelp: '选择历史路径会带出该路径上次保存的上下文、命名空间、开关与限制；选择“选择新的 kubeconfig…”会打开文件选择框并使用默认值，点击“保存并测试”后生效。kubectl 可执行文件为全局配置，切换路径时会保留。',
+      kubeconfigSelectPlaceholder: '选择 Kubeconfig',
+      kubeconfigNewOption: '选择新的 kubeconfig…',
+      kubeconfigPendingOption: '新路径：{path}',
       kubeconfigPlaceholder: '例如 ~/.kube/config 或 kubeconfig 的完整路径',
+      historyHint: '删除历史配置只会移除记住的路径和设置，不会删除磁盘上的 kubeconfig 文件。',
+      historyDelete: '删除',
+      historyDeleteLabel: '删除历史配置：{path}',
+      historyListLabel: '历史 kubeconfig 配置',
+      historyEntry: '历史配置',
+      historyEmpty: '还没有历史配置。',
+      historyContext: '上下文',
+      historyNamespace: '默认命名空间',
+      historyCurrent: '当前',
+      historyDeleteConfirmTitle: '删除这个 kubeconfig 配置？',
+      historyDeleteConfirmBody: '这会从历史配置中移除该路径并忘记它保存的设置；磁盘上的 kubeconfig 文件不会被删除。',
+      historyDeleteActiveWarning: '这是当前配置。删除后，所有选项（包括 kubectl 可执行文件）都会恢复为默认值。',
+      historyDeletedActive: '已删除当前配置，所有选项已恢复默认。',
+      cancel: '取消',
+      historyDeleting: '正在删除…',
+      historyDeleted: '已删除该历史配置，磁盘上的文件未受影响。',
+      historyDeleteFailed: '删除历史配置失败：{message}',
+      historyDeleteConflict: '设置已在其他地方被修改，未能删除该配置；已加载最新值。',
       contextLabel: '上下文（Context）',
-      contextHelp: '留空则使用 kubeconfig 的 current-context。上下文列表来自已保存的 kubeconfig；修改路径后请先保存，再重新加载列表。',
-      contextUseCurrent: '使用 kubeconfig 当前上下文',
-      contextReload: '重新加载上下文',
-      current: '当前',
-      contextsError: '无法读取上下文列表：{message}',
+      contextHelp: '选择本插件调用 kubectl 时使用的 kubeconfig Context；默认选中 kubeconfig 当前上下文。选择 kubeconfig 路径后，如果已填写 kubectl 可执行文件，会自动读取对应的 Context 列表；刷新图标会按当前表单内容重新读取（无需先保存）。点击“保存并测试”后生效。只会影响本插件，不会修改 kubeconfig 文件。',
+      contextRefresh: '刷新上下文',
+      contextSelectPlaceholder: '选择 Context',
+      contextUnset: '未指定',
+      contextsError: '无法读取上下文列表，请检查 Kubeconfig 和 kubectl 配置。',
+      saveBlockedContexts: '未保存：请先处理上下文列表错误。',
       kubectlLabel: 'kubectl 可执行文件',
-      kubectlHelp: '建议填写完整路径。Windows 请选择 kubectl.exe（不会执行 .cmd 批处理包装器）。留空则从 PATH 自动查找 kubectl。',
+      kubectlHelp: '请通过文件选择框选择 kubectl 可执行文件（Windows 通常为 kubectl.exe；Linux 和 macOS 为 kubectl）。',
+      kubectlClear: '清空',
+      kubectlClearLabel: '清空 kubectl 可执行文件',
+      filePickerUnavailable: '文件选择仅在 DSH Desktop 中可用；普通浏览器请在 profile 配置中设置该路径。',
+      fieldHelp: '显示“{field}”说明',
+      requiredField: '必填',
+      validationKubectl: '保存前请选择 kubectl 可执行文件。',
       kubectlDownloadPrefix: 'kubectl 官方下载与安装：',
-      kubectlPlaceholder: 'kubectl（从 PATH 自动查找）',
+      kubectlPlaceholder: '请选择 kubectl 可执行文件',
       namespaceLabel: '默认命名空间',
       namespaceHelp: '当带命名空间的工具调用未指定 namespace 时使用。留空则沿用 kubeconfig 的默认命名空间。',
       namespacePlaceholder: 'kubeconfig 默认值',
@@ -224,7 +286,6 @@ window.__ModuleLoader__.load({
       validationMaxOutput: '最大输出必须是 4096 到 262144 之间的整数（字节）。',
       validationNamespace: '默认命名空间必须是合法的小写 Kubernetes 命名空间（最多 63 个字符），或留空。',
       validationContext: '上下文不能包含换行，且最多 253 个字符。',
-      validationKubeconfig: '请输入 kubeconfig 路径，或选择默认的 KUBECONFIG 选项。',
       nodesReady: '就绪节点',
       podsRunning: '就绪 Pod',
       deploymentsReady: '就绪的 Deployment',
@@ -280,8 +341,9 @@ window.__ModuleLoader__.load({
       footer: '在对话中，DSH 可以使用这些 k8s_* 工具：k8s_status、k8s_get、k8s_describe、k8s_logs、k8s_events、k8s_top、k8s_api、k8s_apply、k8s_patch、k8s_delete、k8s_scale、k8s_rollout、k8s_wait、k8s_exec。修改类工具受上方开关约束。删除等破坏性操作应仅在你明确要求时执行；如果希望智能体保持只读，请关闭“允许修改集群”。',
       reading: '正在读取集群数据…',
       previous: '上一个',
-      noConnectionHint: '请在上方填写 kubeconfig 路径并保存。如果 DSH 宿主机已经有 KUBECONFIG 或 ~/.kube/config，可以把路径留空。',
-      fixKubectlHint: '请安装 kubectl，或在上方填写 kubectl 可执行文件路径，然后保存并测试。',
+      noConnectionHint: '请在上方选择 kubeconfig 路径并保存。',
+      validationKubeconfig: '保存前请选择 kubeconfig 文件。',
+      fixKubectlHint: '请在上方选择 kubectl 可执行文件，然后保存并测试。',
       viewNeedsConnection: '连接到集群后才能查看这些数据。',
     }
 
@@ -304,41 +366,49 @@ window.__ModuleLoader__.load({
     }
 
     const css = `
-.dsh-k8s-page{height:100%;overflow-y:auto;box-sizing:border-box;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-size:14px;line-height:1.55}
+.dsh-k8s-page{height:100%;overflow-y:auto;box-sizing:border-box;background:radial-gradient(1100px 460px at 88% -12%,var(--dsw-alias-bg-layer-2),transparent 72%),var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-size:14px;line-height:1.55}
 .dsh-k8s-page *{box-sizing:border-box}
-.dsh-k8s-shell{display:flex;flex-direction:column;gap:16px;max-width:1140px;min-height:100%;margin:0 auto;padding:28px clamp(20px,4vw,48px) 48px}
-html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-frame-top-clearance,0px))}
-.dsh-k8s-header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap}
-.dsh-k8s-title{margin:0;font-size:20px;line-height:28px;font-weight:500;letter-spacing:-.01em}
-.dsh-k8s-subtitle{max-width:760px;margin:6px 0 0;color:var(--dsw-alias-label-secondary);font-size:14px;line-height:1.5}
-.dsh-k8s-header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.dsh-k8s-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 14px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;font-weight:500;line-height:1;cursor:pointer;transition:background-color .12s ease,opacity .12s ease}
+.dsh-k8s-shell{display:flex;flex-direction:column;gap:18px;max-width:1160px;min-height:100%;margin:0 auto;padding:32px clamp(20px,4vw,52px) 56px}
+html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-frame-top-clearance,0px))}
+.dsh-k8s-header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.dsh-k8s-brand{display:flex;align-items:flex-start;gap:14px;min-width:0}
+.dsh-k8s-brand-mark{display:flex;align-items:center;justify-content:center;flex:none;width:48px;height:48px;border-radius:14px;background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-bg-base);box-shadow:0 14px 30px -18px var(--dsw-alias-brand-primary)}
+.dsh-k8s-brand-copy{min-width:0}
+.dsh-k8s-eyebrow{margin-bottom:3px;color:var(--dsw-alias-brand-primary);font-size:10.5px;font-weight:600;letter-spacing:.14em;line-height:1.4;text-transform:uppercase}
+.dsh-k8s-title{margin:0;font-size:24px;line-height:32px;font-weight:600;letter-spacing:-.02em}
+.dsh-k8s-subtitle{max-width:740px;margin:5px 0 0;color:var(--dsw-alias-label-secondary);font-size:13.5px;line-height:1.55}
+.dsh-k8s-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 15px;border:1px solid var(--dsw-alias-border-l2);border-radius:10px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;font-weight:500;line-height:1;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,transform .15s ease,opacity .15s ease}
 .dsh-k8s-btn:hover:not(:disabled){background:var(--dsw-alias-bg-overlay)}
+.dsh-k8s-btn:active:not(:disabled){transform:translateY(1px)}
 .dsh-k8s-btn:disabled{opacity:.55;cursor:default}
-.dsh-k8s-btn-primary{background:var(--dsw-alias-brand-primary);border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-bg-base)}
+.dsh-k8s-btn-primary{background:var(--dsw-alias-brand-primary);border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-bg-base);box-shadow:0 10px 24px -16px var(--dsw-alias-brand-primary)}
 .dsh-k8s-btn-primary:hover:not(:disabled){background:var(--dsw-alias-brand-primary);opacity:.9}
-.dsh-k8s-btn-sm{height:28px;padding:0 10px;font-size:12px}
+.dsh-k8s-btn-sm{height:28px;padding:0 10px;border-radius:8px;font-size:12px}
 .dsh-k8s-link-btn{display:inline-flex;align-items:center;justify-content:center;height:24px;padding:0 4px;border:0;border-radius:4px;background:transparent;color:var(--dsw-alias-brand-primary);font:inherit;font-size:12px;font-weight:500;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .dsh-k8s-link-btn:hover{background:var(--dsw-alias-bg-layer-2)}
-.dsh-k8s-card{background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:12px;padding:18px 20px}
-.dsh-k8s-status-card{border-left:3px solid var(--dsw-alias-border-l2)}
+.dsh-k8s-card{background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:16px;padding:20px 22px;box-shadow:0 1px 2px var(--dsw-alias-border-l1),0 18px 44px -36px var(--dsw-alias-label-primary)}
+.dsh-k8s-settings-card{border-color:var(--dsw-alias-border-l2);background:linear-gradient(180deg,var(--dsw-alias-bg-layer-2),var(--dsw-alias-bg-layer-1) 128px)}
+.dsh-k8s-status-card{position:relative;border-left:3px solid var(--dsw-alias-border-l2);background:linear-gradient(135deg,var(--dsw-alias-bg-layer-1),var(--dsw-alias-bg-layer-2))}
 .dsh-k8s-status-card[data-tone='success']{border-left-color:var(--dsw-alias-state-success-primary)}
 .dsh-k8s-status-card[data-tone='error']{border-left-color:var(--dsw-alias-state-error-primary)}
 .dsh-k8s-status-card[data-tone='warn']{border-left-color:var(--dsw-alias-state-warn-primary)}
 .dsh-k8s-status-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.dsh-k8s-status-label{display:flex;align-items:center;gap:10px;min-width:0}
-.dsh-k8s-status-title{min-width:0;overflow-wrap:anywhere;font-size:16px;font-weight:600;line-height:1.3}
-.dsh-k8s-status-time{margin-left:auto;color:var(--dsw-alias-label-secondary);font-size:12px;white-space:nowrap}
+.dsh-k8s-status-label{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
+.dsh-k8s-status-title{min-width:0;overflow-wrap:anywhere;font-size:17px;font-weight:600;line-height:1.3;letter-spacing:-.01em}
+.dsh-k8s-status-side{display:flex;align-items:center;gap:8px;margin-left:auto;flex:none}
+.dsh-k8s-status-time{padding:2px 8px;border-radius:999px;background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-secondary);font-size:11.5px;white-space:nowrap}
+.dsh-k8s-status-time:empty{display:none}
 .dsh-k8s-pill{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border:1px solid var(--dsw-alias-border-l1);border-radius:999px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-size:12px;font-weight:500;line-height:1.6;white-space:nowrap}
 .dsh-k8s-pill[data-tone='success'] .dsh-k8s-dot{background:var(--dsw-alias-state-success-primary)}
 .dsh-k8s-pill[data-tone='warn'] .dsh-k8s-dot{background:var(--dsw-alias-state-warn-primary)}
 .dsh-k8s-pill[data-tone='error'] .dsh-k8s-dot{background:var(--dsw-alias-state-error-primary)}
 .dsh-k8s-pill[data-tone='idle'] .dsh-k8s-dot{background:var(--dsw-alias-state-idle-primary)}
 .dsh-k8s-dot{display:inline-block;flex:none;width:6px;height:6px;border-radius:50%;background:currentColor}
-.dsh-k8s-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 20px;margin:14px 0 0}
+.dsh-k8s-facts{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:16px 0 0;padding-top:14px;border-top:1px solid var(--dsw-alias-border-l1)}
 .dsh-k8s-fact{min-width:0}
-.dsh-k8s-fact dt{color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.4}
-.dsh-k8s-fact dd{margin:2px 0 0;overflow-wrap:anywhere;font-size:13px;line-height:1.45}
+.dsh-k8s-fact dt{color:var(--dsw-alias-label-secondary);font-size:11.5px;line-height:1.4}
+.dsh-k8s-fact dd{margin:3px 0 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:1.45}
+.dsh-k8s-fact dd[data-truncated='true']{cursor:help}
 .dsh-k8s-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:12.5px}
 .dsh-k8s-alert{margin-top:12px;padding:10px 12px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-2);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
 .dsh-k8s-alert[data-tone='error']{border-left:3px solid var(--dsw-alias-state-error-primary)}
@@ -346,47 +416,94 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
 .dsh-k8s-alert[data-tone='info']{border-left:3px solid var(--dsw-alias-border-l2)}
 .dsh-k8s-alert-title{font-weight:600}
 .dsh-k8s-alert + .dsh-k8s-alert{margin-top:8px}
-.dsh-k8s-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.dsh-k8s-summary-card{min-width:0;padding:16px 18px}
+.dsh-k8s-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.dsh-k8s-summary-card{position:relative;min-width:0;overflow:hidden;padding:18px 20px;transition:border-color .15s ease}
+.dsh-k8s-summary-card::before{content:'';position:absolute;left:20px;right:20px;top:0;height:3px;border-radius:0 0 999px 999px;background:var(--dsw-alias-brand-primary);opacity:.55}
+.dsh-k8s-summary-card:hover{border-color:var(--dsw-alias-border-l2)}
 .dsh-k8s-summary-label{color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.4}
-.dsh-k8s-summary-value{margin-top:4px;font-size:26px;font-weight:600;line-height:1.2;letter-spacing:-.02em}
-.dsh-k8s-summary-note{margin-top:4px;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.4}
-.dsh-k8s-settings-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.dsh-k8s-summary-value{margin-top:6px;font-size:30px;font-weight:600;line-height:1.15;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.dsh-k8s-summary-note{margin-top:6px;color:var(--dsw-alias-label-secondary);font-size:11.5px;line-height:1.45}
+.dsh-k8s-settings-card[data-open='false']{padding-top:14px;padding-bottom:14px}
+.dsh-k8s-settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.dsh-k8s-settings-toggle,.dsh-k8s-status-toggle,.dsh-k8s-section-toggle{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;flex:none;padding:0;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);cursor:pointer;transition:background-color .12s ease,border-color .12s ease,color .12s ease}
+.dsh-k8s-settings-toggle:hover,.dsh-k8s-status-toggle:hover,.dsh-k8s-section-toggle:hover{background:var(--dsw-alias-bg-overlay);border-color:var(--dsw-alias-label-secondary);color:var(--dsw-alias-label-primary)}
+.dsh-k8s-settings-toggle svg,.dsh-k8s-status-toggle svg,.dsh-k8s-section-toggle svg{display:block;transition:transform .15s ease}
+.dsh-k8s-settings-toggle[aria-expanded='true'] svg,.dsh-k8s-status-toggle[aria-expanded='true'] svg,.dsh-k8s-section-toggle[aria-expanded='true'] svg{transform:rotate(180deg)}
+.dsh-k8s-settings-body[hidden],.dsh-k8s-status-details[hidden],.dsh-k8s-section-body[hidden]{display:none}
 .dsh-k8s-section-title{margin:0;font-size:15px;font-weight:600;line-height:1.4}
+.dsh-k8s-toolbar .dsh-k8s-section-title::before,.dsh-k8s-settings-head .dsh-k8s-section-title::before{content:'';display:inline-block;width:3px;height:14px;margin-right:8px;border-radius:999px;background:var(--dsw-alias-brand-primary);vertical-align:-2px}
 .dsh-k8s-section-subtitle{margin:4px 0 0;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.5}
-.dsh-k8s-form{display:flex;flex-direction:column;gap:16px;margin-top:16px}
+.dsh-k8s-form{display:flex;flex-direction:column;gap:18px;margin-top:18px}
 .dsh-k8s-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
 .dsh-k8s-field{display:flex;flex-direction:column;gap:5px;min-width:0}
 .dsh-k8s-field-wide{grid-column:1/-1}
-.dsh-k8s-label{font-size:13px;font-weight:500}
-.dsh-k8s-input,.dsh-k8s-select{width:100%;height:36px;padding:0 10px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;line-height:1.2}
+.dsh-k8s-label{color:var(--dsw-alias-label-primary);font-size:13px;font-weight:500}
+.dsh-k8s-label-row{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+.dsh-k8s-label-action{display:inline-flex;align-items:center;flex:none;margin-left:auto}
+.dsh-k8s-label-extra{display:inline-flex;align-items:center;flex:none}
+.dsh-k8s-refresh-btn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--dsw-alias-label-secondary);opacity:.8;cursor:pointer;transition:background-color .12s ease,color .12s ease,opacity .12s ease}
+.dsh-k8s-refresh-btn:hover:not(:disabled){background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-brand-primary);opacity:1}
+.dsh-k8s-refresh-btn:disabled{opacity:.4;cursor:not-allowed}
+.dsh-k8s-refresh-btn svg{display:block}
+.dsh-k8s-refresh-btn[data-loading='true'] svg{animation:dsh-k8s-spin .8s linear infinite}
+.dsh-k8s-history-menu{position:relative;display:inline-flex;align-items:center}
+.dsh-k8s-label-btn{display:inline-flex;align-items:center;gap:5px;flex:none;padding:3px 8px;border:1px solid var(--dsw-alias-border-l2);border-radius:7px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;font-weight:500;line-height:1.4;cursor:pointer;white-space:nowrap;transition:background-color .12s ease,border-color .12s ease,color .12s ease}
+.dsh-k8s-label-btn:hover:not(:disabled){background:var(--dsw-alias-bg-overlay);border-color:var(--dsw-alias-label-secondary)}
+.dsh-k8s-label-btn:disabled{opacity:.5;cursor:not-allowed}
+.dsh-k8s-label-btn svg{display:block;color:var(--dsw-alias-label-secondary)}
+.dsh-k8s-history-trigger{position:relative;z-index:41}
+.dsh-k8s-history-trigger[aria-expanded='true']{border-color:var(--dsw-alias-brand-primary);background:var(--dsw-alias-bg-overlay)}
+.dsh-k8s-history-trigger[aria-expanded='true'] svg{color:var(--dsw-alias-brand-primary)}
+.dsh-k8s-kubectl-clear:hover:not(:disabled){border-color:var(--dsw-alias-state-error-primary);color:var(--dsw-alias-state-error-primary)}
+.dsh-k8s-kubectl-clear:hover:not(:disabled) svg{color:var(--dsw-alias-state-error-primary)}
+.dsh-k8s-history-backdrop{position:fixed;inset:0;z-index:39;background:transparent}
+.dsh-k8s-history-popover{position:absolute;top:calc(100% + 8px);right:0;z-index:42;width:min(480px,calc(100vw - 56px));max-height:min(420px,60vh);overflow-y:auto;padding:10px;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-1);box-shadow:0 20px 48px -26px var(--dsw-alias-label-primary)}
+.dsh-k8s-history-popover .dsh-k8s-kubeconfig-list{max-height:none;margin-top:0;overflow:visible;padding-right:0}
+.dsh-k8s-history-empty{padding:16px 12px}
+.dsh-k8s-required{color:var(--dsw-alias-state-error-primary);font-weight:600}
+.dsh-k8s-info{position:relative;display:inline-flex;flex:none;vertical-align:middle}
+.dsh-k8s-info-trigger{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--dsw-alias-label-secondary);opacity:.75;cursor:help;transition:color .12s ease,opacity .12s ease}
+.dsh-k8s-info-trigger:hover,.dsh-k8s-info-trigger:focus-visible{color:var(--dsw-alias-brand-primary);opacity:1}
+.dsh-k8s-info-trigger svg{display:block}
+.dsh-k8s-tooltip{position:absolute;top:calc(100% + 6px);left:0;z-index:30;display:block;width:min(360px,calc(100vw - 56px));padding:10px 12px;border:1px solid var(--dsw-alias-border-l2);border-radius:10px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);box-shadow:0 16px 36px -22px var(--dsw-alias-label-primary);font-size:12px;font-weight:400;line-height:1.55;text-align:left;white-space:normal;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s ease,visibility .12s ease}
+.dsh-k8s-tooltip::before{content:'';position:absolute;left:0;right:0;top:-7px;height:7px}
+.dsh-k8s-info:hover .dsh-k8s-tooltip,.dsh-k8s-info:focus-within .dsh-k8s-tooltip{opacity:1;visibility:visible;pointer-events:auto}
+.dsh-k8s-tooltip a{color:var(--dsw-alias-brand-primary);text-underline-offset:2px;overflow-wrap:anywhere}
+.dsh-k8s-tooltip a:hover{text-decoration-thickness:2px}
+.dsh-k8s-field-error{margin:0;color:var(--dsw-alias-state-error-primary);font-size:12px;line-height:1.45}
+.dsh-k8s-input,.dsh-k8s-select{width:100%;height:38px;padding:0 11px;border:1px solid var(--dsw-alias-border-l2);border-radius:9px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;line-height:1.2;transition:border-color .12s ease}
 .dsh-k8s-input::placeholder{color:var(--dsw-alias-label-secondary);opacity:.8}
+.dsh-k8s-select[data-muted='true']{color:var(--dsw-alias-label-secondary)}
 .dsh-k8s-input:disabled,.dsh-k8s-select:disabled{opacity:.6;cursor:not-allowed}
 .dsh-k8s-input:hover:not(:disabled),.dsh-k8s-select:hover:not(:disabled){border-color:var(--dsw-alias-label-secondary)}
-.dsh-k8s-help{margin:0;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.45}
-.dsh-k8s-help a{color:var(--dsw-alias-brand-primary);text-underline-offset:2px;overflow-wrap:anywhere}
-.dsh-k8s-help a:hover{text-decoration-thickness:2px}
-.dsh-k8s-help-error{color:var(--dsw-alias-state-error-primary)}
-.dsh-k8s-kubeconfig-new{margin-top:8px}
+.dsh-k8s-kubeconfig-list{display:flex;flex-direction:column;gap:6px;max-height:220px;margin-top:4px;overflow-y:auto;padding-right:2px}
+.dsh-k8s-kubeconfig-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:9px;background:var(--dsw-alias-bg-layer-2)}
+.dsh-k8s-kubeconfig-item[data-current='true']{border-color:var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1)}
+.dsh-k8s-kubeconfig-item-main{display:flex;flex-direction:column;gap:2px;min-width:0}
+.dsh-k8s-kubeconfig-item-path{color:var(--dsw-alias-label-primary);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.dsh-k8s-kubeconfig-item-meta{color:var(--dsw-alias-label-secondary);font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+.dsh-k8s-kubeconfig-item-actions{display:flex;align-items:center;gap:6px;flex:none}
+.dsh-k8s-kubeconfig-item-tag{padding:1px 6px;border:1px solid var(--dsw-alias-border-l1);border-radius:999px;background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-secondary);font-size:10.5px;line-height:1.5;white-space:nowrap}
+.dsh-k8s-kubeconfig-delete{display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;padding:0;border:1px solid var(--dsw-alias-border-l2);border-radius:7px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font:inherit;font-size:16px;line-height:1;cursor:pointer;transition:border-color .12s ease,color .12s ease,background-color .12s ease}
+.dsh-k8s-kubeconfig-delete:hover:not(:disabled){border-color:var(--dsw-alias-state-error-primary);color:var(--dsw-alias-state-error-primary);background:var(--dsw-alias-bg-overlay)}
+.dsh-k8s-kubeconfig-delete:disabled{opacity:.45;cursor:not-allowed}
+.dsh-k8s-file-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dsh-k8s-file-row .dsh-k8s-input{flex:1 1 200px;min-width:0;cursor:pointer;background:var(--dsw-alias-bg-layer-2)}
+.dsh-k8s-file-row .dsh-k8s-input:disabled{cursor:not-allowed}
 .dsh-k8s-context-row{display:flex;align-items:center;gap:8px}
 .dsh-k8s-context-row .dsh-k8s-select{min-width:0;flex:1}
-.dsh-k8s-inline-btn{flex:none;height:36px;padding:0 10px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
-.dsh-k8s-inline-btn:hover:not(:disabled){background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-primary)}
-.dsh-k8s-inline-btn:disabled{opacity:.55;cursor:default}
-.dsh-k8s-switch-list{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--dsw-alias-border-l1);margin-top:2px;padding-top:2px}
-.dsh-k8s-switch-row{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:12px 0}
-.dsh-k8s-switch-row + .dsh-k8s-switch-row{border-top:1px solid var(--dsw-alias-border-l1)}
+.dsh-k8s-switch-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.dsh-k8s-switch-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-2)}
 .dsh-k8s-switch-copy{min-width:0}
 .dsh-k8s-switch-label{font-size:13px;font-weight:500;line-height:1.4}
-.dsh-k8s-switch-help{margin:2px 0 0;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.45}
 .dsh-k8s-switch{position:relative;display:inline-flex;align-items:center;flex:none;width:38px;height:22px;padding:2px;border:1px solid var(--dsw-alias-border-l2);border-radius:999px;background:var(--dsw-alias-bg-layer-2);cursor:pointer;transition:background-color .12s ease,border-color .12s ease}
 .dsh-k8s-switch[aria-checked='true']{background:var(--dsw-alias-brand-primary);border-color:var(--dsw-alias-brand-primary)}
 .dsh-k8s-switch:disabled{opacity:.55;cursor:not-allowed}
 .dsh-k8s-switch-knob{display:block;width:16px;height:16px;border-radius:50%;background:var(--dsw-alias-label-secondary);transition:transform .12s ease,background-color .12s ease}
 .dsh-k8s-switch[aria-checked='true'] .dsh-k8s-switch-knob{transform:translateX(16px);background:var(--dsw-alias-bg-base)}
 .dsh-k8s-limits{border-top:1px solid var(--dsw-alias-border-l1);padding-top:16px}
-.dsh-k8s-limits-title{margin:0 0 10px;font-size:13px;font-weight:500}
-.dsh-k8s-form-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dsh-k8s-limits-title{margin:0 0 12px;font-size:13px;font-weight:600}
+.dsh-k8s-form-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--dsw-alias-border-l1)}
 .dsh-k8s-save-status{margin-left:4px;min-width:0;color:var(--dsw-alias-label-primary);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
 .dsh-k8s-save-status::before{content:'';display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:var(--dsw-alias-label-secondary);vertical-align:middle}
 .dsh-k8s-save-status[data-tone='success']::before{background:var(--dsw-alias-state-success-primary)}
@@ -394,24 +511,27 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
 .dsh-k8s-save-status[data-tone='warn']::before{background:var(--dsw-alias-state-warn-primary)}
 .dsh-k8s-save-status[data-tone='idle']::before{background:var(--dsw-alias-label-secondary)}
 .dsh-k8s-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.dsh-k8s-toolbar-left{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.dsh-k8s-count{color:var(--dsw-alias-label-secondary);font-size:12px}
+.dsh-k8s-toolbar-left{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.dsh-k8s-toolbar-right{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-left:auto}
+.dsh-k8s-section-body{display:flex;flex-direction:column;gap:14px;min-width:0}
+.dsh-k8s-count{display:inline-flex;align-items:center;height:20px;padding:0 8px;border:1px solid var(--dsw-alias-border-l1);border-radius:999px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font-size:11px;line-height:1;font-variant-numeric:tabular-nums}
+.dsh-k8s-count:empty{display:none}
 .dsh-k8s-filter{display:flex;align-items:center;gap:8px;color:var(--dsw-alias-label-secondary);font-size:12px}
-.dsh-k8s-filter .dsh-k8s-select{height:30px;min-width:160px;width:auto;padding:0 8px}
-.dsh-k8s-section-card{display:flex;flex-direction:column;gap:12px}
+.dsh-k8s-filter .dsh-k8s-select{height:32px;min-width:170px;width:auto;padding:0 9px;font-size:12.5px}
+.dsh-k8s-section-card{display:flex;flex-direction:column;gap:14px}
 .dsh-k8s-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.dsh-k8s-table-wrap{width:100%;overflow-x:auto;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-base)}
+.dsh-k8s-table-wrap{width:100%;overflow-x:auto;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-base)}
 .dsh-k8s-table-wrap:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
 .dsh-k8s-table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
-.dsh-k8s-table th{padding:8px 12px;border-bottom:1px solid var(--dsw-alias-border-l1);color:var(--dsw-alias-label-secondary);font-size:12px;font-weight:500;text-align:left;background:var(--dsw-alias-bg-layer-2)}
-.dsh-k8s-table td{padding:8px 12px;border-bottom:1px solid var(--dsw-alias-border-l1);vertical-align:middle}
+.dsh-k8s-table th{padding:10px 12px;border-bottom:1px solid var(--dsw-alias-border-l1);color:var(--dsw-alias-label-secondary);font-size:11.5px;font-weight:500;text-align:left;background:var(--dsw-alias-bg-layer-2)}
+.dsh-k8s-table td{padding:10px 12px;border-bottom:1px solid var(--dsw-alias-border-l1);vertical-align:middle}
 .dsh-k8s-table tr:last-child td{border-bottom:0}
 .dsh-k8s-table tbody tr:hover{background:var(--dsw-alias-bg-layer-2)}
 .dsh-k8s-name{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:12.5px;font-weight:500}
 .dsh-k8s-muted{color:var(--dsw-alias-label-secondary)}
-.dsh-k8s-empty{padding:18px 12px;color:var(--dsw-alias-label-secondary);font-size:13px;text-align:center}
+.dsh-k8s-empty{padding:24px 14px;border:1px dashed var(--dsw-alias-border-l2);border-radius:10px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font-size:13px;text-align:center}
 .dsh-k8s-truncated{margin:0;color:var(--dsw-alias-label-secondary);font-size:12px}
-.dsh-k8s-logs-panel{display:flex;flex-direction:column;gap:10px;margin-top:4px;padding-top:14px;border-top:1px solid var(--dsw-alias-border-l1)}
+.dsh-k8s-logs-panel{display:flex;flex-direction:column;gap:10px;margin-top:4px;padding:14px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-2)}
 .dsh-k8s-logs-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .dsh-k8s-logs-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dsh-k8s-logs-controls label{display:flex;align-items:center;gap:6px;color:var(--dsw-alias-label-secondary);font-size:12px}
@@ -419,12 +539,22 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
 .dsh-k8s-logs-pre{max-height:360px;margin:0;padding:12px;overflow:auto;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
 .dsh-k8s-logs-note{margin:0;color:var(--dsw-alias-label-secondary);font-size:12px}
 .dsh-k8s-footer{margin:4px 0 0;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.65;overflow-wrap:anywhere}
+.dsh-k8s-btn-danger{background:var(--dsw-alias-state-error-primary);border-color:var(--dsw-alias-state-error-primary);color:var(--dsw-alias-bg-base)}
+.dsh-k8s-btn-danger:hover:not(:disabled){background:var(--dsw-alias-state-error-primary);border-color:var(--dsw-alias-state-error-primary);opacity:.9}
+.dsh-k8s-modal-backdrop{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:24px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 28%,transparent);backdrop-filter:blur(2px)}
+.dsh-k8s-modal{width:min(460px,100%);padding:20px 22px;border:1px solid var(--dsw-alias-border-l2);border-radius:14px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);box-shadow:0 24px 60px -24px var(--dsw-alias-label-primary)}
+.dsh-k8s-modal-title{margin:0;font-size:16px;font-weight:600;line-height:1.4}
+.dsh-k8s-modal-body{margin:10px 0 0;color:var(--dsw-alias-label-secondary);font-size:13px;line-height:1.55}
+.dsh-k8s-modal-path{display:block;margin:12px 0;padding:8px 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.dsh-k8s-modal-warning{margin:0;padding:9px 11px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-size:12px;line-height:1.5}
+.dsh-k8s-modal-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:18px}
 .dsh-k8s-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@keyframes dsh-k8s-spin{to{transform:rotate(360deg)}}
 .dsh-k8s-page :focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
 .dsh-k8s-page .dsh-k8s-input:focus-visible,.dsh-k8s-page .dsh-k8s-select:focus-visible{outline-offset:1px}
-@media (max-width:900px){.dsh-k8s-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.dsh-k8s-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:700px){.dsh-k8s-grid{grid-template-columns:1fr}.dsh-k8s-field-wide{grid-column:auto}.dsh-k8s-header-actions{width:100%}.dsh-k8s-header-actions > .dsh-k8s-btn{flex:1}.dsh-k8s-context-row{flex-wrap:wrap}.dsh-k8s-inline-btn{height:32px}.dsh-k8s-switch-row{gap:12px}}
-@media (max-width:480px){.dsh-k8s-summary{grid-template-columns:1fr}.dsh-k8s-summary-card{padding:14px 16px}.dsh-k8s-card{padding:16px}}
+@media (max-width:900px){.dsh-k8s-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){.dsh-k8s-brand{gap:10px}.dsh-k8s-brand-mark{width:42px;height:42px;border-radius:12px}.dsh-k8s-title{font-size:22px;line-height:28px}.dsh-k8s-grid{grid-template-columns:1fr}.dsh-k8s-field-wide{grid-column:auto}.dsh-k8s-context-row{flex-wrap:wrap}.dsh-k8s-switch-row{gap:12px}}
+@media (max-width:480px){.dsh-k8s-shell{padding-top:22px;padding-bottom:36px}.dsh-k8s-summary{grid-template-columns:1fr}.dsh-k8s-summary-card{padding:15px 16px}.dsh-k8s-card{padding:16px}.dsh-k8s-switch-grid{gap:8px}.dsh-k8s-switch-row{gap:8px;padding:10px 10px}.dsh-k8s-switch-label{font-size:12px}.dsh-k8s-kubeconfig-item{gap:8px;padding:8px}}
 @media (prefers-reduced-motion:reduce){.dsh-k8s-page *{transition:none !important}}
 `
 
@@ -432,7 +562,7 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
       const url = new URL(path, document.baseURI)
       if (params) {
         for (const [key, value] of Object.entries(params)) {
-          if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, String(value))
+          if (value !== undefined && value !== null) url.searchParams.set(key, String(value))
         }
       }
       return url
@@ -505,6 +635,29 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
 
     const HISTORY_LIMIT = 20
 
+    function forwardSlashes(input) {
+      return typeof input === 'string' ? input.trim().replace(/\\/g, '/') : ''
+    }
+
+    function hostFilePickerAvailable() {
+      return typeof globalThis !== 'undefined' && typeof globalThis.__DSH_HOST_PATHS__?.pathFor === 'function'
+    }
+
+    function pathKey(input) {
+      const value = forwardSlashes(input)
+      if (!value) return ''
+      if (/^[A-Za-z]:\//.test(value)) return value.replace(/\/+/g, '/').toLowerCase()
+      if (value.startsWith('//')) return '//' + value.slice(2).replace(/\/+/g, '/').toLowerCase()
+      return value
+    }
+
+    // kubectlPath is a global setting and is intentionally not stored per kubeconfig.
+    function historyEntryFromValue(value) {
+      const entry = configFromValue(value)
+      delete entry.kubectlPath
+      return entry
+    }
+
     function parseKubeconfigHistory(raw) {
       if (typeof raw !== 'string' || raw.trim() === '') return []
       let list
@@ -514,10 +667,11 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
       const seen = new Set()
       for (const item of list) {
         if (!item || typeof item !== 'object') continue
-        const config = configFromValue(item)
-        const kubeconfig = config.kubeconfig.trim()
-        if (!kubeconfig || seen.has(kubeconfig)) continue
-        seen.add(kubeconfig)
+        const config = historyEntryFromValue(item)
+        const kubeconfig = forwardSlashes(config.kubeconfig)
+        const key = pathKey(kubeconfig)
+        if (!kubeconfig || !key || seen.has(key)) continue
+        seen.add(key)
         entries.push({ ...config, kubeconfig })
         if (entries.length >= HISTORY_LIMIT) break
       }
@@ -527,9 +681,9 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
     function historyFromSnapshot(snapshot) {
       const source = snapshot && snapshot.status === 'ready' ? snapshot.value : undefined
       const entries = parseKubeconfigHistory(source && source.kubeconfigHistory)
-      const current = configFromValue(source)
-      current.kubeconfig = current.kubeconfig.trim()
-      if (current.kubeconfig && !entries.some(entry => entry.kubeconfig === current.kubeconfig)) {
+      const current = historyEntryFromValue(source)
+      current.kubeconfig = forwardSlashes(current.kubeconfig)
+      if (current.kubeconfig && !entries.some(entry => pathKey(entry.kubeconfig) === pathKey(current.kubeconfig))) {
         entries.unshift(current)
         if (entries.length > HISTORY_LIMIT) entries.pop()
       }
@@ -539,19 +693,34 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
     function rememberHistory(entries, values) {
       const kubeconfig = typeof values.kubeconfig === 'string' ? values.kubeconfig.trim() : ''
       if (!kubeconfig) return entries
-      const nextEntry = { ...configFromValue(values), kubeconfig }
-      return [nextEntry, ...entries.filter(entry => entry.kubeconfig !== kubeconfig)].slice(0, HISTORY_LIMIT)
+      const key = pathKey(kubeconfig)
+      const nextEntry = { ...historyEntryFromValue(values), kubeconfig: forwardSlashes(kubeconfig) }
+      return [nextEntry, ...entries.filter(entry => pathKey(entry.kubeconfig) !== key)].slice(0, HISTORY_LIMIT)
     }
 
     function serializeHistory(entries) {
-      return JSON.stringify(entries.map(entry => configFromValue(entry)))
+      return JSON.stringify(entries.map(entry => historyEntryFromValue(entry)))
     }
 
-    function draftForKubeconfig(kubeconfig) {
-      return { ...draftFromValue(undefined), kubeconfig }
+    function draftForKubeconfig(kubeconfig, kubectlPath = '') {
+      return { ...draftFromValue(undefined), kubeconfig, kubectlPath }
+    }
+
+    function preferredNamespace(configured, items) {
+      const names = Array.isArray(items) ? items.filter(name => typeof name === 'string' && name !== '') : []
+      const wanted = typeof configured === 'string' ? configured.trim() : ''
+      if (wanted && names.includes(wanted)) return wanted
+      if (names.includes('default')) return 'default'
+      return names[0] || ''
     }
 
     const CONFIG_KEYS = ['kubeconfig', 'context', 'kubectlPath', 'namespace', 'allowMutations', 'allowExec', 'timeoutSeconds', 'maxOutputBytes']
+
+    function sameConfigValues(left, right) {
+      const a = configFromValue(left)
+      const b = configFromValue(right)
+      return CONFIG_KEYS.every(key => a[key] === b[key])
+    }
 
     function sameDraft(left, right) {
       for (const key of CONFIG_KEYS) {
@@ -567,15 +736,17 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
       if (!Number.isInteger(timeout) || timeout < 5 || timeout > 300) return { error: t('validationTimeout') }
       const maxOutputBytes = Number(String(draft.maxOutputBytes).trim())
       if (!Number.isInteger(maxOutputBytes) || maxOutputBytes < 4096 || maxOutputBytes > 262144) return { error: t('validationMaxOutput') }
+      if (forwardSlashes(draft.kubeconfig) === '') return { error: t('validationKubeconfig') }
+      if (forwardSlashes(draft.kubectlPath) === '') return { error: t('validationKubectl') }
       const namespace = draft.namespace.trim()
       if (namespace !== '' && (namespace.length > 63 || !/^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$/.test(namespace))) return { error: t('validationNamespace') }
       const context = draft.context.trim()
       if (context.length > 253 || /[\u0000\r\n]/.test(context)) return { error: t('validationContext') }
       return {
         values: {
-          kubeconfig: draft.kubeconfig.trim(),
+          kubeconfig: forwardSlashes(draft.kubeconfig),
           context,
-          kubectlPath: draft.kubectlPath.trim(),
+          kubectlPath: forwardSlashes(draft.kubectlPath),
           namespace,
           allowMutations: !!draft.allowMutations,
           allowExec: !!draft.allowExec,
@@ -614,20 +785,42 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
       }
     }
 
+    function InfoTip({ t, id, label, text }) {
+      return h('span', { className: 'dsh-k8s-info' },
+        h('button', {
+          type: 'button', className: 'dsh-k8s-info-trigger', 'aria-label': t('fieldHelp', { field: label }), 'aria-describedby': id,
+        },
+        h('svg', { width: 14, height: 14, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true },
+          h('circle', { cx: 8, cy: 8, r: 6.5, stroke: 'currentColor', strokeWidth: 1.25 }),
+          h('path', {
+            d: 'M6.1 6.05a1.95 1.95 0 1 1 3.25 1.48c-.58.46-1.25.78-1.25 1.62',
+            stroke: 'currentColor', strokeWidth: 1.3, strokeLinecap: 'round',
+          }),
+          h('circle', { cx: 8, cy: 11.15, r: 0.85, fill: 'currentColor' }))),
+        h('span', { id, className: 'dsh-k8s-tooltip', role: 'tooltip' }, text))
+    }
+
     function Field(props) {
-      const { id, label, help, wide, children, helpClassName } = props
+      const { t, id, label, help, error, wide, required, children, labelAction, labelExtra } = props
       return h('div', { className: `dsh-k8s-field${wide ? ' dsh-k8s-field-wide' : ''}` },
-        h('label', { className: 'dsh-k8s-label', htmlFor: id }, label),
+        h('div', { className: 'dsh-k8s-label-row' },
+          h('label', { className: 'dsh-k8s-label', htmlFor: id },
+            label,
+            required ? h('span', { className: 'dsh-k8s-required', 'aria-hidden': true, title: t('requiredField') }, ' *') : null),
+          help ? h(InfoTip, { t, id: `${id}-help`, label, text: help }) : null,
+          labelExtra ? h('span', { className: 'dsh-k8s-label-extra' }, labelExtra) : null,
+          labelAction ? h('span', { className: 'dsh-k8s-label-action' }, labelAction) : null),
         children,
-        help ? h('p', { className: `dsh-k8s-help${helpClassName ? ` ${helpClassName}` : ''}`, id: `${id}-help` }, help) : null)
+        error ? h('p', { className: 'dsh-k8s-field-error', id: `${id}-error`, role: 'alert' }, error) : null)
     }
 
     function Switch(props) {
-      const { id, checked, onChange, disabled, label, help } = props
+      const { t, id, checked, onChange, disabled, label, help } = props
       return h('div', { className: 'dsh-k8s-switch-row' },
         h('div', { className: 'dsh-k8s-switch-copy' },
-          h('span', { className: 'dsh-k8s-switch-label', id: `${id}-label` }, label),
-          h('p', { className: 'dsh-k8s-switch-help', id: `${id}-help` }, help)),
+          h('div', { className: 'dsh-k8s-label-row' },
+            h('span', { className: 'dsh-k8s-switch-label', id: `${id}-label` }, label),
+            help ? h(InfoTip, { t, id: `${id}-help`, label, text: help }) : null)),
         h('button', {
           id,
           type: 'button',
@@ -639,6 +832,41 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
           disabled: !!disabled,
           onClick: () => onChange(!checked),
         }, h('span', { className: 'dsh-k8s-switch-knob', 'aria-hidden': true })))
+    }
+
+    function FactValue({ value, mono }) {
+      const text = value || '—'
+      const nodeRef = useRef(null)
+      const [truncated, setTruncated] = useState(false)
+
+      useEffect(() => {
+        const node = nodeRef.current
+        if (!node) return undefined
+        const measure = () => {
+          const next = node.scrollWidth > node.clientWidth + 1
+          setTruncated(previous => (previous === next ? previous : next))
+        }
+        measure()
+        let observer = null
+        const Observer = typeof globalThis !== 'undefined' ? globalThis.ResizeObserver : undefined
+        if (typeof Observer === 'function') {
+          observer = new Observer(measure)
+          observer.observe(node)
+        }
+        window.addEventListener('resize', measure)
+        return () => {
+          if (observer) observer.disconnect()
+          window.removeEventListener('resize', measure)
+        }
+      }, [text, mono])
+
+      const className = value && value !== '—' ? (mono ? 'dsh-k8s-mono' : undefined) : 'dsh-k8s-muted'
+      return h('dd', {
+        ref: nodeRef,
+        className,
+        title: truncated ? text : undefined,
+        'data-truncated': truncated ? 'true' : undefined,
+      }, text)
     }
 
     function SummaryCard({ t, label, value, note }) {
@@ -712,28 +940,37 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
       const [draft, setDraft] = useState(() => draftFromSnapshot(form.getSnapshot()))
       const [overview, setOverview] = useState(null)
       const [contexts, setContexts] = useState(null)
+      const [contextsKey, setContextsKey] = useState(null)
       const [loading, setLoading] = useState(true)
       const [loadError, setLoadError] = useState(null)
       const [lastLoadedAt, setLastLoadedAt] = useState(null)
       const [selectedNamespace, setSelectedNamespace] = useState('')
       const [settingsOpen, setSettingsOpen] = useState(false)
-      const [newKubeconfigMode, setNewKubeconfigMode] = useState(false)
+      const [detailsOpen, setDetailsOpen] = useState(false)
+      const [openSections, setOpenSections] = useState({ nodes: false, deployments: false, pods: false })
       const [saving, setSaving] = useState(false)
       const [saveMessage, setSaveMessage] = useState(null)
       const [logTarget, setLogTarget] = useState(null)
       const [contextsLoading, setContextsLoading] = useState(false)
+      const [showContextError, setShowContextError] = useState(false)
       const [externalChange, setExternalChange] = useState(false)
+      const [historyBusy, setHistoryBusy] = useState(null)
+      const [historyOpen, setHistoryOpen] = useState(false)
+      const [pendingDeletePath, setPendingDeletePath] = useState(null)
       const overviewControllerRef = useRef(null)
       const contextsControllerRef = useRef(null)
       const logTriggerRef = useRef(null)
       const draftBaseRef = useRef(null)
       const autoOpenedSettingsRef = useRef(false)
-      const kubeconfigCustomRef = useRef(null)
+      const kubeconfigFileRef = useRef(null)
+      const kubectlFileRef = useRef(null)
       const selectedNamespaceRef = useRef(selectedNamespace)
+      const namespaceTouchedRef = useRef(false)
       selectedNamespaceRef.current = selectedNamespace
 
       const baseDraft = useMemo(() => draftFromValue(snapshot.status === 'ready' ? snapshot.value : undefined), [snapshot])
       const history = useMemo(() => historyFromSnapshot(snapshot), [snapshot])
+      const activeKubeconfigKey = pathKey(configFromValue(snapshot.status === 'ready' ? snapshot.value : undefined).kubeconfig)
       const dirty = !sameDraft(draft, baseDraft)
       const dirtyRef = useRef(dirty)
       const initializedDraftRef = useRef(false)
@@ -742,19 +979,23 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
         if (snapshot.status !== 'ready') return
         if (!initializedDraftRef.current) {
           setDraft(draftFromValue(snapshot.value))
-          setNewKubeconfigMode(false)
           draftBaseRef.current = { revision: snapshot.revision, value: snapshot.value }
           initializedDraftRef.current = true
           return
         }
         if (!dirtyRef.current) {
           setDraft(draftFromValue(snapshot.value))
-          setNewKubeconfigMode(false)
           draftBaseRef.current = { revision: snapshot.revision, value: snapshot.value }
           setExternalChange(false)
           return
         }
-        if (draftBaseRef.current && snapshot.revision !== draftBaseRef.current.revision) setExternalChange(true)
+        if (draftBaseRef.current && snapshot.revision !== draftBaseRef.current.revision) {
+          if (sameConfigValues(snapshot.value, draftBaseRef.current.value)) {
+            draftBaseRef.current = { revision: snapshot.revision, value: snapshot.value }
+          } else {
+            setExternalChange(true)
+          }
+        }
       }, [snapshot])
 
       useEffect(() => {
@@ -764,8 +1005,15 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
       }, [form])
 
       useEffect(() => {
-        if (newKubeconfigMode) kubeconfigCustomRef.current?.focus?.()
-      }, [newKubeconfigMode])
+        if (pendingDeletePath === null && !historyOpen) return undefined
+        const onKeyDown = event => {
+          if (event.key !== 'Escape') return
+          if (pendingDeletePath !== null) setPendingDeletePath(null)
+          else setHistoryOpen(false)
+        }
+        window.addEventListener('keydown', onKeyDown)
+        return () => window.removeEventListener('keydown', onKeyDown)
+      }, [pendingDeletePath, historyOpen])
 
       useEffect(() => {
         return () => {
@@ -774,24 +1022,43 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
         }
       }, [])
 
-      const loadContexts = useCallback(async () => {
+      const loadContexts = useCallback(async (target) => {
         if (contextsControllerRef.current) contextsControllerRef.current.abort()
         const controller = new AbortController()
         contextsControllerRef.current = controller
         setContextsLoading(true)
+        const snapshotNow = form.getSnapshot()
+        const requestedKey = target
+          ? pathKey(typeof target.kubeconfig === 'string' ? target.kubeconfig : '')
+          : pathKey(configFromValue(snapshotNow.status === 'ready' ? snapshotNow.value : undefined).kubeconfig)
+        const params = target
+          ? {
+            kubeconfig: typeof target.kubeconfig === 'string' ? target.kubeconfig : '',
+            kubectlPath: typeof target.kubectlPath === 'string' ? target.kubectlPath : '',
+          }
+          : undefined
         try {
-          const payload = await getJson(routeUrl(ROUTES.contexts), controller.signal)
-          if (!controller.signal.aborted) setContexts(payload)
+          const payload = await getJson(routeUrl(ROUTES.contexts, params), controller.signal)
+          if (!controller.signal.aborted) {
+            setContexts(payload)
+            setContextsKey(requestedKey)
+          }
+          return controller.signal.aborted ? null : payload
         } catch (error) {
-          if (error && error.name === 'AbortError') return
-          if (!controller.signal.aborted) setContexts({ ok: false, items: [], error: errorMessage(error, t) })
+          if (error && error.name === 'AbortError') return null
+          const failure = { ok: false, items: [], error: errorMessage(error, t) }
+          if (!controller.signal.aborted) {
+            setContexts(failure)
+            setContextsKey(requestedKey)
+          }
+          return controller.signal.aborted ? null : failure
         } finally {
           if (contextsControllerRef.current === controller) {
             contextsControllerRef.current = null
             setContextsLoading(false)
           }
         }
-      }, [t])
+      }, [t, form])
 
       const loadOverview = useCallback(async (namespace) => {
         if (overviewControllerRef.current) overviewControllerRef.current.abort()
@@ -819,9 +1086,20 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
       }, [t])
 
       const refreshAll = useCallback(async (namespace = selectedNamespace) => {
-        const [next] = await Promise.all([loadOverview(namespace), loadContexts()])
-        return next
+        const [nextOverview, nextContexts] = await Promise.all([loadOverview(namespace), loadContexts()])
+        return { overview: nextOverview, contexts: nextContexts }
       }, [loadOverview, loadContexts, selectedNamespace])
+
+      const reloadContexts = useCallback(async () => {
+        const result = await loadContexts({ kubeconfig: draft.kubeconfig, kubectlPath: draft.kubectlPath })
+        setShowContextError(Boolean(result && result.ok === false))
+      }, [loadContexts, draft.kubeconfig, draft.kubectlPath])
+
+      const refreshContextsForDraft = async (nextDraft) => {
+        if (forwardSlashes(nextDraft.kubectlPath) === '') return
+        const result = await loadContexts({ kubeconfig: nextDraft.kubeconfig, kubectlPath: nextDraft.kubectlPath })
+        setShowContextError(Boolean(result && result.ok === false))
+      }
 
       useEffect(() => {
         void refreshAll('')
@@ -835,74 +1113,237 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
         if (overview.connection && !overview.connection.ok) setSettingsOpen(true)
       }, [overview])
 
+      useEffect(() => {
+        if (!overview || saving) return
+        const names = overview.namespaces && Array.isArray(overview.namespaces.items) ? overview.namespaces.items : []
+        const current = selectedNamespaceRef.current
+        if (namespaceTouchedRef.current && (current === '' || names.includes(current))) return
+        const configured = configFromValue(snapshot.status === 'ready' ? snapshot.value : undefined).namespace
+        const preferred = preferredNamespace(configured, names)
+        if (preferred === current) return
+        namespaceTouchedRef.current = false
+        setSelectedNamespace(preferred)
+        selectedNamespaceRef.current = preferred
+        void loadOverview(preferred)
+      }, [overview, snapshot, saving, loadOverview])
+
       const onFilterNamespace = (value) => {
         if (saving) return
+        namespaceTouchedRef.current = true
         setSelectedNamespace(value)
         setLogTarget(null)
         void loadOverview(value)
       }
 
-      const onRefresh = () => {
+      const onRefresh = async () => {
         if (saving) return
         setSaveMessage(null)
-        void refreshAll(selectedNamespaceRef.current)
+        const result = await refreshAll(selectedNamespaceRef.current)
+        setShowContextError(Boolean(result.contexts && result.contexts.ok === false))
       }
 
       const onReset = () => {
-        setDraft(draftFromValue(snapshot.status === 'ready' ? snapshot.value : undefined))
+        setDraft(externalChange && snapshot.status === 'ready' ? draftFromValue(snapshot.value) : draftFromValue(undefined))
         if (snapshot.status === 'ready') draftBaseRef.current = { revision: snapshot.revision, value: snapshot.value }
-        setNewKubeconfigMode(false)
         setExternalChange(false)
+        setShowContextError(false)
         setSaveMessage(null)
       }
 
       const editField = (key, value) => {
         setDraft(previous => ({ ...previous, [key]: value }))
+        setShowContextError(false)
         setSaveMessage(null)
       }
 
-      const onKubeconfigSelect = (value) => {
-        setSaveMessage(null)
-        if (value === '__new__') {
-          setNewKubeconfigMode(true)
-          setDraft(draftForKubeconfig(''))
+      const pickKubeconfigFile = () => {
+        if (!hostFilePickerAvailable()) {
+          setSaveMessage({ tone: 'error', text: t('filePickerUnavailable') })
           return
         }
-        setNewKubeconfigMode(false)
-        if (value === '__default__') {
-          setDraft(draftForKubeconfig(''))
+        const input = kubeconfigFileRef.current
+        if (input) {
+          try { input.value = '' } catch {}
+          input.click?.()
+        }
+      }
+
+      const pickKubectlFile = () => {
+        if (!hostFilePickerAvailable()) {
+          setSaveMessage({ tone: 'error', text: t('filePickerUnavailable') })
+          return
+        }
+        const input = kubectlFileRef.current
+        if (input) {
+          try { input.value = '' } catch {}
+          input.click?.()
+        }
+      }
+
+      const selectedHostPath = (event, bridge) => {
+        const file = event && event.target && event.target.files ? event.target.files[0] : undefined
+        if (event && event.target) {
+          try { event.target.value = '' } catch {}
+        }
+        if (!file) return ''
+        try { return forwardSlashes(bridge.pathFor(file)) } catch { return '' }
+      }
+
+      const onKubeconfigFileChange = (event) => {
+        if (!hostFilePickerAvailable()) {
+          setSaveMessage({ tone: 'error', text: t('filePickerUnavailable') })
+          return
+        }
+        const path = selectedHostPath(event, globalThis.__DSH_HOST_PATHS__)
+        if (!path) {
+          if (event && event.target && event.target.files && event.target.files.length > 0) {
+            setSaveMessage({ tone: 'error', text: t('filePickerUnavailable') })
+          }
+          return
+        }
+        setSaveMessage(null)
+        setShowContextError(false)
+        const entry = history.find(item => pathKey(item.kubeconfig) === pathKey(path))
+        let nextDraft = null
+        if (entry) nextDraft = { ...draftFromValue(entry), kubectlPath: draft.kubectlPath }
+        else if (pathKey(draft.kubeconfig) !== pathKey(path)) nextDraft = draftForKubeconfig(path, draft.kubectlPath)
+        if (nextDraft) {
+          setDraft(nextDraft)
+          refreshContextsForDraft(nextDraft)
+        }
+      }
+
+      const onKubectlFileChange = (event) => {
+        if (!hostFilePickerAvailable()) {
+          setSaveMessage({ tone: 'error', text: t('filePickerUnavailable') })
+          return
+        }
+        const path = selectedHostPath(event, globalThis.__DSH_HOST_PATHS__)
+        if (!path) {
+          if (event && event.target && event.target.files && event.target.files.length > 0) {
+            setSaveMessage({ tone: 'error', text: t('filePickerUnavailable') })
+          }
+          return
+        }
+        editField('kubectlPath', path)
+      }
+
+      const onKubeconfigSelect = (value, event) => {
+        setSaveMessage(null)
+        setShowContextError(false)
+        if (value === '__new__') {
+          if (event && event.target) event.target.value = kubeconfigSelectValue
+          pickKubeconfigFile()
           return
         }
         if (value.startsWith('history:')) {
           const path = value.slice('history:'.length)
           const entry = history.find(item => item.kubeconfig === path)
-          if (entry) setDraft(draftFromValue(entry))
+          if (entry) {
+            const nextDraft = { ...draftFromValue(entry), kubectlPath: draft.kubectlPath }
+            setDraft(nextDraft)
+            refreshContextsForDraft(nextDraft)
+          }
         }
       }
 
-      const onKubeconfigCustomChange = (value) => {
-        const entry = value.trim() ? history.find(item => item.kubeconfig === value.trim()) : null
-        if (entry) {
-          setNewKubeconfigMode(false)
-          setDraft(draftFromValue(entry))
-          setSaveMessage(null)
-          return
+      const onDeleteHistory = async (entry) => {
+        if (saving || historyBusy) return
+        const base = draftBaseRef.current
+        if (base === null) return
+        const key = pathKey(entry.kubeconfig)
+        if (!key) return
+        const currentSnapshot = form.getSnapshot()
+        const current = configFromValue(currentSnapshot.status === 'ready' ? currentSnapshot.value : undefined)
+        const deletingActive = key === pathKey(current.kubeconfig)
+        const defaults = configFromValue(undefined)
+        setShowContextError(false)
+        setHistoryBusy(key)
+        setSaveMessage({ tone: 'idle', text: t('historyDeleting') })
+        try {
+          const remainingHistory = history.filter(item => pathKey(item.kubeconfig) !== key)
+          const ops = [{
+            op: 'set',
+            path: ['kubeconfigHistory'],
+            value: serializeHistory(remainingHistory),
+          }]
+          if (deletingActive) {
+            for (const field of CONFIG_KEYS) {
+              if (current[field] !== defaults[field]) ops.push({ op: 'set', path: [field], value: defaults[field] })
+            }
+          }
+          let accepted = false
+          try {
+            accepted = await form.mutate(ops, base.revision)
+          } catch (error) {
+            setSaveMessage({ tone: 'error', text: t('historyDeleteFailed', { message: errorMessage(error, t) }) })
+            return
+          }
+          if (!accepted) {
+            const latest = form.getSnapshot()
+            if (latest.status === 'ready') {
+              setSnapshot(latest)
+              setDraft(draftFromValue(latest.value))
+              draftBaseRef.current = { revision: latest.revision, value: latest.value }
+              setExternalChange(false)
+            }
+            setSaveMessage({ tone: 'error', text: t('historyDeleteConflict') })
+            return
+          }
+          const next = form.getSnapshot()
+          if (next.status === 'ready') {
+            setSnapshot(next)
+            draftBaseRef.current = { revision: next.revision, value: next.value }
+            if (deletingActive || pathKey(draft.kubeconfig) === key) {
+              setDraft(draftFromValue(next.value))
+            }
+            setExternalChange(false)
+          }
+          if (deletingActive) {
+            if (overviewControllerRef.current) overviewControllerRef.current.abort()
+            if (contextsControllerRef.current) contextsControllerRef.current.abort()
+            overviewControllerRef.current = null
+            contextsControllerRef.current = null
+            setOverview(null)
+            setContexts(null)
+            setContextsKey(null)
+            setLoadError(null)
+            setLoading(false)
+            setContextsLoading(false)
+            setLastLoadedAt(null)
+            namespaceTouchedRef.current = false
+            setSelectedNamespace('')
+            selectedNamespaceRef.current = ''
+            setLogTarget(null)
+            setShowContextError(false)
+          }
+          if (remainingHistory.length === 0) setHistoryOpen(false)
+          setSaveMessage({ tone: 'success', text: t(deletingActive ? 'historyDeletedActive' : 'historyDeleted') })
+        } finally {
+          setHistoryBusy(null)
         }
-        editField('kubeconfig', value)
+      }
+
+      const confirmDeleteHistory = () => {
+        const path = pendingDeletePath
+        setPendingDeletePath(null)
+        if (path === null) return
+        const entry = history.find(item => pathKey(item.kubeconfig) === pathKey(path))
+        if (entry) void onDeleteHistory(entry)
       }
 
       const onSubmit = async (event) => {
         if (event) event.preventDefault()
         if (saving) return
         setSettingsOpen(true)
+        setShowContextError(false)
         const checked = validateDraft(draft, t)
         if (checked.error) {
           setSaveMessage({ tone: 'error', text: checked.error })
           return
         }
-        if (newKubeconfigMode && checked.values.kubeconfig === '') {
-          setSaveMessage({ tone: 'error', text: t('validationKubeconfig') })
-          return
+        if (draft.kubeconfig !== checked.values.kubeconfig || draft.kubectlPath !== checked.values.kubectlPath) {
+          setDraft(previous => ({ ...previous, kubeconfig: checked.values.kubeconfig, kubectlPath: checked.values.kubectlPath }))
         }
         const base = draftBaseRef.current
         if (base === null) {
@@ -921,6 +1362,13 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
         setSaving(true)
         setSaveMessage({ tone: 'idle', text: t('saving') })
         try {
+          // Do not persist a kubeconfig/kubectl pair whose context list cannot be read.
+          const contextProbe = await loadContexts({ kubeconfig: checked.values.kubeconfig, kubectlPath: checked.values.kubectlPath })
+          if (!contextProbe || contextProbe.ok !== true) {
+            setShowContextError(true)
+            setSaveMessage({ tone: 'error', text: t(ops.length > 0 ? 'saveBlockedContexts' : 'contextsError') })
+            return
+          }
           if (ops.length > 0) {
             let accepted = false
             try {
@@ -933,7 +1381,6 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
               const latest = form.getSnapshot()
               if (latest.status === 'ready') {
                 setDraft(draftFromValue(latest.value))
-                setNewKubeconfigMode(false)
                 draftBaseRef.current = { revision: latest.revision, value: latest.value }
                 setExternalChange(false)
               }
@@ -943,22 +1390,25 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
             const nextSnapshot = form.getSnapshot()
             if (nextSnapshot.status === 'ready') {
               setDraft(draftFromValue(nextSnapshot.value))
-              setNewKubeconfigMode(false)
               draftBaseRef.current = { revision: nextSnapshot.revision, value: nextSnapshot.value }
               setExternalChange(false)
             }
           }
           const previousConfig = configFromValue(base.value)
-          const targetChanged = previousConfig.kubeconfig.trim() !== checked.values.kubeconfig
+          const targetChanged = pathKey(previousConfig.kubeconfig) !== pathKey(checked.values.kubeconfig)
             || previousConfig.context.trim() !== checked.values.context
+          const defaultNamespaceChanged = previousConfig.namespace.trim() !== checked.values.namespace.trim()
           let nextNamespace = selectedNamespaceRef.current
-          if (targetChanged) {
+          if (targetChanged || defaultNamespaceChanged) {
             nextNamespace = ''
+            namespaceTouchedRef.current = false
             setSelectedNamespace('')
             selectedNamespaceRef.current = ''
             setLogTarget(null)
           }
-          const nextOverview = await refreshAll(nextNamespace)
+          const refreshResult = await refreshAll(nextNamespace)
+          const nextOverview = refreshResult.overview
+          setShowContextError(Boolean(refreshResult.contexts && refreshResult.contexts.ok === false))
           if (ops.length === 0) {
             setSaveMessage({ tone: nextOverview && nextOverview.connection && nextOverview.connection.ok ? 'success' : 'warn', text: t('checkedConnection') })
           } else if (nextOverview && nextOverview.connection && nextOverview.connection.ok) {
@@ -972,7 +1422,8 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
       }
 
       const configReady = snapshot.status === 'ready' && snapshot.writable !== false
-      const inputsDisabled = !configReady || saving
+      const inputsDisabled = !configReady || saving || historyBusy !== null
+      const resetAvailable = externalChange || !sameDraft(draft, draftFromValue(undefined))
       const connection = overview ? overview.connection : null
       const connected = Boolean(connection && connection.ok)
       const connectionTone = connection ? (connection.ok ? 'success' : 'error') : (loading ? 'idle' : 'error')
@@ -983,26 +1434,116 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
       const hasDeployments = connected && overview && !overview.deployments.error
       const hasNamespaces = connected && overview && !overview.namespaces.error
       const namespaceItems = overview && Array.isArray(overview.namespaces.items) ? overview.namespaces.items : []
-      const contextItems = contexts && contexts.ok && Array.isArray(contexts.items) ? contexts.items : []
+      const draftKubeconfigKey = pathKey(draft.kubeconfig.trim())
+      const contextListMatchesDraft = contextsKey !== null && contextsKey === draftKubeconfigKey
+      const contextListMatchesActive = contextsKey !== null && contextsKey === activeKubeconfigKey
+      const contextItems = contextListMatchesDraft && contexts && contexts.ok && Array.isArray(contexts.items) ? contexts.items : []
       const contextNames = contextItems.map(item => item.name)
-      const contextCurrentLabel = draft.context ? t('contextUseCurrent') : contexts && contexts.effective ? `${t('contextUseCurrent')} — ${contexts.effective}` : t('contextUseCurrent')
-      const contextOptions = [{ value: '', label: contextCurrentLabel }]
-      for (const name of contextNames) contextOptions.push({ value: name, label: name === (contexts && contexts.effective) ? `${name} (${t('current')})` : name })
-      if (draft.context && !contextNames.includes(draft.context)) contextOptions.push({ value: draft.context, label: draft.context })
-      const contextError = contexts && contexts.ok === false ? contexts.error : null
-      const namespaceOptions = [{ value: '', label: t('allNamespaces') }]
-      for (const name of namespaceItems) namespaceOptions.push({ value: name, label: name })
+      const effectiveContext = contextListMatchesDraft && contexts && contexts.ok && typeof contexts.effective === 'string' ? contexts.effective : ''
+      const effectiveActiveContext = contextListMatchesActive && contexts && contexts.ok && typeof contexts.effective === 'string' ? contexts.effective : ''
+      const contextDefault = effectiveContext
+      const contextOptions = contextNames.map(name => ({ value: name, label: name }))
+      if (draft.context && !contextOptions.some(option => option.value === draft.context)) contextOptions.push({ value: draft.context, label: draft.context })
+      if (contextDefault && !contextOptions.some(option => option.value === contextDefault)) contextOptions.push({ value: contextDefault, label: contextDefault })
+      const contextSelectValue = draft.context || contextDefault
+      const contextError = showContextError && contextListMatchesDraft && contexts && contexts.ok === false ? t('contextsError') : null
+      const namespaceOptions = namespaceItems.map(name => ({ value: name, label: name }))
       if (selectedNamespace && !namespaceItems.includes(selectedNamespace)) namespaceOptions.push({ value: selectedNamespace, label: selectedNamespace })
+      namespaceOptions.push({ value: '', label: t('allNamespaces') })
+      const namespaceFilterControl = (key) => {
+        const id = `dsh-k8s-namespace-filter-${key}`
+        return h('div', { className: 'dsh-k8s-filter' },
+          h('label', { htmlFor: id }, t('namespaceFilter')),
+          h('select', {
+            id, className: 'dsh-k8s-select', value: selectedNamespace, disabled: !overview || !connected || loading || saving,
+            onChange: event => onFilterNamespace(event.target.value),
+          }, namespaceOptions.map(option => h('option', { key: option.value || '__all', value: option.value }, option.label))))
+      }
+      const sectionToggleButton = (key, labelKey) => {
+        const open = Boolean(openSections[key])
+        const label = t(open ? 'collapseSection' : 'expandSection', { section: t(labelKey) })
+        return h('button', {
+          type: 'button', className: 'dsh-k8s-section-toggle',
+          'aria-expanded': open ? 'true' : 'false', 'aria-controls': `dsh-k8s-${key}-body`,
+          'aria-label': label, title: label,
+          onClick: () => setOpenSections(previous => ({ ...previous, [key]: !previous[key] })),
+        },
+        h('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+          h('path', { d: 'm6 9 6 6 6-6' })))
+      }
       const kubeconfigPath = draft.kubeconfig.trim()
-      const kubeconfigKnown = kubeconfigPath === '' || history.some(entry => entry.kubeconfig === kubeconfigPath)
-      const showNewKubeconfig = newKubeconfigMode || !kubeconfigKnown
-      const kubeconfigSelectValue = showNewKubeconfig ? '__new__' : kubeconfigPath === '' ? '__default__' : `history:${kubeconfigPath}`
+      const kubeconfigEntry = kubeconfigPath ? history.find(entry => pathKey(entry.kubeconfig) === pathKey(kubeconfigPath)) : null
+      const kubeconfigPending = kubeconfigPath !== '' && !kubeconfigEntry
+      const kubeconfigSelectValue = kubeconfigPath === '' ? '' : kubeconfigEntry ? `history:${kubeconfigEntry.kubeconfig}` : `pending:${kubeconfigPath}`
+      const pendingDeleteIsActive = pendingDeletePath !== null && activeKubeconfigKey !== '' && pathKey(pendingDeletePath) === activeKubeconfigKey
+      const contextRefreshButton = h('button', {
+        type: 'button', className: 'dsh-k8s-refresh-btn',
+        title: t('contextRefresh'), 'aria-label': t('contextRefresh'),
+        disabled: contextsLoading || inputsDisabled,
+        'data-loading': contextsLoading ? 'true' : undefined,
+        onClick: () => { void reloadContexts() },
+      },
+      h('svg', { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+        h('path', { d: 'M21 12a9 9 0 0 1-15.5 6.3L3 16' }),
+        h('path', { d: 'M3 12a9 9 0 0 1 15.5-6.3L21 8' }),
+        h('path', { d: 'M21 3v5h-5' }),
+        h('path', { d: 'M3 21v-5h5' })))
+      const kubectlClearAction = draft.kubectlPath !== '' ? h('button', {
+        type: 'button', className: 'dsh-k8s-label-btn dsh-k8s-kubectl-clear',
+        disabled: inputsDisabled,
+        title: t('kubectlClearLabel'), 'aria-label': t('kubectlClearLabel'),
+        onClick: () => { editField('kubectlPath', '') },
+      },
+      h('svg', { width: 12, height: 12, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+        h('path', { d: 'M18 6 6 18' }), h('path', { d: 'm6 6 12 12' })),
+      h('span', null, t('kubectlClear'))) : null
+      const kubeconfigHistoryAction = h('span', { className: 'dsh-k8s-history-menu' },
+        historyOpen ? h('div', { className: 'dsh-k8s-history-backdrop', onMouseDown: () => setHistoryOpen(false) }) : null,
+        h('button', {
+          type: 'button', className: 'dsh-k8s-label-btn dsh-k8s-history-trigger',
+          'aria-expanded': historyOpen ? 'true' : 'false', 'aria-controls': 'dsh-k8s-history-popover', 'aria-haspopup': 'dialog',
+          onClick: () => setHistoryOpen(value => !value),
+        },
+        h('svg', { width: 13, height: 13, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+          h('path', { d: 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8' }),
+          h('path', { d: 'M3 3v5h5' }),
+          h('path', { d: 'M12 7v5l4 2' })),
+        h('span', null, t('historyEntry'))),
+        historyOpen ? h('div', {
+          id: 'dsh-k8s-history-popover', className: 'dsh-k8s-history-popover', role: 'dialog', 'aria-label': t('historyListLabel'),
+        },
+        history.length > 0 ? h('div', { className: 'dsh-k8s-kubeconfig-list', role: 'list' },
+          history.map(entry => {
+            const entryKey = pathKey(entry.kubeconfig)
+            const inUse = entryKey !== '' && entryKey === activeKubeconfigKey
+            const entryContext = entry.context || (inUse ? effectiveActiveContext : '') || t('contextUnset')
+            return h('div', {
+              key: entryKey || entry.kubeconfig, role: 'listitem', className: 'dsh-k8s-kubeconfig-item',
+              'data-current': inUse ? 'true' : undefined,
+            },
+            h('div', { className: 'dsh-k8s-kubeconfig-item-main' },
+              h('div', { className: 'dsh-k8s-kubeconfig-item-path dsh-k8s-mono' }, entry.kubeconfig),
+              h('div', { className: 'dsh-k8s-kubeconfig-item-meta' },
+                `${t('historyContext')}: ${entryContext} · ${t('historyNamespace')}: ${entry.namespace || t('namespacePlaceholder')}`)),
+            h('div', { className: 'dsh-k8s-kubeconfig-item-actions' },
+              inUse ? h('span', { className: 'dsh-k8s-kubeconfig-item-tag' }, t('historyCurrent')) : null,
+              h('button', {
+                type: 'button', className: 'dsh-k8s-kubeconfig-delete',
+                disabled: inputsDisabled,
+                title: t('historyHint'),
+                'aria-label': t('historyDeleteLabel', { path: entry.kubeconfig }),
+                onClick: () => setPendingDeletePath(entry.kubeconfig),
+              }, historyBusy === entryKey ? '…' : '×')))
+          })) : h('p', { className: 'dsh-k8s-empty dsh-k8s-history-empty' }, t('historyEmpty'))) : null)
       const timeText = lastLoadedAt ? formatClock(lastLoadedAt) : ''
       const checking = loading && !overview
 
       const fact = (label, value) => h('div', { className: 'dsh-k8s-fact' },
         h('dt', null, label),
-        h('dd', { className: value && value !== '—' ? ([t('context'), t('apiServer'), t('kubectlLabel'), t('kubeconfigLabel')].includes(label) ? 'dsh-k8s-mono' : undefined) : 'dsh-k8s-muted' }, value || '—'))
+        h(FactValue, {
+          value,
+          mono: Boolean(value && value !== '—' && [t('context'), t('apiServer'), t('kubectlLabel'), t('kubeconfigLabel')].includes(label)),
+        }))
 
       const nodes = nodeData && Array.isArray(nodeData.items) ? nodeData.items : []
       const deployments = overview && Array.isArray(overview.deployments.items) ? overview.deployments.items : []
@@ -1012,90 +1553,111 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
         h('style', null, css),
         h('div', { className: 'dsh-k8s-shell' },
           h('header', { className: 'dsh-k8s-header' },
-            h('div', null,
-              h('h1', { className: 'dsh-k8s-title' }, t('title')),
-              h('p', { className: 'dsh-k8s-subtitle' }, t('subtitle'))),
-            h('div', { className: 'dsh-k8s-header-actions' },
-              h('button', { type: 'button', className: 'dsh-k8s-btn', onClick: onRefresh, disabled: loading || saving, 'aria-busy': loading ? 'true' : 'false' }, loading ? t('refreshing') : t('refresh')),
-              h('button', {
-                type: 'button', className: 'dsh-k8s-btn', 'aria-expanded': settingsOpen ? 'true' : 'false', 'aria-controls': 'dsh-k8s-settings',
-                onClick: () => setSettingsOpen(value => !value),
-              }, settingsOpen ? t('hideSettings') : t('connectionSettings')))),
+            h('div', { className: 'dsh-k8s-brand' },
+              h('div', { className: 'dsh-k8s-brand-mark', 'aria-hidden': true }, h(SidebarIcon, { size: 26 })),
+              h('div', { className: 'dsh-k8s-brand-copy' },
+                h('div', { className: 'dsh-k8s-eyebrow' }, t('eyebrow')),
+                h('h1', { className: 'dsh-k8s-title' }, t('title')),
+                h('p', { className: 'dsh-k8s-subtitle' }, t('subtitle'))))),
 
-          settingsOpen ? h('section', { id: 'dsh-k8s-settings', className: 'dsh-k8s-card' },
+          h('section', { id: 'dsh-k8s-settings', className: 'dsh-k8s-card dsh-k8s-settings-card', 'data-open': settingsOpen ? 'true' : 'false' },
             h('div', { className: 'dsh-k8s-settings-head' },
-              h('div', null,
+              h('div', { className: 'dsh-k8s-label-row' },
                 h('h2', { className: 'dsh-k8s-section-title' }, t('connectionSettings')),
-                h('p', { className: 'dsh-k8s-section-subtitle' }, t('connectionSettingsHint')))),
-            snapshot.status === 'unavailable' ? h('div', { className: 'dsh-k8s-alert', 'data-tone': 'warn', role: 'alert' }, t('settingsUnavailable'))
+                h(InfoTip, { t, id: 'dsh-k8s-settings-help', label: t('connectionSettings'), text: t('connectionSettingsHint') })),
+              h('button', {
+                type: 'button', className: 'dsh-k8s-settings-toggle',
+                'aria-expanded': settingsOpen ? 'true' : 'false', 'aria-controls': 'dsh-k8s-settings-body',
+                'aria-label': t(settingsOpen ? 'collapseSettings' : 'expandSettings'),
+                title: t(settingsOpen ? 'collapseSettings' : 'expandSettings'),
+                onClick: () => setSettingsOpen(value => !value),
+              },
+              h('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+                h('path', { d: 'm6 9 6 6 6-6' })))),
+            h('div', { id: 'dsh-k8s-settings-body', className: 'dsh-k8s-settings-body', hidden: settingsOpen ? undefined : true },
+              settingsOpen ? snapshot.status === 'unavailable' ? h('div', { className: 'dsh-k8s-alert', 'data-tone': 'warn', role: 'alert' }, t('settingsUnavailable'))
               : snapshot.status !== 'ready' ? h('p', { className: 'dsh-k8s-section-subtitle', role: 'status' }, t('loadingSettings'))
                 : h('form', { className: 'dsh-k8s-form', onSubmit, noValidate: true },
                   !snapshot.writable ? h('div', { className: 'dsh-k8s-alert', 'data-tone': 'info' }, t('settingsReadOnly')) : null,
                   h('div', { className: 'dsh-k8s-grid' },
-                    h(Field, { id: 'dsh-k8s-kubeconfig', label: t('kubeconfigLabel'), help: t('kubeconfigHelp'), wide: true },
+                    h(Field, {
+                      t, id: 'dsh-k8s-kubectl', label: t('kubectlLabel'), required: true, wide: true, labelAction: kubectlClearAction,
+                      help: h('span', null, t('kubectlHelp'), ' ', t('kubectlDownloadPrefix'),
+                        h('a', { href: KUBECTL_DOWNLOAD_URL, target: '_blank', rel: 'noopener noreferrer' }, KUBECTL_DOWNLOAD_URL)),
+                    },
+                      h('div', { className: 'dsh-k8s-file-row' },
+                        h('input', {
+                          id: 'dsh-k8s-kubectl', className: 'dsh-k8s-input dsh-k8s-mono', type: 'text', value: draft.kubectlPath,
+                          placeholder: t('kubectlPlaceholder'), readOnly: true, disabled: inputsDisabled,
+                          'aria-describedby': 'dsh-k8s-kubectl-help', 'aria-required': 'true',
+                          onClick: () => { if (!inputsDisabled) pickKubectlFile() },
+                          onKeyDown: event => {
+                            if (inputsDisabled) return
+                            if (event.key === 'Enter' || event.key === ' ') {
+                              event.preventDefault()
+                              pickKubectlFile()
+                            }
+                          },
+                        }),
+                        h('input', {
+                          id: 'dsh-k8s-kubectl-file', ref: kubectlFileRef, type: 'file',
+                          className: 'dsh-k8s-sr-only', tabIndex: -1, 'aria-hidden': true, onChange: onKubectlFileChange,
+                        }))),
+                    h(Field, { t, id: 'dsh-k8s-kubeconfig', label: t('kubeconfigLabel'), help: t('kubeconfigHelp'), wide: true, required: true, labelAction: kubeconfigHistoryAction },
                       h('select', {
                         id: 'dsh-k8s-kubeconfig', className: 'dsh-k8s-select dsh-k8s-mono', value: kubeconfigSelectValue, disabled: inputsDisabled,
+                        'data-muted': kubeconfigSelectValue === '' ? 'true' : undefined,
                         'aria-describedby': 'dsh-k8s-kubeconfig-help',
-                        onChange: event => onKubeconfigSelect(event.target.value),
+                        onChange: event => onKubeconfigSelect(event.target.value, event),
                       },
-                      h('option', { value: '__default__' }, t('kubeconfigDefaultOption')),
+                      kubeconfigSelectValue === '' ? h('option', { value: '', disabled: true, style: { color: 'var(--dsw-alias-label-secondary)' } }, t('kubeconfigSelectPlaceholder')) : null,
                       history.map(entry => h('option', { key: entry.kubeconfig, value: `history:${entry.kubeconfig}` }, entry.kubeconfig)),
+                      kubeconfigPending ? h('option', { value: `pending:${kubeconfigPath}` }, t('kubeconfigPendingOption', { path: kubeconfigPath })) : null,
                       h('option', { value: '__new__' }, t('kubeconfigNewOption'))),
-                      showNewKubeconfig ? h('input', {
-                        id: 'dsh-k8s-kubeconfig-custom', ref: kubeconfigCustomRef,
-                        className: 'dsh-k8s-input dsh-k8s-mono dsh-k8s-kubeconfig-new', type: 'text', value: draft.kubeconfig,
-                        placeholder: t('kubeconfigPlaceholder'), spellCheck: false, autoComplete: 'off', disabled: inputsDisabled,
-                        'aria-label': t('kubeconfigNewLabel'), 'aria-describedby': 'dsh-k8s-kubeconfig-help',
-                        onChange: event => onKubeconfigCustomChange(event.target.value),
-                      }) : null),
-                    h(Field, { id: 'dsh-k8s-context', label: t('contextLabel'), help: contextError ? t('contextsError', { message: contextError }) : t('contextHelp'), helpClassName: contextError ? 'dsh-k8s-help-error' : undefined },
+                      h('input', {
+                        id: 'dsh-k8s-kubeconfig-file', ref: kubeconfigFileRef, type: 'file',
+                        className: 'dsh-k8s-sr-only', tabIndex: -1, 'aria-hidden': true, onChange: onKubeconfigFileChange,
+                      })),
+                    h(Field, { t, id: 'dsh-k8s-context', label: t('contextLabel'), help: t('contextHelp'), labelExtra: contextRefreshButton, error: contextError || undefined },
                       h('div', { className: 'dsh-k8s-context-row' },
                         h('select', {
-                          id: 'dsh-k8s-context', className: 'dsh-k8s-select', value: draft.context, disabled: inputsDisabled,
-                          'aria-describedby': 'dsh-k8s-context-help',
+                          id: 'dsh-k8s-context', className: 'dsh-k8s-select', value: contextSelectValue, disabled: inputsDisabled,
+                          'data-muted': contextSelectValue === '' ? 'true' : undefined,
+                          'aria-describedby': contextError ? 'dsh-k8s-context-help dsh-k8s-context-error' : 'dsh-k8s-context-help',
                           onChange: event => editField('context', event.target.value),
-                        }, contextOptions.map(option => h('option', { key: option.value || '__current', value: option.value }, option.label))),
-                        h('button', { type: 'button', className: 'dsh-k8s-inline-btn', onClick: () => { void loadContexts() }, disabled: contextsLoading || inputsDisabled }, contextsLoading ? t('refreshing') : t('contextReload')))),
-                    h(Field, { id: 'dsh-k8s-namespace', label: t('namespaceLabel'), help: t('namespaceHelp') },
+                        },
+                        contextSelectValue === '' ? h('option', { value: '', disabled: true, style: { color: 'var(--dsw-alias-label-secondary)' } }, t('contextSelectPlaceholder')) : null,
+                        contextOptions.map(option => h('option', { key: option.value, value: option.value }, option.label))))),
+                    h(Field, { t, id: 'dsh-k8s-namespace', label: t('namespaceLabel'), help: t('namespaceHelp') },
                       h('input', {
                         id: 'dsh-k8s-namespace', className: 'dsh-k8s-input dsh-k8s-mono', type: 'text', value: draft.namespace,
                         placeholder: t('namespacePlaceholder'), spellCheck: false, autoComplete: 'off', disabled: inputsDisabled,
                         'aria-describedby': 'dsh-k8s-namespace-help',
                         onChange: event => editField('namespace', event.target.value),
-                      })),
-                    h(Field, {
-                      id: 'dsh-k8s-kubectl', label: t('kubectlLabel'),
-                      help: h('span', null, t('kubectlHelp'), ' ', t('kubectlDownloadPrefix'),
-                        h('a', { href: KUBECTL_DOWNLOAD_URL, target: '_blank', rel: 'noopener noreferrer' }, KUBECTL_DOWNLOAD_URL)),
-                    },
-                      h('input', {
-                        id: 'dsh-k8s-kubectl', className: 'dsh-k8s-input dsh-k8s-mono', type: 'text', value: draft.kubectlPath,
-                        placeholder: t('kubectlPlaceholder'), spellCheck: false, autoComplete: 'off', disabled: inputsDisabled,
-                        'aria-describedby': 'dsh-k8s-kubectl-help',
-                        onChange: event => editField('kubectlPath', event.target.value),
                       }))),
-                  h('div', { className: 'dsh-k8s-switch-list' },
+                  h('div', { className: 'dsh-k8s-switch-grid' },
                     h(Switch, {
-                      id: 'dsh-k8s-allow-mutations', checked: !!draft.allowMutations, disabled: inputsDisabled, label: t('allowMutations'), help: t('allowMutationsHelp'),
+                      t, id: 'dsh-k8s-allow-mutations', checked: !!draft.allowMutations, disabled: inputsDisabled, label: t('allowMutations'), help: t('allowMutationsHelp'),
                       onChange: value => {
                         setDraft(previous => ({ ...previous, allowMutations: value, allowExec: value ? previous.allowExec : false }))
+                        setShowContextError(false)
                         setSaveMessage(null)
                       },
                     }),
                     h(Switch, {
-                      id: 'dsh-k8s-allow-exec', checked: !!draft.allowExec, disabled: inputsDisabled || !draft.allowMutations, label: t('allowExec'), help: t('allowExecHelp'),
+                      t, id: 'dsh-k8s-allow-exec', checked: !!draft.allowExec, disabled: inputsDisabled || !draft.allowMutations, label: t('allowExec'), help: t('allowExecHelp'),
                       onChange: value => editField('allowExec', value),
                     })),
                   h('div', { className: 'dsh-k8s-limits' },
                     h('h3', { className: 'dsh-k8s-limits-title' }, t('limits')),
                     h('div', { className: 'dsh-k8s-grid' },
-                      h(Field, { id: 'dsh-k8s-timeout', label: t('timeoutLabel'), help: t('timeoutHelp') },
+                      h(Field, { t, id: 'dsh-k8s-timeout', label: t('timeoutLabel'), help: t('timeoutHelp') },
                         h('input', {
                           id: 'dsh-k8s-timeout', className: 'dsh-k8s-input', type: 'number', min: 5, max: 300, step: 1, value: draft.timeoutSeconds,
                           disabled: inputsDisabled, 'aria-describedby': 'dsh-k8s-timeout-help',
                           onChange: event => editField('timeoutSeconds', event.target.value),
                         })),
-                      h(Field, { id: 'dsh-k8s-max-output', label: t('maxOutputLabel'), help: t('maxOutputHelp') },
+                      h(Field, { t, id: 'dsh-k8s-max-output', label: t('maxOutputLabel'), help: t('maxOutputHelp') },
                         h('input', {
                           id: 'dsh-k8s-max-output', className: 'dsh-k8s-input', type: 'number', min: 4096, max: 262144, step: 1, value: draft.maxOutputBytes,
                           disabled: inputsDisabled, 'aria-describedby': 'dsh-k8s-max-output-help',
@@ -1104,11 +1666,11 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
                   h('div', { className: 'dsh-k8s-form-foot' },
                     h('button', { type: 'submit', className: 'dsh-k8s-btn dsh-k8s-btn-primary', disabled: inputsDisabled || saving, 'aria-busy': saving ? 'true' : 'false' },
                       saving ? t('saving') : dirty ? t('saveAndTest') : t('testConnection')),
-                    h('button', { type: 'button', className: 'dsh-k8s-btn', onClick: onReset, disabled: inputsDisabled || !dirty }, t('reset')),
+                    h('button', { type: 'button', className: 'dsh-k8s-btn', onClick: onReset, disabled: inputsDisabled || !resetAvailable }, t('reset')),
                     externalChange
                       ? h('span', { className: 'dsh-k8s-save-status', 'data-tone': 'warn', role: 'status' }, t('settingsChangedNotice'))
                       : dirty ? h('span', { className: 'dsh-k8s-save-status', 'data-tone': 'idle', role: 'status' }, t('unsaved')) : null,
-                    saveMessage ? h('span', { className: 'dsh-k8s-save-status', 'data-tone': saveMessage.tone, role: 'status', 'aria-live': 'polite' }, saveMessage.text) : null))) : null,
+                    saveMessage ? h('span', { className: 'dsh-k8s-save-status', 'data-tone': saveMessage.tone, role: 'status', 'aria-live': 'polite' }, saveMessage.text) : null)) : null)),
 
           h('section', { className: 'dsh-k8s-card dsh-k8s-status-card', 'data-tone': connectionTone, 'aria-busy': checking ? 'true' : 'false' },
             h('div', { className: 'dsh-k8s-status-head' },
@@ -1116,17 +1678,32 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
                 h('span', { className: 'dsh-k8s-pill', 'data-tone': connectionTone },
                   h('span', { className: 'dsh-k8s-dot', 'aria-hidden': true }), connectionLabel),
                 connection && connection.ok && connection.context && connection.context.effective
-                  ? h('span', { className: 'dsh-k8s-status-title dsh-k8s-mono' }, connection.context.effective) : null),
-              h('span', { className: 'dsh-k8s-status-time' }, timeText ? t('updatedAt', { time: timeText }) : '')),
-            connection ? h('dl', { className: 'dsh-k8s-facts' },
-              fact(t('context'), connection.context && connection.context.effective ? connection.context.effective : '—'),
-              fact(t('cluster'), connection.cluster && connection.cluster.name ? connection.cluster.name : '—'),
-              fact(t('apiServer'), connection.cluster && connection.cluster.server ? connection.cluster.server : '—'),
-              fact(t('serverVersion'), connection.cluster && connection.cluster.serverVersion ? connection.cluster.serverVersion : '—'),
-              fact(t('nodesFact'), hasNodeData ? `${nodeData.ready} / ${nodeData.total}` : '—'),
-              fact(t('kubectlLabel'), connection.kubectl && connection.kubectl.ok ? connection.kubectl.path : '—'),
-              fact(t('kubeconfigLabel'), connection.kubeconfig && connection.kubeconfig.ok ? (connection.kubeconfig.source === 'configured' ? connection.kubeconfig.path : connection.kubeconfig.path || t('kubeconfigPlaceholder')) : '—'))
-              : checking ? h('p', { className: 'dsh-k8s-section-subtitle', role: 'status' }, t('statusChecking')) : null,
+                  ? h('span', { className: 'dsh-k8s-status-title dsh-k8s-mono' }, connection.context.effective) : null,
+                h('button', {
+                  type: 'button', className: 'dsh-k8s-btn dsh-k8s-btn-sm dsh-k8s-status-refresh',
+                  onClick: onRefresh, disabled: loading || saving, 'aria-busy': loading ? 'true' : 'false',
+                }, loading ? t('refreshing') : t('refresh'))),
+              h('div', { className: 'dsh-k8s-status-side' },
+                h('span', { className: 'dsh-k8s-status-time' }, timeText ? t('updatedAt', { time: timeText }) : ''),
+                h('button', {
+                  type: 'button', className: 'dsh-k8s-status-toggle',
+                  'aria-expanded': detailsOpen ? 'true' : 'false', 'aria-controls': 'dsh-k8s-status-details',
+                  'aria-label': t(detailsOpen ? 'collapseDetails' : 'expandDetails'),
+                  title: t(detailsOpen ? 'collapseDetails' : 'expandDetails'),
+                  onClick: () => setDetailsOpen(value => !value),
+                },
+                h('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+                  h('path', { d: 'm6 9 6 6 6-6' }))))),
+            h('div', { id: 'dsh-k8s-status-details', className: 'dsh-k8s-status-details', hidden: detailsOpen ? undefined : true },
+              detailsOpen ? (connection ? h('dl', { className: 'dsh-k8s-facts' },
+                fact(t('context'), connection.context && connection.context.effective ? connection.context.effective : '—'),
+                fact(t('cluster'), connection.cluster && connection.cluster.name ? connection.cluster.name : '—'),
+                fact(t('apiServer'), connection.cluster && connection.cluster.server ? connection.cluster.server : '—'),
+                fact(t('nodesFact'), hasNodeData ? `${nodeData.ready} / ${nodeData.total}` : '—'),
+                fact(t('kubectlLabel'), connection.kubectl && connection.kubectl.ok ? connection.kubectl.path : '—'),
+                fact(t('kubeconfigLabel'), connection.kubeconfig && connection.kubeconfig.ok ? (connection.kubeconfig.source === 'configured' ? connection.kubeconfig.path : connection.kubeconfig.path || t('kubeconfigPlaceholder')) : '—'),
+                fact(t('serverVersion'), connection.cluster && connection.cluster.serverVersion ? connection.cluster.serverVersion : '—'))
+                : checking ? h('p', { className: 'dsh-k8s-section-subtitle', role: 'status' }, t('statusChecking')) : null) : null),
             connection && !connection.ok ? h('div', { className: 'dsh-k8s-alert', 'data-tone': 'error', role: 'alert' },
               h('div', { className: 'dsh-k8s-alert-title' }, t('statusDisconnected')),
               connection.error ? h('div', null, connection.error) : null,
@@ -1146,105 +1723,124 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(28px + var(--dsh-fr
               h('div', { className: 'dsh-k8s-toolbar-left' },
                 h('h2', { className: 'dsh-k8s-section-title' }, t('nodes')),
                 h('span', { className: 'dsh-k8s-count' }, hasNodeData ? `${nodeData.ready} / ${nodeData.total}` : '')),
-              h('div', { className: 'dsh-k8s-filter' },
-                h('label', { htmlFor: 'dsh-k8s-namespace-filter' }, t('namespaceFilter')),
-                h('select', {
-                  id: 'dsh-k8s-namespace-filter', className: 'dsh-k8s-select', value: selectedNamespace, disabled: !overview || !connected || loading || saving,
-                  onChange: event => onFilterNamespace(event.target.value),
-                }, namespaceOptions.map(option => h('option', { key: option.value || '__all', value: option.value }, option.label))))),
-            nodeData && !nodeData.error && nodeData.truncated ? h('p', { className: 'dsh-k8s-truncated' }, t('rowsTruncated')) : null,
-            nodeData && nodeData.error ? h('div', { className: 'dsh-k8s-alert', 'data-tone': 'error', role: 'alert' },
-              t('sectionError', { section: t('nodes'), message: nodeData.error }),
-              nodeData.hint ? h('div', { className: 'dsh-k8s-muted' }, nodeData.hint) : null)
-              : checking ? h('div', { className: 'dsh-k8s-empty' }, t('reading'))
-                : !connected ? h('div', { className: 'dsh-k8s-empty' }, t('viewNeedsConnection'))
-                  : nodes.length === 0 ? h('div', { className: 'dsh-k8s-empty' }, t('noNodes'))
-                : h('div', { className: 'dsh-k8s-table-wrap', tabIndex: 0, role: 'region', 'aria-label': t('nodes') },
-                  h('table', { className: 'dsh-k8s-table' },
-                    h('thead', null, h('tr', null,
-                      h('th', { scope: 'col' }, t('colNode')), h('th', { scope: 'col' }, t('colStatus')), h('th', { scope: 'col' }, t('colRoles')),
-                      h('th', { scope: 'col' }, t('colVersion')), h('th', { scope: 'col' }, t('colIP')))),
-                    h('tbody', null, nodes.map(node => h('tr', { key: node.name },
-                      h('td', { className: 'dsh-k8s-name' }, node.name),
-                      h('td', null, h('span', { className: 'dsh-k8s-pill', 'data-tone': node.ready ? 'success' : 'error' },
-                        h('span', { className: 'dsh-k8s-dot', 'aria-hidden': true }), node.ready ? t('nodeReady') : t('nodeNotReady'))),
-                      h('td', null, Array.isArray(node.roles) ? node.roles.join(', ') : ''),
-                      h('td', null, node.version || '—'),
-                      h('td', { className: 'dsh-k8s-mono' }, node.internalIP || '—'))))))),
+              h('div', { className: 'dsh-k8s-toolbar-right' }, sectionToggleButton('nodes', 'nodes'))),
+            h('div', { id: 'dsh-k8s-nodes-body', className: 'dsh-k8s-section-body', hidden: !openSections.nodes },
+              nodeData && nodeData.error ? h('div', { className: 'dsh-k8s-alert', 'data-tone': 'error', role: 'alert' },
+                t('sectionError', { section: t('nodes'), message: nodeData.error }),
+                nodeData.hint ? h('div', { className: 'dsh-k8s-muted' }, nodeData.hint) : null)
+                : checking ? h('div', { className: 'dsh-k8s-empty' }, t('reading'))
+                  : !connected ? h('div', { className: 'dsh-k8s-empty' }, t('viewNeedsConnection'))
+                    : nodes.length === 0 ? h('div', { className: 'dsh-k8s-empty' }, t('noNodes'))
+                  : h('div', { className: 'dsh-k8s-table-wrap', tabIndex: 0, role: 'region', 'aria-label': t('nodes') },
+                    h('table', { className: 'dsh-k8s-table' },
+                      h('thead', null, h('tr', null,
+                        h('th', { scope: 'col' }, t('colNode')), h('th', { scope: 'col' }, t('colStatus')), h('th', { scope: 'col' }, t('colRoles')),
+                        h('th', { scope: 'col' }, t('colVersion')), h('th', { scope: 'col' }, t('colIP')))),
+                      h('tbody', null, nodes.map(node => h('tr', { key: node.name },
+                        h('td', { className: 'dsh-k8s-name' }, node.name),
+                        h('td', null, h('span', { className: 'dsh-k8s-pill', 'data-tone': node.ready ? 'success' : 'error' },
+                          h('span', { className: 'dsh-k8s-dot', 'aria-hidden': true }), node.ready ? t('nodeReady') : t('nodeNotReady'))),
+                        h('td', null, Array.isArray(node.roles) ? node.roles.join(', ') : ''),
+                        h('td', null, node.version || '—'),
+                        h('td', { className: 'dsh-k8s-mono' }, node.internalIP || '—')))))),
+              nodeData && !nodeData.error && nodeData.truncated ? h('p', { className: 'dsh-k8s-truncated' }, t('rowsTruncated')) : null)),
 
           h('section', { className: 'dsh-k8s-card dsh-k8s-section-card' },
             h('div', { className: 'dsh-k8s-toolbar' },
               h('div', { className: 'dsh-k8s-toolbar-left' },
                 h('h2', { className: 'dsh-k8s-section-title' }, t('deployments')),
-                h('span', { className: 'dsh-k8s-count' }, hasDeployments ? `${overview.deployments.ready} / ${overview.deployments.total}` : ''))),
-            overview && overview.deployments.error ? h('div', { className: 'dsh-k8s-alert', 'data-tone': 'error', role: 'alert' },
-              t('sectionError', { section: t('deployments'), message: overview.deployments.error }))
-              : checking ? h('div', { className: 'dsh-k8s-empty' }, t('reading'))
-                : !connected ? h('div', { className: 'dsh-k8s-empty' }, t('viewNeedsConnection'))
-                  : deployments.length === 0 ? h('div', { className: 'dsh-k8s-empty' }, t('noDeployments'))
-                : h('div', { className: 'dsh-k8s-table-wrap', tabIndex: 0, role: 'region', 'aria-label': t('deployments') },
-                  h('table', { className: 'dsh-k8s-table' },
-                    h('thead', null, h('tr', null,
-                      h('th', { scope: 'col' }, t('colDeployment')), h('th', { scope: 'col' }, t('colNamespace')), h('th', { scope: 'col' }, t('colReady')), h('th', { scope: 'col' }, t('colState')))),
-                    h('tbody', null, deployments.map(item => {
-                      const badge = deploymentKey(item.state)
-                      return h('tr', { key: `${item.namespace}/${item.name}` },
-                        h('td', { className: 'dsh-k8s-name' }, item.name),
-                        h('td', null, item.namespace),
-                        h('td', null, `${item.ready} / ${item.desired}`),
-                        h('td', null, h('span', { className: 'dsh-k8s-pill', 'data-tone': badge.tone },
-                          h('span', { className: 'dsh-k8s-dot', 'aria-hidden': true }), t(badge.key))))
-                    })))),
-            overview && overview.deployments.truncated ? h('p', { className: 'dsh-k8s-truncated' }, t('rowsTruncated')) : null),
+                h('span', { className: 'dsh-k8s-count' }, hasDeployments ? `${overview.deployments.ready} / ${overview.deployments.total}` : '')),
+              h('div', { className: 'dsh-k8s-toolbar-right' },
+                namespaceFilterControl('deployments'),
+                sectionToggleButton('deployments', 'deployments'))),
+            h('div', { id: 'dsh-k8s-deployments-body', className: 'dsh-k8s-section-body', hidden: !openSections.deployments },
+              overview && overview.deployments.error ? h('div', { className: 'dsh-k8s-alert', 'data-tone': 'error', role: 'alert' },
+                t('sectionError', { section: t('deployments'), message: overview.deployments.error }))
+                : checking ? h('div', { className: 'dsh-k8s-empty' }, t('reading'))
+                  : !connected ? h('div', { className: 'dsh-k8s-empty' }, t('viewNeedsConnection'))
+                    : deployments.length === 0 ? h('div', { className: 'dsh-k8s-empty' }, t('noDeployments'))
+                  : h('div', { className: 'dsh-k8s-table-wrap', tabIndex: 0, role: 'region', 'aria-label': t('deployments') },
+                    h('table', { className: 'dsh-k8s-table' },
+                      h('thead', null, h('tr', null,
+                        h('th', { scope: 'col' }, t('colDeployment')), h('th', { scope: 'col' }, t('colNamespace')), h('th', { scope: 'col' }, t('colReady')), h('th', { scope: 'col' }, t('colState')))),
+                      h('tbody', null, deployments.map(item => {
+                        const badge = deploymentKey(item.state)
+                        return h('tr', { key: `${item.namespace}/${item.name}` },
+                          h('td', { className: 'dsh-k8s-name' }, item.name),
+                          h('td', null, item.namespace),
+                          h('td', null, `${item.ready} / ${item.desired}`),
+                          h('td', null, h('span', { className: 'dsh-k8s-pill', 'data-tone': badge.tone },
+                            h('span', { className: 'dsh-k8s-dot', 'aria-hidden': true }), t(badge.key))))
+                      })))),
+              overview && overview.deployments.truncated ? h('p', { className: 'dsh-k8s-truncated' }, t('rowsTruncated')) : null)),
 
           h('section', { className: 'dsh-k8s-card dsh-k8s-section-card' },
             h('div', { className: 'dsh-k8s-toolbar' },
               h('div', { className: 'dsh-k8s-toolbar-left' },
                 h('h2', { className: 'dsh-k8s-section-title' }, t('pods')),
-                h('span', { className: 'dsh-k8s-count' }, hasPods ? `${overview.pods.running} / ${overview.pods.total}` : ''))),
-            overview && overview.pods.error ? h('div', { className: 'dsh-k8s-alert', 'data-tone': 'error', role: 'alert' },
-              t('sectionError', { section: t('pods'), message: overview.pods.error }))
-              : checking ? h('div', { className: 'dsh-k8s-empty' }, t('reading'))
-                : !connected ? h('div', { className: 'dsh-k8s-empty' }, t('viewNeedsConnection'))
-                  : pods.length === 0 ? h('div', { className: 'dsh-k8s-empty' }, t('noPods'))
-                : h('div', { className: 'dsh-k8s-table-wrap', tabIndex: 0, role: 'region', 'aria-label': t('pods') },
-                  h('table', { className: 'dsh-k8s-table' },
-                    h('thead', null, h('tr', null,
-                      h('th', { scope: 'col' }, t('colPod')), h('th', { scope: 'col' }, t('colNamespace')), h('th', { scope: 'col' }, t('colStatus')),
-                      h('th', { scope: 'col' }, t('colReady')), h('th', { scope: 'col' }, t('colRestarts')), h('th', { scope: 'col' }, t('colNode')), h('th', { scope: 'col' }, t('colLogs')))),
-                    h('tbody', null, pods.map(pod => {
-                      const phase = phaseKey(pod.phase)
-                      const tone = phase.tone === 'success' && pod.ready < pod.containers ? 'warn' : phase.tone
-                      const key = `${pod.namespace}/${pod.name}`
-                      const logsOpen = Boolean(logTarget && logTarget.rowKey === key)
-                      return h('tr', { key },
-                        h('td', { className: 'dsh-k8s-name' }, pod.name),
-                        h('td', null, pod.namespace),
-                        h('td', null, h('span', { className: 'dsh-k8s-pill', 'data-tone': tone },
-                          h('span', { className: 'dsh-k8s-dot', 'aria-hidden': true }), t(phase.key))),
-                        h('td', null, `${pod.ready} / ${pod.containers}`),
-                        h('td', null, String(pod.restarts ?? 0)),
-                        h('td', null, pod.node || '—'),
-                        h('td', null, h('button', {
-                          type: 'button', className: 'dsh-k8s-link-btn', 'aria-label': `${t('logs')}: ${pod.namespace}/${pod.name}`,
-                          'aria-expanded': logsOpen ? 'true' : 'false', 'aria-controls': logsOpen ? 'dsh-k8s-logs-panel' : undefined,
-                          onClick: event => {
-                            logTriggerRef.current = event.currentTarget
-                            setLogTarget({ rowKey: key, namespace: pod.namespace, name: pod.name, containerNames: pod.containerNames || [] })
-                          },
-                        }, t('logs'))))
-                    })))),
-            overview && overview.pods.truncated ? h('p', { className: 'dsh-k8s-truncated' }, t('rowsTruncated')) : null,
-            logTarget ? h(LogsPanel, {
-              key: `${logTarget.namespace}/${logTarget.name}`, t, target: logTarget,
-              onClose: () => {
-                const trigger = logTriggerRef.current
-                setLogTarget(null)
-                window.setTimeout(() => trigger?.focus?.(), 0)
-              },
-            }) : null),
+                h('span', { className: 'dsh-k8s-count' }, hasPods ? `${overview.pods.running} / ${overview.pods.total}` : '')),
+              h('div', { className: 'dsh-k8s-toolbar-right' },
+                namespaceFilterControl('pods'),
+                sectionToggleButton('pods', 'pods'))),
+            h('div', { id: 'dsh-k8s-pods-body', className: 'dsh-k8s-section-body', hidden: !openSections.pods },
+              overview && overview.pods.error ? h('div', { className: 'dsh-k8s-alert', 'data-tone': 'error', role: 'alert' },
+                t('sectionError', { section: t('pods'), message: overview.pods.error }))
+                : checking ? h('div', { className: 'dsh-k8s-empty' }, t('reading'))
+                  : !connected ? h('div', { className: 'dsh-k8s-empty' }, t('viewNeedsConnection'))
+                    : pods.length === 0 ? h('div', { className: 'dsh-k8s-empty' }, t('noPods'))
+                  : h('div', { className: 'dsh-k8s-table-wrap', tabIndex: 0, role: 'region', 'aria-label': t('pods') },
+                    h('table', { className: 'dsh-k8s-table' },
+                      h('thead', null, h('tr', null,
+                        h('th', { scope: 'col' }, t('colPod')), h('th', { scope: 'col' }, t('colNamespace')), h('th', { scope: 'col' }, t('colStatus')),
+                        h('th', { scope: 'col' }, t('colReady')), h('th', { scope: 'col' }, t('colRestarts')), h('th', { scope: 'col' }, t('colNode')), h('th', { scope: 'col' }, t('colLogs')))),
+                      h('tbody', null, pods.map(pod => {
+                        const phase = phaseKey(pod.phase)
+                        const tone = phase.tone === 'success' && pod.ready < pod.containers ? 'warn' : phase.tone
+                        const key = `${pod.namespace}/${pod.name}`
+                        const logsOpen = Boolean(logTarget && logTarget.rowKey === key)
+                        return h('tr', { key },
+                          h('td', { className: 'dsh-k8s-name' }, pod.name),
+                          h('td', null, pod.namespace),
+                          h('td', null, h('span', { className: 'dsh-k8s-pill', 'data-tone': tone },
+                            h('span', { className: 'dsh-k8s-dot', 'aria-hidden': true }), t(phase.key))),
+                          h('td', null, `${pod.ready} / ${pod.containers}`),
+                          h('td', null, String(pod.restarts ?? 0)),
+                          h('td', null, pod.node || '—'),
+                          h('td', null, h('button', {
+                            type: 'button', className: 'dsh-k8s-link-btn', 'aria-label': `${t('logs')}: ${pod.namespace}/${pod.name}`,
+                            'aria-expanded': logsOpen ? 'true' : 'false', 'aria-controls': logsOpen ? 'dsh-k8s-logs-panel' : undefined,
+                            onClick: event => {
+                              logTriggerRef.current = event.currentTarget
+                              setLogTarget({ rowKey: key, namespace: pod.namespace, name: pod.name, containerNames: pod.containerNames || [] })
+                            },
+                          }, t('logs'))))
+                      })))),
+              overview && overview.pods.truncated ? h('p', { className: 'dsh-k8s-truncated' }, t('rowsTruncated')) : null,
+              logTarget ? h(LogsPanel, {
+                key: `${logTarget.namespace}/${logTarget.name}`, t, target: logTarget,
+                onClose: () => {
+                  const trigger = logTriggerRef.current
+                  setLogTarget(null)
+                  window.setTimeout(() => trigger?.focus?.(), 0)
+                },
+              }) : null)),
 
-          h('p', { className: 'dsh-k8s-footer' }, t('footer'))))
+          h('p', { className: 'dsh-k8s-footer' }, t('footer'))),
+
+          pendingDeletePath !== null ? h('div', {
+            className: 'dsh-k8s-modal-backdrop',
+            onMouseDown: event => { if (event.target === event.currentTarget) setPendingDeletePath(null) },
+          },
+          h('div', {
+            className: 'dsh-k8s-modal', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'dsh-k8s-delete-title',
+          },
+          h('h3', { id: 'dsh-k8s-delete-title', className: 'dsh-k8s-modal-title' }, t('historyDeleteConfirmTitle')),
+          h('p', { className: 'dsh-k8s-modal-body' }, t('historyDeleteConfirmBody')),
+          h('code', { className: 'dsh-k8s-modal-path dsh-k8s-mono' }, pendingDeletePath),
+          pendingDeleteIsActive ? h('p', { className: 'dsh-k8s-modal-warning' }, t('historyDeleteActiveWarning')) : null,
+          h('div', { className: 'dsh-k8s-modal-actions' },
+            h('button', { type: 'button', className: 'dsh-k8s-btn', autoFocus: true, onClick: () => setPendingDeletePath(null) }, t('cancel')),
+            h('button', { type: 'button', className: 'dsh-k8s-btn dsh-k8s-btn-danger', onClick: confirmDeleteHistory }, t('historyDelete'))))) : null)
     }
 
     return {

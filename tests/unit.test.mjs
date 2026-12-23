@@ -69,59 +69,71 @@ test('settingsOf reads Volatile and plain values and clamps numbers', () => {
 test('expandHome resolves ~ paths', () => {
   assert.equal(expandHome('~'), os.homedir())
   assert.equal(expandHome('~/kube/config'), path.join(os.homedir(), 'kube', 'config'))
+  assert.equal(expandHome('~\\kube\\config'), path.join(os.homedir(), 'kube', 'config'))
   assert.equal(expandHome('  ~/.kube/config  '), path.join(os.homedir(), '.kube', 'config'))
   assert.equal(expandHome('relative'), 'relative')
 })
 
-test('resolveKubeconfig accepts an existing configured file and honors env fallback', async () => {
+test('resolveKubeconfig requires an explicitly configured file and ignores environment fallbacks', async () => {
   const dir = await tempDir()
   const file = path.join(dir, 'config')
   await fs.writeFile(file, 'apiVersion: v1\nkind: Config\n')
-  const explicit = resolveKubeconfig({ kubeconfig: file }, {})
+  const explicit = resolveKubeconfig({ kubeconfig: file })
   assert.equal(explicit.source, 'configured')
   assert.deepEqual(explicit.args, [`--kubeconfig=${file}`])
   assert.equal(explicit.path, file)
 
-  const fromEnv = resolveKubeconfig({ kubeconfig: '' }, { KUBECONFIG: 'C:/one/config;C:/two/config' })
-  assert.equal(fromEnv.source, 'environment')
-  assert.deepEqual(fromEnv.args, [])
-
   await assert.rejects(
-    async () => resolveKubeconfig({ kubeconfig: path.join(dir, 'missing') }, {}),
+    async () => resolveKubeconfig({ kubeconfig: '' }, { KUBECONFIG: 'C:/one/config;C:/two/config' }),
+    error => error instanceof KubeError && error.code === 'KUBECONFIG_REQUIRED' && /not configured/i.test(error.message),
+  )
+  await assert.rejects(
+    async () => resolveKubeconfig({ kubeconfig: path.join(dir, 'missing') }),
     error => error instanceof KubeError && error.code === 'KUBECONFIG_NOT_FOUND' && /file not found/i.test(error.message),
   )
 })
 
-test('resolveKubectl finds real executables and refuses Windows command wrappers', async () => {
+test('resolveKubectl requires an explicitly configured executable and refuses Windows command wrappers', async () => {
   const dir = await tempDir()
   const isWindows = process.platform === 'win32'
   const name = isWindows ? 'kubectl.exe' : 'kubectl'
   const executable = path.join(dir, name)
   await fs.writeFile(executable, 'placeholder')
-  const resolved = resolveKubectl({ kubectlPath: '' }, { PATH: dir })
-  assert.equal(resolved.source, 'path')
-  assert.equal(resolved.path, executable)
-  const explicit = resolveKubectl({ kubectlPath: executable }, { PATH: '' })
+  const explicit = resolveKubectl({ kubectlPath: executable })
   assert.equal(explicit.source, 'configured')
   assert.equal(explicit.path, executable)
 
   await assert.rejects(
-    async () => resolveKubectl({ kubectlPath: path.join(dir, 'missing-kubectl') }, { PATH: '' }),
+    async () => resolveKubectl({ kubectlPath: '' }, { PATH: dir }),
+    error => error instanceof KubeError && error.code === 'KUBECTL_REQUIRED' && /not configured/i.test(error.message),
+  )
+  await assert.rejects(
+    async () => resolveKubectl({ kubectlPath: path.join(dir, 'missing-kubectl') }),
     error => error instanceof KubeError && error.code === 'KUBECTL_NOT_FOUND',
   )
   if (isWindows) {
     const wrapper = path.join(dir, 'kubectl.cmd')
     await fs.writeFile(wrapper, '@echo off\nkubectl.exe %*\n')
     await assert.rejects(
-      async () => resolveKubectl({ kubectlPath: wrapper }, { PATH: '' }),
-      error => error instanceof KubeError && error.code === 'KUBECTL_WRAPPER_UNSUPPORTED',
-    )
-    await fs.rm(executable)
-    await assert.rejects(
-      async () => resolveKubectl({ kubectlPath: '' }, { PATH: dir }),
+      async () => resolveKubectl({ kubectlPath: wrapper }),
       error => error instanceof KubeError && error.code === 'KUBECTL_WRAPPER_UNSUPPORTED',
     )
   }
+})
+
+test('Windows backslash paths resolve for kubeconfig and kubectl', { skip: process.platform !== 'win32' }, async () => {
+  const dir = await tempDir()
+  const kubeconfig = path.join(dir, 'config')
+  const kubectl = path.join(dir, 'kubectl.exe')
+  await fs.writeFile(kubeconfig, 'apiVersion: v1\nkind: Config\n')
+  await fs.writeFile(kubectl, 'placeholder')
+  assert.ok(kubeconfig.includes('\\') && kubectl.includes('\\'))
+  const configResult = resolveKubeconfig({ kubeconfig }, {})
+  assert.equal(configResult.source, 'configured')
+  assert.deepEqual(configResult.args, [`--kubeconfig=${kubeconfig}`])
+  const kubectlResult = resolveKubectl({ kubectlPath: kubectl }, { PATH: '' })
+  assert.equal(kubectlResult.source, 'configured')
+  assert.equal(kubectlResult.path, kubectl)
 })
 
 test('takeByBytes respects UTF-8 byte budgets at both ends', () => {

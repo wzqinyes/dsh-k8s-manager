@@ -29,7 +29,7 @@ function loadHistoryHelpers() {
   const marker = '    function KubernetesPage({ t, form }) {'
   assert.ok(source.includes(marker), 'KubernetesPage declaration found')
   const instrumented = source.replace(marker,
-    '    globalThis.__dshK8sHistoryTestables = { parseKubeconfigHistory, historyFromSnapshot, rememberHistory, serializeHistory, draftForKubeconfig, draftFromValue }\n' + marker)
+    '    globalThis.__dshK8sHistoryTestables = { parseKubeconfigHistory, historyFromSnapshot, rememberHistory, serializeHistory, draftForKubeconfig, draftFromValue, pathKey, sameConfigValues, forwardSlashes }\n' + marker)
   const { definition, sandbox } = loadClient(instrumented)
   const fakeReact = {
     createElement: () => null,
@@ -93,7 +93,7 @@ test('client factory registers locales, the sidebar entry and the main page thro
     ['main', 'k8s-manager'],
     ['sidebar.panellist', 'k8s-manager'],
   ])
-  assert.equal(registrations.find(item => item.options?.name === 'sidebar.panellist').options.label(), 'K8s Console')
+  assert.equal(registrations.find(item => item.options?.name === 'sidebar.panellist').options.label(), 'K8s Manager')
   assert.ok(registrations.some(item => item.injected === 'main'))
 })
 
@@ -186,14 +186,16 @@ test('kubeconfig history helpers keep per-path settings, default new paths, and 
   assert.equal(parsed[0].allowExec, true)
   assert.equal(parsed[0].timeoutSeconds, 45)
   assert.equal(parsed[0].maxOutputBytes, 12345)
+  assert.equal(parsed[0].kubectlPath, undefined, 'kubectlPath is not part of kubeconfig history')
 
   const snapshot = {
     status: 'ready',
-    value: { kubeconfig: '/current', context: '', kubectlPath: '', namespace: '', allowMutations: true, allowExec: false, timeoutSeconds: 30, maxOutputBytes: 65536 },
+    value: { kubeconfig: '/current', context: '', kubectlPath: '/bin/current-kubectl', namespace: '', allowMutations: true, allowExec: false, timeoutSeconds: 30, maxOutputBytes: 65536 },
   }
   const seeded = historyFromSnapshot(snapshot)
   assert.equal(seeded.length, 1)
   assert.equal(seeded[0].kubeconfig, '/current')
+  assert.equal(seeded[0].kubectlPath, undefined)
 
   const other = {
     kubeconfig: '/other', context: 'other', kubectlPath: '/bin/kubectl', namespace: 'ns-other',
@@ -203,6 +205,7 @@ test('kubeconfig history helpers keep per-path settings, default new paths, and 
   assert.equal(withOther.length, 2)
   assert.equal(withOther[0].kubeconfig, '/other')
   assert.equal(withOther[0].allowMutations, false)
+  assert.equal(withOther[0].kubectlPath, undefined)
   const updated = rememberHistory(withOther, { ...other, context: 'other-2' })
   assert.equal(updated.length, 2)
   assert.equal(updated[0].context, 'other-2')
@@ -222,10 +225,58 @@ test('kubeconfig history helpers keep per-path settings, default new paths, and 
   assert.equal(newDraft.allowExec, false)
   assert.equal(newDraft.timeoutSeconds, '30')
   assert.equal(newDraft.maxOutputBytes, '65536')
+  assert.equal(draftForKubeconfig('/new', '/bin/kubectl').kubectlPath, '/bin/kubectl')
 
   let many = []
   for (let index = 0; index < 25; index += 1) many = rememberHistory(many, { ...other, kubeconfig: `/kube/${index}` })
   assert.equal(many.length, 20)
   assert.equal(many[0].kubeconfig, '/kube/24')
   assert.equal(many[19].kubeconfig, '/kube/5')
+})
+
+test('path helpers treat Windows slash styles as the same remembered kubeconfig path', () => {
+  const { pathKey, sameConfigValues, parseKubeconfigHistory, historyFromSnapshot, rememberHistory, forwardSlashes } = loadHistoryHelpers()
+  assert.equal(forwardSlashes('F:\\VMware\\k8s-lab\\kubeconfig'), 'F:/VMware/k8s-lab/kubeconfig')
+  assert.equal(forwardSlashes('  C:\\Tools\\kubectl.exe  '), 'C:/Tools/kubectl.exe')
+  assert.equal(forwardSlashes('\\\\server\\share\\config'), '//server/share/config')
+  assert.equal(forwardSlashes(''), '')
+  assert.equal(pathKey('F:\\VMware\\k8s-lab\\kubeconfig'), pathKey('f:/VMware//k8s-lab/kubeconfig'))
+  assert.equal(pathKey('\\\\server\\share\\config'), '//server/share/config')
+  assert.equal(pathKey('  F:\\kube\\config  '), 'f:/kube/config')
+  assert.equal(pathKey('/opt/kube/config'), '/opt/kube/config')
+  assert.equal(pathKey('relative\\kube\\config'), pathKey('relative/kube/config'))
+  assert.equal(pathKey(''), '')
+  assert.equal(pathKey(null), '')
+
+  const entries = parseKubeconfigHistory(JSON.stringify([
+    { kubeconfig: 'F:\\VMware\\kubeconfig', context: 'win', timeoutSeconds: 45 },
+    { kubeconfig: 'f:/VMware/kubeconfig', context: 'duplicate' },
+  ]))
+  assert.equal(entries.length, 1)
+  assert.equal(entries[0].context, 'win')
+
+  const snap = historyFromSnapshot({
+    status: 'ready',
+    value: {
+      kubeconfig: 'F:/VMware/kubeconfig', context: 'active', timeoutSeconds: 30,
+      kubeconfigHistory: JSON.stringify([{ kubeconfig: 'F:\\VMware\\kubeconfig', context: 'old', timeoutSeconds: 45 }]),
+    },
+  })
+  assert.equal(snap.length, 1, 'a slash-style variant of the active path does not create a duplicate history row')
+  assert.equal(snap[0].context, 'old')
+
+  const changed = rememberHistory(snap, {
+    kubeconfig: 'F:\\VMware\\kubeconfig', context: 'new', kubectlPath: 'C:\\Tools\\kubectl.exe',
+    namespace: '', allowMutations: true, allowExec: false, timeoutSeconds: 60, maxOutputBytes: 65536,
+  })
+  assert.equal(changed.length, 1)
+  assert.equal(changed[0].kubeconfig, 'F:/VMware/kubeconfig')
+  assert.equal(changed[0].kubectlPath, undefined)
+  assert.equal(changed[0].context, 'new')
+
+  assert.equal(sameConfigValues(
+    { kubeconfig: '/x', timeoutSeconds: 30, kubeconfigHistory: '[]' },
+    { kubeconfig: '/x', timeoutSeconds: 30, kubeconfigHistory: '[{\"kubeconfig\":\"/y\"}]' },
+  ), true)
+  assert.equal(sameConfigValues({ kubeconfig: '/x', timeoutSeconds: 30 }, { kubeconfig: '/y', timeoutSeconds: 30 }), false)
 })

@@ -1,6 +1,6 @@
 # dsh-k8s-manager
 
-**Kubernetes manager for DeepSeek Harness (DSH).** Give DSH a kubeconfig and let it inspect and operate a Kubernetes cluster through kubectl-backed tools, with the **K8s Console** page in the sidebar for connection settings and an on-demand cluster overview.
+**Kubernetes manager for DeepSeek Harness (DSH).** Give DSH a kubeconfig and let it inspect and operate a Kubernetes cluster through kubectl-backed tools, with the **K8s Manager** page in the sidebar for connection settings and an on-demand cluster overview.
 
 English | [中文](README.zh.md)
 
@@ -9,7 +9,7 @@ Repository: [wzqinyes/dsh-k8s-manager](https://github.com/wzqinyes/dsh-k8s-manag
 ## What you get
 
 - **14 agent tools** — `k8s_status`, `k8s_get`, `k8s_describe`, `k8s_logs`, `k8s_events`, `k8s_top`, `k8s_api`, `k8s_apply`, `k8s_patch`, `k8s_delete`, `k8s_scale`, `k8s_rollout`, `k8s_wait`, and opt-in `k8s_exec`.
-- **A K8s Console sidebar page** — connection state, context, API server, node readiness, Deployments, Pods, a namespace filter, in-page Pod logs, and a top connection-settings form with remembered kubeconfig paths. Each path keeps its own context, kubectl executable, default namespace, switches, and limits.
+- **A K8s Manager sidebar page** — a collapsible connection-details card (context, cluster, API server, node readiness, kubectl and kubeconfig paths, server version), collapsible Nodes / Deployments / Pods tables, Namespace filters on Deployments and Pods, in-page Pod logs, remembered kubeconfig paths, and a collapsible connection-settings panel. The kubectl executable is shared across kubeconfigs; each remembered kubeconfig path keeps its own context, default namespace, switches, and limits.
 - **Generic kubeconfig support** — client certificates, bearer tokens, exec credential plugins, and cloud SSO work through kubectl without the plugin itself opening or copying your kubeconfig file.
 - **No build step and no hard-coded cluster** — the Host half uses Node built-ins plus kubectl; the browser half is a plain React module. Only a few DSH APIs are used.
 
@@ -18,7 +18,7 @@ Repository: [wzqinyes/dsh-k8s-manager](https://github.com/wzqinyes/dsh-k8s-manag
 | Requirement | Details |
 | --- | --- |
 | DSH | 0.3.x; this release is verified against DSH `0.3.0-rc.3` Web/Desktop |
-| `kubectl` | Installed on the **DSH host** (the machine running DSH, not necessarily your browser). On Windows, point the plugin at a real `kubectl.exe`; `.cmd` / `.bat` wrappers are deliberately not executed. [Official download and install guide](https://kubernetes.io/docs/tasks/tools/) |
+| `kubectl` | Installed on the **DSH host** (the machine running DSH, not necessarily your browser). Choose the real executable — `kubectl.exe` on Windows, `kubectl` on Linux and macOS. [Official download and install guide](https://kubernetes.io/docs/tasks/tools/) |
 | Kubernetes access | A kubeconfig path readable by the DSH host, network access to the API server, and RBAC permissions for the operations you want |
 | Optional | `metrics-server` for `k8s_top`; a valid exec credential plugin in the kubeconfig for managed clusters |
 
@@ -39,35 +39,38 @@ dsh plugin --profile <profile> add dsh-k8s-manager
 
 # Or from a local package directory / packed tarball:
 dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager
-dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager-0.1.2.tgz
+dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager-0.2.0.tgz
 ```
 
-Then start or restart DSH for that profile and open the **Kubernetes** entry in the sidebar.
+Then start or restart DSH for that profile and open the **K8s Manager** entry in the sidebar.
 
 ## Configure
 
-Open **K8s Console** in the DSH sidebar and expand **Connection settings**.
+Open **K8s Manager** in the DSH sidebar. **Connection settings** is collapsed by default; expand it with the chevron on the right. The connection details in the status card are also collapsed by default.
 
 | Setting | Key | What to enter |
 | --- | --- | --- |
-| Kubeconfig path | `kubeconfig` | Path to a kubeconfig file on the DSH host. Leave empty to use `KUBECONFIG`, then `~/.kube/config`. `~/` is expanded; relative paths resolve from the DSH host home directory. |
-| Context | `context` | Kube context name. Leave empty to use the kubeconfig's `current-context`. The dropdown is populated from the saved kubeconfig. |
-| kubectl executable | `kubectlPath` | Full path to `kubectl` / `kubectl.exe`, or a command name on `PATH`. Leave empty to auto-detect. On Windows, use `kubectl.exe`; batch wrappers are rejected for safety. |
-| Default namespace | `namespace` | Used when a namespaced tool call omits its namespace. Leave empty to inherit the kubeconfig default. |
+| Kubeconfig path | `kubeconfig` | A kubeconfig file on the DSH host. Choose a remembered path from the dropdown or **Choose a new kubeconfig…** to open the file picker. `~/` is expanded; relative paths resolve from the DSH host home directory. Changing the path refreshes contexts automatically when kubectl is set. |
+| Context | `context` | The kube context kubectl uses. Defaults to the kubeconfig's `current-context`; choose another from the dropdown. The refresh icon reloads the list for the selected kubeconfig/kubectl; choosing a kubeconfig path also refreshes it automatically when kubectl is set. |
+| kubectl executable | `kubectlPath` | Full path to the kubectl executable, chosen with the file picker (Windows: `kubectl.exe`; Linux/macOS: `kubectl`). Global setting: shared by every kubeconfig and kept when switching paths; use **Clear** to unset it. Saved history never includes this path. |
+| Default namespace | `namespace` | Used when a namespaced tool call omits its namespace. Leave empty to inherit the kubeconfig default. This value also seeds the Deployments/Pods Namespace filter (falling back to `default`, then the first namespace). |
 | Allow cluster changes | `allowMutations` | On by default. Off = read-only mode: `apply`, `patch`, `delete`, `scale`, `rollout` changes, and `exec` are blocked; dry-run requests still work. |
 | Allow k8s_exec | `allowExec` | Off by default. Enables the `k8s_exec` tool, which runs non-interactive commands inside Pod containers. Still requires cluster changes to be allowed. |
 | Timeout (seconds) | `timeoutSeconds` | 5–300 seconds for one kubectl operation. Default 30. Individual tool calls can pass `timeoutSeconds` where supported. |
 | Max output (bytes) | `maxOutputBytes` | 4096–262144 bytes returned from one tool call. Default 65536. |
 
-Select **Save & test** to save and immediately refresh the connection, context list, and overview. Settings are DSH profile configuration and apply to the next tool call. The page does not display kubeconfig contents, and the plugin never parses or stores the kubeconfig body.
+Both the Kubeconfig path and kubectl executable are required; the plugin does not fall back to `KUBECONFIG` or `PATH`. Select **Save & test** to save and immediately refresh the connection, context list, and overview. Saving is blocked until the selected kubeconfig/kubectl pair can list contexts — fix the context error first. Settings are DSH profile configuration and apply to the next tool call. The page does not display kubeconfig contents, and the plugin never parses or stores the kubeconfig body.
 
 ### Remembered kubeconfig paths
 
-**Connection settings** opens directly below the **Refresh** and **Connection settings** buttons. The **Kubeconfig path** field lists remembered paths (most recently saved first, up to 20) plus **Enter a new kubeconfig path…**:
+Use the **History** button at the right of the Kubeconfig path label to open the remembered list (most recently saved first, up to 20). Each row shows the path, context, default namespace, and a `×` delete button:
 
-- Selecting a remembered path loads the context, kubectl executable, default namespace, safety switches, timeout, and output limit last saved for that path.
-- Selecting **Enter a new kubeconfig path…** resets all other fields to plugin defaults. Enter or paste the path; typing a path that matches a remembered path switches to its saved settings.
-- **Save & test** applies the selection and remembers the current values under that path. The last saved configuration is the one restored when the page or DSH starts.
+- Selecting a remembered path loads its saved context, default namespace, safety switches, timeout, and output limit.
+- **Choose a new kubeconfig…** opens the file picker and starts the other per-path fields from defaults.
+- The **kubectl executable** is global: it is the first connection setting, shared by every path, kept when switching kubeconfigs, and excluded from history.
+- **Save & test** applies the selection and remembers the per-path values. The last saved configuration is the one restored when the page or DSH starts.
+- Clicking a row's `×` asks for confirmation before deleting that history entry. The current config can also be deleted; deleting it resets all options — including the kubectl executable — to defaults. Only the remembered settings are removed; the kubeconfig file on disk is untouched.
+- **Reset** restores every option in the form to defaults, including clearing the kubectl executable, even when the form has no unsaved changes. A reset still has to be saved with **Save & test**.
 
 The history is stored in the profile config row as the internal `kubeconfigHistory` JSON string; leave it out when hand-writing a patch. The kubectl field links to the [official download and install guide](https://kubernetes.io/docs/tasks/tools/).
 
@@ -79,7 +82,7 @@ The same values can be written in a profile patch when managing a profile as cod
   config:
     kubeconfig: ~/.kube/config
     context: ''
-    kubectlPath: kubectl
+    kubectlPath: /usr/local/bin/kubectl
     namespace: ''
     allowMutations: true
     allowExec: false
@@ -89,11 +92,11 @@ The same values can be written in a profile patch when managing a profile as cod
 
 ### Multiple clusters
 
-One profile selects one kubeconfig/context at a time. Use the remembered-path dropdown to switch between kubeconfigs without retyping paths; each path brings back its own settings. A single kubeconfig with several contexts is fully supported: choose a context from the dropdown after saving the path and clicking **Reload contexts**.
+One profile selects one kubeconfig/context at a time. Use the kubeconfig dropdown or **History** to switch between remembered paths; each path brings back its own context, namespace, switches, and limits, while the kubectl executable stays global. A single kubeconfig with several contexts is fully supported: choose a context from the dropdown; the refresh icon reloads contexts for the selected kubeconfig/kubectl, and selecting a kubeconfig path refreshes them automatically when kubectl is set.
 
 ## Using it in chat
 
-Ask DSH naturally. It sees the `k8s_*` tools and the K8s Console page is not required for chat operations once the connection is configured.
+Ask DSH naturally. It sees the `k8s_*` tools and the K8s Manager page is not required for chat operations once the connection is configured.
 
 - “Check the Kubernetes connection and list the nodes.”
 - “Show all non-Running Pods across namespaces, newest first.”
@@ -132,7 +135,7 @@ Every call applies a process timeout derived from `timeoutSeconds` (plus a short
 ## Safety model
 
 - **Kubeconfig stays with kubectl.** The plugin checks that the configured file exists and passes it to kubectl with `--kubeconfig`; it never opens the file directly and never returns its contents. Only connection metadata selected by kubectl (context, cluster name, API server) is shown. The plugin also does not return kubectl's raw args in tool results.
-- **No shell command injection surface.** kubectl is spawned directly as an executable with an argv array, never through a shell. Resources, names, namespaces, containers, selectors, patches, and manifests are validated before reaching kubectl. On Windows, `.cmd` / `.bat` wrappers are refused instead of executed.
+- **No shell command injection surface.** kubectl is spawned directly as an executable with an argv array, never through a shell. Resources, names, namespaces, containers, selectors, patches, and manifests are validated before reaching kubectl.
 - **Bounded calls.** Every kubectl process has a runtime limit and stdout/stderr are collected up to configured byte limits. Logs keep the newest lines; other modes keep the beginning and report truncation.
 - **Explicit gates for writes and exec.** `allowMutations` turns the whole toolset read-only (dry runs allowed); `allowExec` is a separate opt-in and must be confirmed by turning `allowMutations` back on as well. `k8s_delete` requires one explicit object name and offers no selector/bulk/`all` mode; deleting kinds with owner references (Namespace, Deployment, CRD, …) still cascades as Kubernetes defines. `k8s_patch` and `k8s_apply` are explicit/declarative operations.
 - **Kubernetes Secrets are still data.** A kubeconfig with read access can read Secret values through `k8s_get` or `k8s_api`; the plugin does not redact arbitrary Kubernetes Secret payloads. Use RBAC and read-only mode deliberately, and do not ask the agent to fetch secrets unless that is intended.
@@ -142,25 +145,24 @@ Every call applies a process timeout derived from `timeoutSeconds` (plus a short
 ## Limitations
 
 - `kubectl` must be present on the DSH host. The plugin does not ship a Kubernetes client library or install kubectl.
-- Kubeconfig **contents** cannot be pasted into the page; the file must exist on the DSH host. Point at another path for another cluster.
-- There is no `follow` mode for logs (bounded snapshots only), no port-forward, no interactive exec/attach, no node drain/cordon helper, no Helm or Kustomize renderer, and no arbitrary raw API writes. Those are deliberate v0.1 scope choices; common reads and the write operations above are covered.
+- Kubeconfig **contents** cannot be pasted into the page; the file must exist on the DSH host. Both the kubeconfig path and kubectl executable are required. File pickers use the DSH Desktop host-path bridge; in a plain browser set these paths in the profile config.
+- There is no `follow` mode for logs (bounded snapshots only), no port-forward, no interactive exec/attach, no node drain/cordon helper, no Helm or Kustomize renderer, and no arbitrary raw API writes. Those are deliberate v0.2 scope choices; common reads and the write operations above are covered.
 - `k8s_events` sorting and `k8s_apply` ordering are kubectl's behavior. In particular, creating a **new Namespace** and namespaced resources (ConfigMap, Deployment, …) in the same `k8s_apply` call can fail with “namespace not found”; apply the Namespace first, then apply the resources in it.
-- The sidebar overview fetches Pods and Deployments for the selected range; internally its JSON reads are capped (4 MiB for nodes, 8 MiB for Pods/Deployments, 128 KiB for namespaces) and every table shows at most 250 rows. Very large clusters can exceed those limits; choose a namespace filter or use `k8s_get` selectors/JSONPath instead.
+- Nodes, Deployments, and Pods sections are collapsed by default and expand independently. Deployments and Pods share one Namespace filter, which defaults to the connection's Default namespace, then `default`, then the first namespace; **All namespaces** is the last option. Internally the overview JSON reads are capped (4 MiB for nodes, 8 MiB for Pods/Deployments, 128 KiB for namespaces) and every table shows at most 250 rows. Very large clusters can exceed those limits; choose a namespace filter or use `k8s_get` selectors/JSONPath instead.
 - `k8s_top` depends on a working `metrics-server`; managed clusters may restrict `k8s_api` paths or exec via admission policy.
-- One connection (kubeconfig/context) per DSH profile. Role changes in the kubeconfig are picked up by kubectl on the next call; context lists refresh when you reload them or save settings.
+- One connection (kubeconfig/context) per DSH profile. Role changes in the kubeconfig are picked up by kubectl on the next call; context lists refresh automatically when you select a kubeconfig path with kubectl set, when you use the refresh icon, and after **Save & test**.
 - A freshly linked local plugin directory can require a DSH restart before hot reload can publish the new runtime mapping; plugins installed from a registry/tarball in a clean profile load normally at startup.
 
 ## Troubleshooting
 
 | Symptom | What to check |
 | --- | --- |
-| “kubectl … is a Windows batch wrapper” | Set **kubectl executable** to the real `kubectl.exe` path. |
-| “Could not find kubectl on PATH” | Install kubectl or set its full path on the K8s Console page. |
-| “Kubeconfig file not found” | Use a path that exists on the DSH host. `~/` and relative paths resolve from the host home directory. Leave empty to use `KUBECONFIG` / `~/.kube/config`. |
-| “Kubernetes is not configured yet” | Open the K8s Console page and save a kubeconfig path, or set `KUBECONFIG` for the DSH host process. |
+| “kubectl executable not found” / “kubectl executable is not configured” | In **K8s Manager → Connection settings**, choose the real `kubectl` / `kubectl.exe` file and save. |
+| “Kubeconfig file not found” / “Kubeconfig path is not configured” | In **K8s Manager → Connection settings**, choose a kubeconfig file that exists on the DSH host; `~/` and relative paths resolve from the host home directory. |
+| “Could not read the context list” / “Not saved: fix the context list error first” | Check the selected kubeconfig and kubectl executable, then refresh contexts or save & test again. Saving is blocked until the context list can be read. |
 | API server unreachable | Check the kubeconfig server URL, VPN/network access, firewalls, and that the cluster is running. `k8s_status` reports the effective server separately from server version. |
 | “Forbidden” / RBAC | The kubeconfig identity lacks permission. Check Role/RoleBinding or ClusterRole/ClusterRoleBinding. |
-| Context missing | Clear **Context** to use `current-context`, or pick an existing context from the dropdown after reloading. |
+| Context missing | Pick an existing context from the dropdown and refresh the context list. The kubeconfig's `current-context` is selected by default when available. |
 | `k8s_top` says Metrics API unavailable | Install/repair `metrics-server`. Other tools do not depend on it. |
 | `k8s_exec` says disabled | Turn on **Allow k8s_exec** and **Allow cluster changes**, then save. |
 | Writes say read-only mode | Turn on **Allow cluster changes**; dry runs are still available in read-only mode. |
@@ -192,7 +194,7 @@ The integration test uses `busybox:1.36` by default; override `K8S_TEST_IMAGE` (
 | [`src/routes.js`](src/routes.js) | Three read-only same-origin routes under `/api/dsh-k8s-manager/` |
 | [`src/validate.js`](src/validate.js) | Strict argument validation and Kubernetes name rules |
 | [`src/errors.js`](src/errors.js) | Error type and actionable kubectl failure hints |
-| [`client.js`](client.js) | Browser module: sidebar entry, K8s Console page, settings form, logs panel |
+| [`client.js`](client.js) | Browser module: sidebar entry, K8s Manager page, settings form, logs panel |
 | [`locale/en.json`](locale/en.json), [`locale/zh.json`](locale/zh.json) | Plugin Manager metadata (title/description) |
 | [`docs/PUBLISHING.md`](docs/PUBLISHING.md) | Release and plugin-market checklist |
 

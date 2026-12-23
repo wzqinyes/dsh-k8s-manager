@@ -27,7 +27,7 @@ export const MAX_OUTPUT_BYTES = 262144
 export const Config = z.object({
   kubeconfig: z.string()
     .default('')
-    .description('Path to a kubeconfig file. Leave empty to use KUBECONFIG or ~/.kube/config on the DSH host.')
+    .description('Path to a kubeconfig file. Choose the file in the K8s Manager; ~/ is expanded and relative paths resolve from the DSH host home directory.')
     .volatile(),
   context: z.string()
     .default('')
@@ -35,7 +35,7 @@ export const Config = z.object({
     .volatile(),
   kubectlPath: z.string()
     .default('')
-    .description('Path to the kubectl executable, or a command name on PATH. Leave empty to auto-detect; on Windows use kubectl.exe.')
+    .description('Path to the kubectl executable. Choose the file in the K8s Manager (kubectl.exe on Windows; kubectl on Linux and macOS).')
     .volatile(),
   namespace: z.string()
     .default('')
@@ -65,7 +65,7 @@ export const Config = z.object({
     .volatile(),
   kubeconfigHistory: z.string()
     .default('[]')
-    .description('Internal JSON list of remembered kubeconfig paths with the other settings last saved for each path. Managed by the Kubernetes page.')
+    .description('Internal JSON list of remembered kubeconfig paths with the other settings last saved for each path. Managed by the K8s Manager page.')
     .volatile(),
 })
 

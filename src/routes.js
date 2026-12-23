@@ -4,6 +4,7 @@
  * settings form service, never through custom mutation endpoints.
  */
 import { getOverview, probeContexts, readPodLogs } from './cluster.js'
+import { settingsOf } from './config.js'
 import { KubeError } from './errors.js'
 import {
   argsObject,
@@ -57,6 +58,23 @@ function parseLogQuery(searchParams) {
   return { pod, namespace, container, tailLines: tail, previous }
 }
 
+function contextsOverride(config, searchParams) {
+  const rawKubeconfig = searchParams.get('kubeconfig')
+  const rawKubectl = searchParams.get('kubectlPath')
+  if (rawKubeconfig === null && rawKubectl === null) return undefined
+  for (const value of [rawKubeconfig, rawKubectl]) {
+    if (value !== null && (value.length > 4096 || /[\u0000\r\n]/.test(value))) {
+      throw new KubeError('Invalid kubeconfig or kubectl path in the contexts request.', { code: 'INVALID_ARGUMENTS' })
+    }
+  }
+  return {
+    ...settingsOf(config),
+    kubeconfig: (rawKubeconfig ?? '').trim(),
+    kubectlPath: (rawKubectl ?? '').trim(),
+    context: '',
+  }
+}
+
 /**
  * Register the page's three read-only routes on the DSH connection.
  * @param {object} connection - resolved `ctx.connection` service
@@ -78,7 +96,9 @@ export function registerRoutes(connection, config) {
   const contextsHandler = async (request) => {
     try {
       if (request.method !== 'GET') return json({ ok: false, error: 'Method not allowed.' }, 405)
-      return json(await probeContexts(config, { signal: request.signal }))
+      const url = new URL(request.url)
+      const settings = contextsOverride(config, url.searchParams)
+      return json(await probeContexts(config, { signal: request.signal, settings }))
     } catch (error) {
       return failure(error)
     }

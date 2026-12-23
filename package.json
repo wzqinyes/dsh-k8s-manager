@@ -1,6 +1,6 @@
 {
   "name": "dsh-k8s-manager",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Manage Kubernetes clusters from DeepSeek Harness: kubectl-backed agent tools and a cluster overview page with configurable kubeconfig, context, and safety limits.",
   "keywords": [
     "dsh",

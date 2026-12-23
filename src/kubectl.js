@@ -122,10 +122,6 @@ function isFile(candidate) {
   }
 }
 
-function looksLikePath(value) {
-  return path.isAbsolute(value) || value.includes('/') || value.includes('\\')
-}
-
 function unsupportedWrapperMessage(candidate, configured) {
   return new KubeError(
     `kubectl at "${candidate}" is a Windows batch wrapper (.cmd/.bat). For safety the plugin only runs real executables. `
@@ -135,89 +131,58 @@ function unsupportedWrapperMessage(candidate, configured) {
 }
 
 /**
- * Resolve the kubectl executable from the configured path or PATH.
- * @returns {{ path: string, source: 'configured' | 'path' }}
+ * Resolve the required kubectl executable from the configured path.
+ * PATH is intentionally not searched: the user must choose an executable.
+ * @returns {{ path: string, source: 'configured' }}
  */
-export function resolveKubectl(settings, env = process.env) {
+export function resolveKubectl(settings) {
   const configured = typeof settings.kubectlPath === 'string' ? settings.kubectlPath.trim() : ''
   const platform = process.platform
 
-  const inspectCandidate = (candidate) => {
-    const ext = path.extname(candidate).toLowerCase()
-    if (platform === 'win32' && (ext === '.cmd' || ext === '.bat')) {
-      throw unsupportedWrapperMessage(candidate, configured)
-    }
-    if (!isFile(candidate)) return undefined
-    return candidate
+  if (!configured) {
+    throw new KubeError(
+      'kubectl executable is not configured. Open the K8s Manager page and choose the kubectl executable (for example kubectl.exe on Windows), then save.',
+      { code: 'KUBECTL_REQUIRED' },
+    )
   }
-
-  if (configured && looksLikePath(configured)) {
-    const candidate = resolveUserPath(configured)
-    const found = inspectCandidate(candidate)
-    if (found === undefined) {
-      throw new KubeError(
-        `kubectl executable not found at "${candidate}". Set kubectlPath in the Kubernetes plugin settings to a real kubectl executable, or install kubectl on PATH.`,
-        { code: 'KUBECTL_NOT_FOUND' },
-      )
-    }
-    return { path: found, source: 'configured' }
+  const candidate = resolveUserPath(configured)
+  const ext = path.extname(candidate).toLowerCase()
+  if (platform === 'win32' && (ext === '.cmd' || ext === '.bat')) {
+    throw unsupportedWrapperMessage(candidate, configured)
   }
-
-  const commandName = configured || 'kubectl'
-  const pathValue = env.PATH ?? env.Path ?? ''
-  const directories = pathValue.split(platform === 'win32' ? ';' : ':').map(item => item.trim().replace(/^"|"$/g, '')).filter(Boolean)
-  const candidates = platform === 'win32'
-    ? [commandName, `${commandName}.exe`, `${commandName}.com`, `${commandName}.cmd`, `${commandName}.bat`]
-    : [commandName]
-  let wrapperSeen
-  for (const directory of directories) {
-    for (const name of candidates) {
-      const candidate = path.join(directory, name)
-      const ext = path.extname(candidate).toLowerCase()
-      if (platform === 'win32' && (ext === '.cmd' || ext === '.bat')) {
-        if (isFile(candidate)) wrapperSeen ??= candidate
-        continue
-      }
-      if (isFile(candidate)) return { path: candidate, source: 'path' }
-    }
+  if (!isFile(candidate)) {
+    throw new KubeError(
+      `kubectl executable not found at "${candidate}". Choose a real kubectl executable file in the K8s Manager settings.`,
+      { code: 'KUBECTL_NOT_FOUND' },
+    )
   }
-  if (wrapperSeen !== undefined) throw unsupportedWrapperMessage(wrapperSeen, configured)
-  throw new KubeError(
-    `Could not find kubectl${configured ? ` ("${configured}")` : ''} on PATH. Install kubectl and make it available on PATH, or set kubectlPath in the Kubernetes plugin settings. On Windows, use kubectl.exe rather than a .cmd wrapper.`,
-    { code: 'KUBECTL_NOT_FOUND' },
-  )
+  return { path: candidate, source: 'configured' }
 }
 
 /**
- * Resolve the kubeconfig that kubectl should use.
+ * Resolve the required kubeconfig that kubectl should use.
  * Deliberately never reads the file: kubectl resolves certificates, tokens,
  * and credential plugins on its own.
- * @returns {{ args: string[], source: 'configured' | 'environment' | 'default', path: string, isExplicitFile: boolean }}
+ * Environment KUBECONFIG and ~/.kube/config are intentionally not used as fallbacks:
+ * the user must choose a kubeconfig file.
+ * @returns {{ args: string[], source: 'configured', path: string, isExplicitFile: true }}
  */
-export function resolveKubeconfig(settings, env = process.env) {
+export function resolveKubeconfig(settings) {
   const configured = typeof settings.kubeconfig === 'string' ? settings.kubeconfig.trim() : ''
-  if (configured) {
-    const candidate = resolveUserPath(configured)
-    if (!isFile(candidate)) {
-      throw new KubeError(
-        `Kubeconfig file not found: "${candidate}". Set a valid kubeconfig path in the Kubernetes plugin settings, or leave it empty to use KUBECONFIG or ~/.kube/config.`,
-        { code: 'KUBECONFIG_NOT_FOUND' },
-      )
-    }
-    return { args: [`--kubeconfig=${candidate}`], source: 'configured', path: candidate, isExplicitFile: true }
+  if (!configured) {
+    throw new KubeError(
+      'Kubeconfig path is not configured. Open the K8s Manager page and choose a kubeconfig file, then save.',
+      { code: 'KUBECONFIG_REQUIRED' },
+    )
   }
-  const fromEnv = typeof env.KUBECONFIG === 'string' ? env.KUBECONFIG.trim() : ''
-  if (fromEnv) {
-    return { args: [], source: 'environment', path: fromEnv, isExplicitFile: false }
+  const candidate = resolveUserPath(configured)
+  if (!isFile(candidate)) {
+    throw new KubeError(
+      `Kubeconfig file not found: "${candidate}". Choose a valid kubeconfig file in the K8s Manager settings.`,
+      { code: 'KUBECONFIG_NOT_FOUND' },
+    )
   }
-  const fallback = path.join(os.homedir(), '.kube', 'config')
-  if (isFile(fallback)) {
-    return { args: [`--kubeconfig=${fallback}`], source: 'default', path: fallback, isExplicitFile: true }
-  }
-  throw new KubeError(
-    'Kubernetes is not configured yet. Open the Kubernetes page in the DSH sidebar and set a kubeconfig path, or leave it empty and provide KUBECONFIG or ~/.kube/config on the DSH host.',
-    { code: 'KUBECONFIG_MISSING' },
-  )
+  return { args: [`--kubeconfig=${candidate}`], source: 'configured', path: candidate, isExplicitFile: true }
 }
 
 /** Global flags shared by every kubectl invocation. */

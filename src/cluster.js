@@ -225,7 +225,7 @@ export function formatStatusText(status) {
   lines.push(`  Mutations: ${status.settings.allowMutations ? 'allowed' : 'blocked (read-only)'}${status.settings.allowExec ? '; exec: enabled' : '; exec: disabled'}`)
   lines.push(`  Timeout: ${status.settings.timeoutSeconds}s; output limit: ${status.settings.maxOutputBytes} bytes`)
   if (!status.ok) {
-    lines.push('', 'Use the Kubernetes page in the DSH sidebar to check the kubeconfig path, kubectl path, and context. Only kubectl is required; no kubeconfig contents are stored or returned by this plugin.')
+        lines.push('', 'Use the K8s Manager page in the DSH sidebar to check the kubeconfig path, kubectl path, and context. Both kubeconfig and kubectl paths are required; no kubeconfig contents are stored or returned by this plugin.')
   }
   return lines.join('\n')
 }
@@ -375,7 +375,7 @@ export async function getOverview(config, options = {}) {
 
 /** Render a small read-only context probe response for the configuration UI. */
 export async function probeContexts(config, options = {}) {
-  const settings = settingsOf(config)
+  const settings = options.settings ?? settingsOf(config)
   const result = { ok: false, items: [], effective: null, configured: null, error: null, hint: null }
   try {
     const kubeconfig = resolveKubeconfig(settings)

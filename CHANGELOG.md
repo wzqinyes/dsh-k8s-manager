@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.2.0 — 2026-12-24
+
+### Breaking changes
+
+- **Kubeconfig path and kubectl executable are now required.** Both are chosen with file pickers (DSH Desktop host-path bridge); the Host no longer falls back to `KUBECONFIG`, `~/.kube/config`, `PATH`, or a command name. Windows paths are normalized to `/` when saved.
+- **The kubectl executable is a global connection setting.** It is the first connection field, is shared by every kubeconfig, stays at your last choice when switching kubeconfigs, and is no longer written to `kubeconfigHistory`. Legacy per-entry kubectl values are ignored and cleaned on the next save.
+- **Delete-current and Reset now clear everything.** Deleting the current kubeconfig config resets all options — including the kubectl executable — to defaults. Reset restores all form defaults (kubectl included) and is available whenever the form is not already at defaults. Deleting the current config also clears the cached overview/context data instead of immediately reporting an error.
+
+### UI
+
+- Renamed the sidebar entry and page title to **K8s 管理器** / **K8s Manager**; synchronized English/Chinese dictionaries, plugin metadata, and Host guidance text. Removed the remaining old page-name references.
+- **Connection settings** and **connection details** are collapsed by default and toggled with chevron buttons. The top header no longer has action buttons; **Refresh** now sits directly after the connection status and effective context name.
+- Connection details are a single-column label/value list; **Server version** is last. Values stay on one line with an ellipsis; the full value is exposed as a hover title only when it is actually truncated.
+- **Nodes**, **Deployments**, and **Pods** are independent collapsible sections, all collapsed by default.
+- The Namespace filter moved from Nodes to **Deployments and Pods**. Both selects share one value and stay in sync. Default selection is the connection's Default namespace, then `default`, then the first namespace; **All namespaces** is now the last option.
+- Remembered kubeconfigs are reached via a button-style **History** entry at the right of the Kubeconfig path label. Each row shows path, context, default namespace, a current marker, and an `×` delete button with a confirmation dialog. Deleting a non-current entry only removes that row; deleting the current config resets all options to defaults.
+- The kubectl field has a **Clear** button, visible whenever an executable is selected; `Use PATH` / PATH auto-detection was removed.
+- Help text now uses OS-neutral kubectl wording (`kubectl.exe` on Windows; `kubectl` on Linux/macOS) and no longer prefixes descriptions with “Required.”/“必填。” or mentions `.cmd`/`.bat` wrappers.
+- Context dropdown no longer has a synthetic “use current context” option or `(current)` suffix; it defaults to the kubeconfig's `current-context`. A refresh icon next to the Context label re-reads contexts using the current form values without saving. Selecting a kubeconfig path refreshes contexts automatically when kubectl is already set; auto-refresh failures show the friendly context error immediately.
+- Saving/testing is blocked when the selected kubeconfig + kubectl pair cannot list contexts; the context error and a “Not saved” message are shown, and no config/history is written.
+
+### Fixes and verification
+
+- Reused the same context-probe path for the refresh icon, the automatic refresh after kubeconfig selection, and the save preflight; stale results from a different kubeconfig are not shown.
+- Updated README.md, README.zh.md, docs/PUBLISHING.md, docs/market-entry.yml, locale metadata, and tests for 0.2.0.
+- 22/22 unit + client-module tests and 10/10 live-cluster integration tests pass.
+
 ## 0.1.2 — 2026-12-23
 
 - Renamed the sidebar entry and page title from "Kubernetes" to **K8s 控制台** (Chinese) / **K8s Console** (English). The Plugin Manager title remains "Kubernetes 管理器" / "Kubernetes manager" for discoverability; the package name and tool names are unchanged.
