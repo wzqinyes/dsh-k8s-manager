@@ -9,7 +9,7 @@ Repository: [wzqinyes/dsh-k8s-manager](https://github.com/wzqinyes/dsh-k8s-manag
 ## What you get
 
 - **14 agent tools** — `k8s_status`, `k8s_get`, `k8s_describe`, `k8s_logs`, `k8s_events`, `k8s_top`, `k8s_api`, `k8s_apply`, `k8s_patch`, `k8s_delete`, `k8s_scale`, `k8s_rollout`, `k8s_wait`, and opt-in `k8s_exec`.
-- **A K8s Manager sidebar page** — a collapsible connection-details card (context, cluster, API server, node readiness, kubectl and kubeconfig paths, server version), collapsible Nodes / Deployments / Pods tables, Namespace filters on Deployments and Pods, in-page Pod logs, remembered kubeconfig paths, and a collapsible connection-settings panel. Both path fields accept DSH host paths directly; DSH Desktop adds optional **Choose file…** pickers. The kubectl executable is shared across kubeconfigs; each remembered kubeconfig path keeps its own context, default namespace, switches, and limits.
+- **A K8s Manager sidebar page** — a collapsible connection-details card (context, cluster, API server, node readiness, kubectl and kubeconfig paths, server version), collapsible Nodes / Deployments / Pods tables, Namespace filters on Deployments and Pods, in-page Pod logs, named saved connections, and a collapsible connection-settings summary. **Connection settings** shows the current connection read-only; **History** and **New connection** sit in its heading. Every named connection keeps its own kubeconfig path, context, kubectl executable, default namespace, switches, and limits. Both path fields accept DSH host paths directly; DSH Desktop adds optional **Choose file…** pickers.
 - **Generic kubeconfig support** — client certificates, bearer tokens, exec credential plugins, and cloud SSO work through kubectl without the plugin itself opening or copying your kubeconfig file.
 - **No build step and no hard-coded cluster** — the Host half uses Node built-ins plus kubectl; the browser half is a plain React module. Only a few DSH APIs are used.
 
@@ -46,33 +46,35 @@ Then start or restart DSH for that profile and open the **K8s Manager** entry in
 
 ## Configure
 
-Open **K8s Manager** in the DSH sidebar. **Connection settings** is collapsed by default; expand it with the chevron on the right. The connection details in the status card are also collapsed by default.
+Open **K8s Manager** in the DSH sidebar. **Connection settings** is collapsed by default; expand it with the chevron on the right. The expanded section is a read-only summary of the current connection: its name, kubeconfig path, kubectl executable, context, default namespace, safety switches, timeout, and output limit. The **History** and **New connection** buttons sit in the Connection settings heading, right after the title and help icon. The status row leads with the current connection's name and the same accent bar used by **Connection settings**, followed by the **Connected** pill and **Refresh**. A normally connected status card has no colored left edge; only an abnormal connection adds the colored accent. The connection details in the status card are also collapsed by default.
+
+**New connection** opens a dialog with every connection option. The connection name is always the first field:
 
 | Setting | Key | What to enter |
 | --- | --- | --- |
-| Kubeconfig path | `kubeconfig` | Path to a kubeconfig file on the DSH host. Type it directly, or click **Choose file…** when running in DSH Desktop (the picker is hidden when no host path bridge is available). Open **History** to load a remembered path's saved context, namespace, switches, and limits. `~/` is expanded; relative paths resolve from the DSH host home directory. Selecting a file or a History entry refreshes contexts automatically when kubectl is set. |
-| Context | `context` | The kube context kubectl uses. Defaults to the kubeconfig's `current-context`; choose another from the dropdown. The refresh icon reloads the list for the current form's kubeconfig/kubectl (after typing a path, use it or **Save & test**); selecting a file or a History entry also refreshes automatically when kubectl is set. |
-| kubectl executable | `kubectlPath` | Full path to the kubectl executable on the DSH host (Windows: `kubectl.exe`; Linux/macOS: `kubectl`). Type it directly, or click **Choose file…** in DSH Desktop. Global setting: shared by every kubeconfig and kept when switching paths. Saved history never includes this path. |
+| Connection name | `connectionName` | Required and unique within the profile (case-insensitive). Shown in History; use the pencil on a History row to rename a saved connection. |
+| kubectl executable | `kubectlPath` | Full path to the kubectl executable on the DSH host (Windows: `kubectl.exe`; Linux/macOS: `kubectl`). Type it directly, or click **Choose file…** in DSH Desktop. Saved per connection, so different connections can use different kubectl versions. The field links to the [official download and install guide](https://kubernetes.io/docs/tasks/tools/). |
+| Kubeconfig path | `kubeconfig` | Path to a kubeconfig file on the DSH host. Type it directly, or click **Choose file…** when running in DSH Desktop (the picker is hidden when no host path bridge is available). `~/` is expanded; relative paths resolve from the DSH host home directory. Selecting a file refreshes contexts automatically when kubectl is filled in. |
+| Context | `context` | The kube context kubectl uses. Defaults to the kubeconfig's `current-context`; choose another from the dropdown. The refresh icon reloads the list for the dialog's kubeconfig/kubectl (after typing a path, use it or **Test connection**). |
 | Default namespace | `namespace` | Used when a namespaced tool call omits its namespace. Leave empty to inherit the kubeconfig default. This value also seeds the Deployments/Pods Namespace filter (falling back to `default`, then the first namespace). |
 | Allow cluster changes | `allowMutations` | On by default. Off = read-only mode: `apply`, `patch`, `delete`, `scale`, `rollout` changes, and `exec` are blocked; dry-run requests still work. |
 | Allow k8s_exec | `allowExec` | Off by default. Enables the `k8s_exec` tool, which runs non-interactive commands inside Pod containers. Still requires cluster changes to be allowed. |
 | Timeout (seconds) | `timeoutSeconds` | 5–300 seconds for one kubectl operation. Default 30. Individual tool calls can pass `timeoutSeconds` where supported. |
 | Max output (bytes) | `maxOutputBytes` | 4096–262144 bytes returned from one tool call. Default 65536. |
 
-Both the Kubeconfig path and kubectl executable are required; the plugin does not fall back to `KUBECONFIG` or `PATH`. Both paths are validated on the DSH host when you save: missing files or a non-executable kubectl block saving, and the Context field shows a reminder to check the kubeconfig and kubectl settings. Select **Save & test** to save and immediately refresh the connection, context list, and overview. Settings are DSH profile configuration and apply to the next tool call. The page does not display kubeconfig contents, and the plugin never parses or stores the kubeconfig body.
+Connection name, Kubeconfig path, and kubectl executable are required; the plugin does not fall back to `KUBECONFIG` or `PATH`. A connection is a complete saved configuration: name, kubeconfig path, context, kubectl executable, default namespace, safety switches, timeout, and output limit. The primary button reads **Test connection** until you edit the draft and **Test & save** after that. In both cases the dialog tests the connection first, including the context list; a failed test keeps the dialog open and saves nothing. When the test succeeds, the connection is saved automatically; the dialog shows a **Saved** state for 3 seconds before it closes, and the page refreshes: a new connection becomes current, while editing the current connection applies its changes immediately. **Reset** restores the dialog's starting values (defaults for a new connection; the saved values while editing); **Cancel** discards the draft. Settings are DSH profile configuration and apply to the next tool call. The page does not display kubeconfig contents, and the plugin never parses or stores the kubeconfig body.
 
-### Remembered kubeconfig paths
+### History and saved connections
 
-Use the **History** button right after the Kubeconfig label and help icon to open the remembered list (most recently saved first, up to 20). Each row shows the path, context, default namespace, current marker, and a `×` delete button. Click a path row to load its saved settings:
+The **History** button in the Connection settings heading opens the saved-connection list (most recently saved first, up to 20). Each row shows the connection name (with a **Current** marker right after the name for the loaded connection), its context and default namespace, a pencil edit button, and a `×` delete button. The hint above the list reads **Click to load this connection.**
 
-- Selecting a remembered path loads its saved context, default namespace, safety switches, timeout, and output limit.
-- **Choose file…** (DSH Desktop only) opens the host file picker and starts the other per-path fields from defaults. In a plain browser, type the path into the Kubeconfig field instead.
-- The **kubectl executable** is global: it is the first connection setting, shared by every path, kept when switching kubeconfigs, and excluded from history.
-- **Save & test** applies the selection and remembers the per-path values. The last saved configuration is the one restored when the page or DSH starts.
-- Clicking a row's `×` asks for confirmation before deleting that history entry. The current config can also be deleted; deleting it resets all options — including the kubectl executable — to defaults. Only the remembered settings are removed; the kubeconfig file on disk is untouched.
-- **Reset** restores every option in the form to defaults, including clearing the kubectl executable, even when the form has no unsaved changes. A reset still has to be saved with **Save & test**.
+- Clicking a row loads that connection: its full configuration becomes the current connection and the page refreshes. No loaded-connection notice is added at the top of Connection settings — whether you add a connection, load one from History, or edit one.
+- The pencil opens the **Edit connection** dialog for that row. Saving updates only that saved connection; if it is the current connection, the top-level configuration and read-only summary update too. Renaming is done here, and the name must still be unique.
+- `×` asks for confirmation before deleting that connection; only the saved settings are removed, never the kubeconfig file on disk. Deleting a non-current connection leaves the current connection untouched. Deleting the current one clears the connection options (including connection name and kubectl) to defaults while keeping the other saved connections.
+- **Choose file…** (DSH Desktop only) opens the host file picker inside the dialog. In a plain browser, type host paths directly. Selecting a kubeconfig file resets the context field and refreshes contexts when kubectl is filled in.
+- The last saved configuration is the one loaded when the page or DSH starts.
 
-The history is stored in the profile config row as the internal `kubeconfigHistory` JSON string; leave it out when hand-writing a patch. The kubectl field links to the [official download and install guide](https://kubernetes.io/docs/tasks/tools/).
+History is stored in the profile config row as the internal `kubeconfigHistory` JSON string; it now contains complete named connections, including their kubectl executable, context, namespace, switches, timeout, and output limit. Leave it out when hand-writing a patch. Profiles created before named connections existed are migrated on read: entries without a name take the kubeconfig file's base name (with a numeric suffix on conflicts), entries without `kubectlPath` inherit the current top-level kubectl executable, and the active top-level config is matched by `connectionName` (or by kubeconfig path for legacy rows) and shown as the current connection.
 
 The same values can be written in a profile patch when managing a profile as code:
 
@@ -80,6 +82,7 @@ The same values can be written in a profile patch when managing a profile as cod
 - id: dsh-k8s-manager
   name: dsh-k8s-manager
   config:
+    connectionName: dev
     kubeconfig: ~/.kube/config
     context: ''
     kubectlPath: /usr/local/bin/kubectl
@@ -90,9 +93,9 @@ The same values can be written in a profile patch when managing a profile as cod
     maxOutputBytes: 65536
 ```
 
-### Multiple clusters
+### Multiple clusters and multiple connections
 
-One profile selects one kubeconfig/context at a time. Enter a new path in the Kubeconfig field, use **Choose file…** in DSH Desktop, or click a row in **History** to switch between remembered paths; each path brings back its own context, namespace, switches, and limits, while the kubectl executable stays global. A single kubeconfig with several contexts is fully supported: choose a context from the dropdown; the refresh icon reloads contexts for the current kubeconfig/kubectl, and selecting a file or History entry refreshes them automatically when kubectl is set.
+Each profile has one current connection at a time, chosen from its saved named connections. Create a new one with **New connection** (which becomes current after its test passes), edit it from a History row, or click another History row to load it. Every connection keeps its own name, kubeconfig path, context, kubectl executable, default namespace, safety switches, and limits, so you can switch between different kubeconfigs and even different kubectl versions without re-entering anything. A single kubeconfig with several contexts is fully supported: choose a context from the dropdown, or save several named connections that point at the same kubeconfig with different contexts, kubectl executables, and limits.
 
 ## Using it in chat
 
@@ -150,16 +153,16 @@ Every call applies a process timeout derived from `timeoutSeconds` (plus a short
 - `k8s_events` sorting and `k8s_apply` ordering are kubectl's behavior. In particular, creating a **new Namespace** and namespaced resources (ConfigMap, Deployment, …) in the same `k8s_apply` call can fail with “namespace not found”; apply the Namespace first, then apply the resources in it.
 - Nodes, Deployments, and Pods sections are collapsed by default and expand independently. Deployments and Pods share one Namespace filter, which defaults to the connection's Default namespace, then `default`, then the first namespace; **All namespaces** is the last option. Internally the overview JSON reads are capped (4 MiB for nodes, 8 MiB for Pods/Deployments, 128 KiB for namespaces) and every table shows at most 250 rows. Very large clusters can exceed those limits; choose a namespace filter or use `k8s_get` selectors/JSONPath instead.
 - `k8s_top` depends on a working `metrics-server`; managed clusters may restrict `k8s_api` paths or exec via admission policy.
-- One connection (kubeconfig/context) per DSH profile. Role changes in the kubeconfig are picked up by kubectl on the next call; context lists refresh automatically when you select a file or History entry with kubectl set, when you use the refresh icon, and after **Save & test**.
+- One current connection at a time per DSH profile, selected from its named saved connections. Role changes in the kubeconfig are picked up by kubectl on the next call; context lists refresh automatically when you select a kubeconfig file (with kubectl set), use the refresh icon, open a saved connection for editing, or pass the connection test.
 - A freshly linked local plugin directory can require a DSH restart before hot reload can publish the new runtime mapping; plugins installed from a registry/tarball in a clean profile load normally at startup.
 
 ## Troubleshooting
 
 | Symptom | What to check |
 | --- | --- |
-| “kubectl executable not found” / “kubectl executable is not configured” | In **K8s Manager → Connection settings**, enter or choose the real `kubectl` / `kubectl.exe` path and save. |
-| “Kubeconfig file not found” / “Kubeconfig path is not configured” | In **K8s Manager → Connection settings**, enter or choose a kubeconfig path that exists on the DSH host; `~/` and relative paths resolve from the host home directory. |
-| “Could not read the context list” / “Not saved: fix the context list error first” | Check the kubeconfig path and kubectl executable (existence, path syntax, executability) under **K8s Manager → Connection settings**, then refresh contexts or **Save & test** again. Saving is blocked until the context list can be read. |
+| “kubectl executable not found” / “kubectl executable is not configured” | Open **History** and use the pencil to edit that connection (or create one with **New connection**), enter or choose the real `kubectl` / `kubectl.exe` path, and save. |
+| “Kubeconfig file not found” / “Kubeconfig path is not configured” | Edit the connection the same way and enter or choose a kubeconfig path that exists on the DSH host; `~/` and relative paths resolve from the host home directory. |
+| “Could not read the context list” / “Not saved: fix the context list error first” | In the connection editor, check the kubeconfig path and kubectl executable (existence, path syntax, executability), then refresh contexts or retry **Test connection** / **Test & save**. Nothing is saved until the context list can be read. |
 | API server unreachable | Check the kubeconfig server URL, VPN/network access, firewalls, and that the cluster is running. `k8s_status` reports the effective server separately from server version. |
 | “Forbidden” / RBAC | The kubeconfig identity lacks permission. Check Role/RoleBinding or ClusterRole/ClusterRoleBinding. |
 | Context missing | Pick an existing context from the dropdown and refresh the context list. The kubeconfig's `current-context` is selected by default when available. |

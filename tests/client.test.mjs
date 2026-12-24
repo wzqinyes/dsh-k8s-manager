@@ -29,7 +29,7 @@ function loadHistoryHelpers() {
   const marker = '    function KubernetesPage({ t, form }) {'
   assert.ok(source.includes(marker), 'KubernetesPage declaration found')
   const instrumented = source.replace(marker,
-    '    globalThis.__dshK8sHistoryTestables = { parseKubeconfigHistory, historyFromSnapshot, rememberHistory, serializeHistory, draftForKubeconfig, draftFromValue, pathKey, sameConfigValues, forwardSlashes }\n' + marker)
+    '    globalThis.__dshK8sHistoryTestables = { parseKubeconfigHistory, connectionStateFromSnapshot, historyFromSnapshot, rememberHistory, serializeHistory, connectionFromValues, connectionNameKey, connectionBaseName, uniqueConnectionName, draftFromValue, pathKey, sameConfigValues, forwardSlashes, validateDraft }\n' + marker)
   const { definition, sandbox } = loadClient(instrumented)
   const fakeReact = {
     createElement: () => null,
@@ -165,25 +165,58 @@ test('connection settings are rendered before the status and summary cards', () 
   assert.match(source, /t\('kubectlDownloadPrefix'\)/)
 })
 
-test('kubeconfig and kubectl paths are manually editable with optional host picker shortcuts', () => {
+test('connection settings use header actions, read-only current info, and named connection modals', () => {
   assert.match(source, /const filePickerAvailable = hostFilePickerAvailable\(\)/)
   assert.match(source, /const pathPickerButton = \(labelKey, onClick\) => filePickerAvailable \? h\('button'/)
   assert.ok(source.includes("id: 'dsh-k8s-kubectl', className: 'dsh-k8s-input dsh-k8s-mono', type: 'text'"))
   assert.ok(source.includes("id: 'dsh-k8s-kubeconfig', className: 'dsh-k8s-input dsh-k8s-mono', type: 'text'"))
+  assert.ok(source.includes("id: 'dsh-k8s-connection-name', className: 'dsh-k8s-input', type: 'text'"))
   assert.doesNotMatch(source, /id: 'dsh-k8s-kubectl'[^\n]*readOnly: true/)
   assert.doesNotMatch(source, /id: 'dsh-k8s-kubeconfig', className: 'dsh-k8s-select/)
   assert.match(source, /pathPickerButton\('pickKubectlFile', pickKubectlFile\)/)
   assert.match(source, /pathPickerButton\('pickKubeconfigFile', pickKubeconfigFile\)/)
   assert.match(source, /pathPickerNote,/)
   assert.match(source, /className: 'dsh-k8s-kubeconfig-item-main dsh-k8s-kubeconfig-item-pick'/)
-  assert.match(source, /onClick: \(\) => loadHistoryEntry\(entry\)/)
-  assert.doesNotMatch(source, /labelAction: kubeconfigHistoryAction/)
-  assert.match(source, /labelExtra: kubeconfigHistoryAction/)
-  assert.match(source, /labelRowClass: 'dsh-k8s-history-anchor'/)
-  assert.doesNotMatch(source, /pathPickerButton\('pickKubeconfigFile', pickKubeconfigFile\),\s+kubeconfigHistoryAction,/)
+  assert.match(source, /onClick: \(\) => \{ void onLoadHistoryEntry\(entry\) \}/)
   assert.match(source, /className: 'dsh-k8s-label-btn dsh-k8s-history-trigger'/)
+  assert.match(source, /className: 'dsh-k8s-label-btn dsh-k8s-add-connection'/)
+  assert.match(source, /h\('h2', \{ className: 'dsh-k8s-section-title' \}, t\('connectionSettings'\)\),[\s\S]{0,260}kubeconfigHistoryAction,\s+addConnectionButton\)/)
+  assert.match(source, /className: 'dsh-k8s-settings-head dsh-k8s-history-anchor'/)
+  assert.match(source, /className: 'dsh-k8s-current-card'/)
+  assert.match(source, /className: 'dsh-k8s-modal dsh-k8s-editor-modal'/)
+  assert.ok(source.includes("historyPopoverHint: '点击载入该配置'"))
+  assert.match(source, /dsh-k8s-kubeconfig-item-title-row/)
+  assert.match(source, /dsh-k8s-kubeconfig-edit/)
+  assert.match(source, /onClick: \(\) => openEditConnection\(entry\)/)
+  assert.match(source, /onClick: \(\) => setPendingDeleteName\(entry.connectionName\)/)
   assert.ok(source.includes('top:calc(100% + 8px);left:0;z-index:42;'))
   assert.doesNotMatch(source, /kubectlClear|kubectl-clear|labelAction:/)
+  assert.doesNotMatch(source, /historyLoadLabel', \{ path:/)
+  assert.doesNotMatch(source, /historyDeleteLabel', \{ path:/)
+  assert.doesNotMatch(source, /dsh-k8s-kubeconfig-item-path/)
+})
+
+test('connection editor uses Test & save, a three-second saved state, and the connection name in the status row', () => {
+  assert.match(source, /const SAVED_CLOSE_DELAY_MS = 3000/)
+  assert.match(source, /saveAndTest: 'Test & save'/)
+  assert.match(source, /saveAndTest: '测试并保存'/)
+  assert.match(source, /savedClosing: 'Saved\. Closing in 3 seconds…'/)
+  assert.match(source, /savedClosing: '已保存，3 秒后关闭窗口…'/)
+  assert.match(source, /setSaveMessage\(\{ tone: 'success', text: t\('savedClosing'\) \}\)/)
+  assert.match(source, /await new Promise\(resolve => setTimeout\(resolve, SAVED_CLOSE_DELAY_MS\)\)/)
+  assert.match(source, /const remainingCloseDelay = SAVED_CLOSE_DELAY_MS - \(Date\.now\(\) - savedAt\)/)
+  assert.match(source, /saving \? \(saveClosing \? t\('saved'\) : t\('testingConnection'\)\) : dirty \? t\('saveAndTest'\) : t\('testConnection'\)/)
+  assert.match(source, /dirty && !saving \? h\('span'/)
+  assert.ok(!source.includes('connectionSaved'), 'the saved-and-loaded banner was removed')
+  assert.ok(!source.includes('connectionLoaded'), 'loaded-connection banners are not shown for new connections or history loads')
+  assert.ok(!source.includes('connectionUpdated'), 'editing a saved connection leaves no settings notice either')
+  assert.doesNotMatch(source, /\.dsh-k8s-add-connection/, 'New connection shares the neutral History button style')
+  assert.match(source, /h\('div', \{ className: 'dsh-k8s-status-label' \},\s+currentConnectionName\s+\? h\('span', \{ className: 'dsh-k8s-status-title' \}, currentConnectionName\) : null,\s+h\('span', \{ className: 'dsh-k8s-pill'/)
+  assert.match(source, /\.dsh-k8s-status-title::before\{content:'';display:inline-block;width:3px;height:14px;margin-right:8px;border-radius:999px;background:var\(--dsw-alias-brand-primary\);vertical-align:-2px\}/)
+  assert.doesNotMatch(source, /dsh-k8s-status-card\[data-tone='success'\]/)
+  assert.match(source, /\.dsh-k8s-status-card\[data-tone='error'\]\{border-left:3px solid var\(--dsw-alias-state-error-primary\)\}/)
+  assert.match(source, /\.dsh-k8s-status-card\[data-tone='warn'\]\{border-left:3px solid var\(--dsw-alias-state-warn-primary\)\}/)
+  assert.doesNotMatch(source, /className: 'dsh-k8s-status-title dsh-k8s-mono'/)
 })
 
 test('context errors stay localized instead of exposing the raw Host error text', () => {
@@ -191,77 +224,128 @@ test('context errors stay localized instead of exposing the raw Host error text'
   assert.doesNotMatch(source, /contextsErrorDetail/)
 })
 
-test('kubeconfig history helpers keep per-path settings, default new paths, and cap the list', () => {
+test('connection helpers keep per-connection settings, names, and legacy migration', () => {
   const helpers = loadHistoryHelpers()
   const {
-    parseKubeconfigHistory, historyFromSnapshot, rememberHistory, serializeHistory, draftForKubeconfig,
+    parseKubeconfigHistory, connectionStateFromSnapshot, rememberHistory, serializeHistory, connectionNameKey,
   } = helpers
 
   assert.deepEqual(Array.from(parseKubeconfigHistory('not json')), [])
   assert.deepEqual(Array.from(parseKubeconfigHistory('{"kubeconfig":"/a"}')), [])
   const parsed = parseKubeconfigHistory(JSON.stringify([
-    { kubeconfig: ' /a ', context: 'ctx-a', kubectlPath: '/bin/kubectl', namespace: 'ns-a', allowMutations: false, allowExec: true, timeoutSeconds: 45, maxOutputBytes: 12345 },
-    { kubeconfig: '/a' },
-    { kubeconfig: '' },
+    { connectionName: ' Prod ', kubeconfig: ' /a ', context: 'ctx-a', kubectlPath: '/bin/kubectl', namespace: 'ns-a', allowMutations: false, allowExec: true, timeoutSeconds: 45, maxOutputBytes: 12345 },
+    { connectionName: 'Staging', kubeconfig: '/a', context: 'ctx-b', kubectlPath: '/bin/kubectl-2' },
+    { connectionName: '', kubeconfig: '/legacy', context: 'ctx-l' },
+    { kubeconfig: ' ' },
     null,
-  ]))
-  assert.equal(parsed.length, 1)
+  ]), '/fallback/kubectl')
+  assert.equal(parsed.length, 3, 'same kubeconfig paths are allowed for distinct named connections')
+  assert.equal(parsed[0].connectionName, 'Prod')
   assert.equal(parsed[0].kubeconfig, '/a')
   assert.equal(parsed[0].context, 'ctx-a')
   assert.equal(parsed[0].allowMutations, false)
   assert.equal(parsed[0].allowExec, true)
   assert.equal(parsed[0].timeoutSeconds, 45)
   assert.equal(parsed[0].maxOutputBytes, 12345)
-  assert.equal(parsed[0].kubectlPath, undefined, 'kubectlPath is not part of kubeconfig history')
+  assert.equal(parsed[0].kubectlPath, '/bin/kubectl')
+  assert.equal(parsed[1].connectionName, 'Staging')
+  assert.equal(parsed[1].kubectlPath, '/bin/kubectl-2')
+  assert.equal(parsed[2].kubectlPath, '/fallback/kubectl', 'legacy entries without kubectl inherit the active executable')
+  const explicitEmpty = parseKubeconfigHistory(JSON.stringify([{ connectionName: 'Blank', kubeconfig: '/x', kubectlPath: '' }]), '/fallback/kubectl')
+  assert.equal(explicitEmpty[0].kubectlPath, '', 'an explicit empty kubectl path is not overwritten by the fallback')
 
-  const snapshot = {
+  const legacy = connectionStateFromSnapshot({
     status: 'ready',
-    value: { kubeconfig: '/current', context: '', kubectlPath: '/bin/current-kubectl', namespace: '', allowMutations: true, allowExec: false, timeoutSeconds: 30, maxOutputBytes: 65536 },
-  }
-  const seeded = historyFromSnapshot(snapshot)
-  assert.equal(seeded.length, 1)
-  assert.equal(seeded[0].kubeconfig, '/current')
-  assert.equal(seeded[0].kubectlPath, undefined)
+    value: {
+      kubeconfig: '/home/demo/.kube/config', context: 'active', kubectlPath: '/usr/bin/kubectl', namespace: 'active-ns',
+      allowMutations: true, allowExec: false, timeoutSeconds: 30, maxOutputBytes: 65536,
+      kubeconfigHistory: JSON.stringify([
+        { kubeconfig: '/home/demo/.kube/config', context: 'old', namespace: 'old-ns' },
+        { kubeconfig: '/home/demo/.kube/other', context: 'other' },
+        { kubeconfig: '/home/demo/.kube/other', context: 'other-2' },
+      ]),
+    },
+  })
+  assert.equal(legacy.currentName, 'config', 'legacy active connection gets a deterministic basename')
+  assert.equal(legacy.current.context, 'active', 'the active top-level config wins over an old snapshot of the same path')
+  assert.equal(legacy.current.kubectlPath, '/usr/bin/kubectl')
+  assert.deepEqual(Array.from(legacy.connections.map(entry => entry.connectionName)), ['config', 'other', 'other (2)'])
+  assert.ok(legacy.connections.every(entry => entry.kubectlPath === '/usr/bin/kubectl'))
 
-  const other = {
-    kubeconfig: '/other', context: 'other', kubectlPath: '/bin/kubectl', namespace: 'ns-other',
-    allowMutations: false, allowExec: false, timeoutSeconds: 60, maxOutputBytes: 8192,
-  }
-  const withOther = rememberHistory(seeded, other)
-  assert.equal(withOther.length, 2)
-  assert.equal(withOther[0].kubeconfig, '/other')
-  assert.equal(withOther[0].allowMutations, false)
-  assert.equal(withOther[0].kubectlPath, undefined)
-  const updated = rememberHistory(withOther, { ...other, context: 'other-2' })
-  assert.equal(updated.length, 2)
-  assert.equal(updated[0].context, 'other-2')
+  const named = connectionStateFromSnapshot({
+    status: 'ready',
+    value: {
+      connectionName: 'Prod', kubeconfig: '/a', context: 'prod', kubectlPath: '/bin/ka', namespace: 'prod-ns',
+      allowMutations: true, allowExec: false, timeoutSeconds: 30, maxOutputBytes: 65536,
+      kubeconfigHistory: JSON.stringify([
+        { connectionName: 'Prod', kubeconfig: '/a', context: 'prod', kubectlPath: '/bin/ka', namespace: 'prod-ns' },
+        { connectionName: 'Staging', kubeconfig: '/a', context: 'staging', kubectlPath: '/bin/kb', namespace: 'staging-ns' },
+      ]),
+    },
+  })
+  assert.equal(named.currentName, 'Prod', 'named connections are matched by name even when kubeconfig paths match')
+  assert.equal(named.connections.length, 2)
+  assert.equal(named.connections.find(entry => entry.connectionName === 'Staging').kubectlPath, '/bin/kb', 'each named connection keeps its own kubectl executable')
 
-  const roundTrip = parseKubeconfigHistory(serializeHistory(updated))
-  assert.deepEqual(roundTrip, updated)
-  const fromSnapshotWithHistory = historyFromSnapshot({ status: 'ready', value: { ...snapshot.value, kubeconfig: '/other', kubeconfigHistory: serializeHistory(updated) } })
-  assert.equal(fromSnapshotWithHistory.length, 2)
-  assert.equal(fromSnapshotWithHistory[0].context, 'other-2')
+  const duplicates = connectionStateFromSnapshot({
+    status: 'ready',
+    value: {
+      connectionName: 'Same', kubeconfig: '/one', kubectlPath: '/bin/k', kubeconfigHistory: JSON.stringify([
+        { connectionName: 'Same', kubeconfig: '/two', kubectlPath: '/bin/k2' },
+        { connectionName: 'same', kubeconfig: '/three', kubectlPath: '/bin/k3' },
+      ]),
+    },
+  })
+  assert.equal(duplicates.currentName, 'Same')
+  assert.deepEqual(Array.from(duplicates.connections.map(entry => entry.connectionName)), ['Same', 'same (2)'])
 
-  const newDraft = draftForKubeconfig('/new')
-  assert.equal(newDraft.kubeconfig, '/new')
-  assert.equal(newDraft.context, '')
-  assert.equal(newDraft.kubectlPath, '')
-  assert.equal(newDraft.namespace, '')
-  assert.equal(newDraft.allowMutations, true)
-  assert.equal(newDraft.allowExec, false)
-  assert.equal(newDraft.timeoutSeconds, '30')
-  assert.equal(newDraft.maxOutputBytes, '65536')
-  assert.equal(draftForKubeconfig('/new', '/bin/kubectl').kubectlPath, '/bin/kubectl')
+  const added = rememberHistory(named.connections, {
+    connectionName: 'Dev', kubeconfig: '/dev', context: 'dev', kubectlPath: '/bin/dev', namespace: '',
+    allowMutations: false, allowExec: false, timeoutSeconds: 45, maxOutputBytes: 8192,
+  })
+  assert.equal(added.length, 3)
+  assert.equal(added[0].connectionName, 'Dev')
+  assert.equal(added[0].kubectlPath, '/bin/dev')
+  assert.equal(added[0].allowMutations, false)
+
+  const renamed = rememberHistory(added, { ...added.find(entry => entry.connectionName === 'Staging'), connectionName: 'QA', context: 'qa' }, 'Staging')
+  assert.equal(renamed.length, 3)
+  assert.equal(renamed[0].connectionName, 'QA')
+  assert.ok(!renamed.some(entry => entry.connectionName === 'Staging'))
+  const roundTrip = parseKubeconfigHistory(serializeHistory(renamed))
+  assert.deepEqual(Array.from(roundTrip.map(entry => entry.connectionName)), ['QA', 'Dev', 'Prod'])
+  assert.deepEqual(Array.from(roundTrip.map(entry => entry.kubectlPath)), ['/bin/kb', '/bin/dev', '/bin/ka'])
 
   let many = []
-  for (let index = 0; index < 25; index += 1) many = rememberHistory(many, { ...other, kubeconfig: `/kube/${index}` })
+  for (let index = 0; index < 25; index += 1) {
+    many = rememberHistory(many, {
+      connectionName: `C${index}`, kubeconfig: `/kube/${index}`, context: '', kubectlPath: '/bin/kubectl', namespace: '',
+      allowMutations: true, allowExec: false, timeoutSeconds: 30, maxOutputBytes: 65536,
+    })
+  }
   assert.equal(many.length, 20)
-  assert.equal(many[0].kubeconfig, '/kube/24')
-  assert.equal(many[19].kubeconfig, '/kube/5')
+  assert.equal(many[0].connectionName, 'C24')
+  assert.equal(many[19].connectionName, 'C5')
+  assert.equal(connectionNameKey('  Prod '), connectionNameKey('prod'))
 })
 
-test('path helpers treat Windows slash styles as the same remembered kubeconfig path', () => {
-  const { pathKey, sameConfigValues, parseKubeconfigHistory, historyFromSnapshot, rememberHistory, forwardSlashes } = loadHistoryHelpers()
+test('connection validation requires a unique non-empty name before testing', () => {
+  const { validateDraft, draftFromValue } = loadHistoryHelpers()
+  const t = key => key
+  const base = { ...draftFromValue(undefined), connectionName: 'Prod', kubeconfig: '/kube/config', kubectlPath: '/bin/kubectl' }
+  assert.equal(validateDraft({ ...base, connectionName: '  ' }, t).error, 'validationConnectionNameRequired')
+  assert.equal(validateDraft({ ...base, connectionName: ' prod ' }, t, { otherNames: ['Prod'] }).error, 'validationConnectionNameDuplicate')
+  assert.equal(validateDraft(base, t, { otherNames: ['prod'] }).error, 'validationConnectionNameDuplicate')
+  assert.equal(validateDraft({ ...base, connectionName: 'x'.repeat(65) }, t).error, 'validationConnectionNameInvalid')
+  const ok = validateDraft({ ...base, connectionName: '  Prod  ' }, t, { otherNames: ['Staging'] })
+  assert.equal(ok.error, undefined)
+  assert.equal(ok.values.connectionName, 'Prod')
+  assert.equal(ok.values.kubeconfig, '/kube/config')
+  assert.equal(ok.values.kubectlPath, '/bin/kubectl')
+})
+
+test('path helpers normalize Windows slash styles while named connections stay distinct', () => {
+  const { pathKey, sameConfigValues, parseKubeconfigHistory, connectionStateFromSnapshot, forwardSlashes } = loadHistoryHelpers()
   assert.equal(forwardSlashes('D:\\fixtures\\kubeconfig'), 'D:/fixtures/kubeconfig')
   assert.equal(forwardSlashes('  D:\\fixtures\\kubectl.exe  '), 'D:/fixtures/kubectl.exe')
   assert.equal(forwardSlashes('\\\\server\\share\\config'), '//server/share/config')
@@ -275,34 +359,33 @@ test('path helpers treat Windows slash styles as the same remembered kubeconfig 
   assert.equal(pathKey(null), '')
 
   const entries = parseKubeconfigHistory(JSON.stringify([
-    { kubeconfig: 'D:\\fixtures\\kubeconfig', context: 'win', timeoutSeconds: 45 },
-    { kubeconfig: 'd:/fixtures/kubeconfig', context: 'duplicate' },
-  ]))
-  assert.equal(entries.length, 1)
-  assert.equal(entries[0].context, 'win')
+    { connectionName: 'Win', kubeconfig: 'D:\\fixtures\\kubeconfig', context: 'win', kubectlPath: 'D:\\fixtures\\kubectl.exe', timeoutSeconds: 45 },
+    { connectionName: 'SamePath', kubeconfig: 'd:/fixtures/kubeconfig', context: 'same-path' },
+  ]), 'D:/fixtures/fallback-kubectl.exe')
+  assert.equal(entries.length, 2)
+  assert.equal(entries[0].kubeconfig, 'D:/fixtures/kubeconfig')
+  assert.equal(entries[0].kubectlPath, 'D:/fixtures/kubectl.exe')
+  assert.equal(entries[1].connectionName, 'SamePath')
+  assert.equal(entries[1].kubectlPath, 'D:/fixtures/fallback-kubectl.exe')
 
-  const snap = historyFromSnapshot({
+  const state = connectionStateFromSnapshot({
     status: 'ready',
     value: {
-      kubeconfig: 'D:/fixtures/kubeconfig', context: 'active', timeoutSeconds: 30,
-      kubeconfigHistory: JSON.stringify([{ kubeconfig: 'D:\\fixtures\\kubeconfig', context: 'old', timeoutSeconds: 45 }]),
+      connectionName: 'Win', kubeconfig: 'D:\\fixtures\\kubeconfig', context: 'active', kubectlPath: 'D:\\fixtures\\kubectl.exe',
+      timeoutSeconds: 30, maxOutputBytes: 65536,
+      kubeconfigHistory: JSON.stringify(entries),
     },
   })
-  assert.equal(snap.length, 1, 'a slash-style variant of the active path does not create a duplicate history row')
-  assert.equal(snap[0].context, 'old')
-
-  const changed = rememberHistory(snap, {
-    kubeconfig: 'D:\\fixtures\\kubeconfig', context: 'new', kubectlPath: 'D:\\fixtures\\kubectl.exe',
-    namespace: '', allowMutations: true, allowExec: false, timeoutSeconds: 60, maxOutputBytes: 65536,
-  })
-  assert.equal(changed.length, 1)
-  assert.equal(changed[0].kubeconfig, 'D:/fixtures/kubeconfig')
-  assert.equal(changed[0].kubectlPath, undefined)
-  assert.equal(changed[0].context, 'new')
+  assert.equal(state.currentName, 'Win')
+  assert.equal(state.connections.length, 2)
+  assert.equal(state.current.context, 'active')
+  assert.equal(state.current.kubeconfig, 'D:/fixtures/kubeconfig')
 
   assert.equal(sameConfigValues(
     { kubeconfig: '/x', timeoutSeconds: 30, kubeconfigHistory: '[]' },
     { kubeconfig: '/x', timeoutSeconds: 30, kubeconfigHistory: '[{\"kubeconfig\":\"/y\"}]' },
   ), true)
   assert.equal(sameConfigValues({ kubeconfig: '/x', timeoutSeconds: 30 }, { kubeconfig: '/y', timeoutSeconds: 30 }), false)
+  assert.equal(sameConfigValues({ connectionName: 'A', kubeconfig: '/x', timeoutSeconds: 30 }, { connectionName: 'B', kubeconfig: '/x', timeoutSeconds: 30 }), false)
+  assert.equal(sameConfigValues({ connectionName: 'A', kubeconfig: '/x', timeoutSeconds: 30 }, { connectionName: 'A', kubeconfig: '/x', timeoutSeconds: 30 }), true)
 })

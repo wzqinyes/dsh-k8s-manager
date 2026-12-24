@@ -52,43 +52,58 @@ window.__ModuleLoader__.load({
       expandDetails: 'Expand connection details',
       collapseSection: 'Collapse {section}',
       expandSection: 'Expand {section}',
-      connectionSettingsHint: 'Settings are saved in this DSH profile and apply to the next tool call. The kubectl executable is shared across kubeconfigs; each remembered kubeconfig path keeps its own context, namespace, switches, and limits. The last saved configuration is loaded on startup. The kubeconfig file stays on the DSH host; the plugin never opens or uploads it and shows only connection metadata.',
+      connectionSettingsHint: 'The current connection is shown below in read-only form. Use New connection to add one, or History to load, edit, or delete a saved connection. Each connection keeps its own kubeconfig, context, kubectl executable, namespace, switches, and limits. A successful connection test saves automatically; the last saved connection is loaded on startup. Kubeconfig files stay on the DSH host and are never opened or uploaded.',
       loadingSettings: 'Loading settings…',
       settingsUnavailable: 'The configuration form is not available in this window. Make sure the plugin is enabled, then reopen the K8s Manager page.',
       settingsReadOnly: 'Settings are read-only in this window.',
+      connectionNameLabel: 'Connection name',
+      connectionNameHelp: 'Shown in History. Each connection needs a unique name.',
+      connectionNamePlaceholder: 'e.g. Development cluster',
+      currentConnection: 'Current connection',
+      currentConnectionEmpty: 'No connection is loaded. Use New connection to create one, or load an existing one from History.',
+      newConnection: 'New connection',
+      editConnection: 'Edit connection',
+      newConnectionSubtitle: 'Fill in the connection settings. A successful test saves and loads the connection.',
+      editConnectionSubtitle: 'Update this connection. A successful test saves the changes.',
+      closeEditor: 'Close connection editor',
+      contextAutoValue: 'kubeconfig current-context',
+      valueOn: 'On',
+      valueOff: 'Off',
       kubeconfigLabel: 'Kubeconfig path',
-      kubeconfigHelp: 'Enter the kubeconfig path on the DSH host, or use Choose file to pick one in DSH Desktop. Open History to load a remembered path’s context, namespace, switches, and limits — Save & test applies the selection. The kubectl executable is shared across kubeconfigs and kept when switching paths.',
+      kubeconfigHelp: 'Enter the kubeconfig path on the DSH host, or use Choose file to pick one in DSH Desktop. Selecting a file reads its contexts when this connection’s kubectl executable is set; after typing a path, use the refresh icon or Test connection.',
       kubeconfigPlaceholder: 'Full path to a kubeconfig file',
-      historyHint: 'Removing a remembered path only forgets its settings. The kubeconfig file on disk is not deleted.',
-      historyPopoverHint: 'Select a remembered path to load its saved settings.',
-      historyLoadHint: 'Load the settings saved for this kubeconfig.',
-      historyLoadLabel: 'Load remembered kubeconfig: {path}',
+      historyHint: 'Removing a connection only forgets its saved settings. The kubeconfig file on disk is not deleted.',
+      historyPopoverHint: 'Click to load this connection.',
+      historyLoadHint: 'Load this connection',
+      historyLoadLabel: 'Load connection: {name}',
+      historyEditHint: 'Edit this connection',
+      historyEditLabel: 'Edit connection: {name}',
       historyDelete: 'Remove',
-      historyDeleteLabel: 'Forget remembered kubeconfig: {path}',
-      historyListLabel: 'Remembered kubeconfigs',
+      historyDeleteLabel: 'Remove connection: {name}',
+      historyListLabel: 'Saved connections',
       historyEntry: 'History',
-      historyEmpty: 'No kubeconfig history yet.',
+      historyEmpty: 'No saved connections yet.',
       historyContext: 'Context',
       historyNamespace: 'Default namespace',
       historyCurrent: 'Current',
-      historyDeleteConfirmTitle: 'Remove this kubeconfig config?',
-      historyDeleteConfirmBody: 'This removes the path from remembered configs and forgets its saved settings. The kubeconfig file on disk is not deleted.',
-      historyDeleteActiveWarning: 'This is the current config. After removal, all options—including the kubectl executable—will be reset to defaults.',
-      historyDeletedActive: 'Removed the current config. All options were reset to defaults.',
+      historyDeleteConfirmTitle: 'Remove this connection?',
+      historyDeleteConfirmBody: 'This removes the connection and forgets its saved settings. The kubeconfig file on disk is not deleted.',
+      historyDeleteActiveWarning: 'This is the current connection. After removal, the current settings will be cleared; other saved connections are not affected.',
+      historyDeletedActive: 'Removed the current connection: {name}. Current settings were cleared.',
       cancel: 'Cancel',
       historyDeleting: 'Removing…',
-      historyDeleted: 'Removed the remembered config. The file on disk is untouched.',
-      historyDeleteFailed: 'Could not remove the remembered config: {message}',
-      historyDeleteConflict: 'Could not remove the config because settings changed elsewhere. The latest values were loaded.',
+      historyDeleted: 'Removed connection: {name}. The file on disk is untouched.',
+      historyDeleteFailed: 'Could not remove the connection: {message}',
+      historyDeleteConflict: 'Could not remove the connection because settings changed elsewhere. The latest values were loaded.',
       contextLabel: 'Context',
-      contextHelp: 'Which kubeconfig context to use for kubectl calls. The kubeconfig current-context is selected by default. Choosing a file or a History entry automatically reads its contexts when the kubectl executable is set; after typing a path, use the refresh icon or Save & test. The refresh icon reads with the current form values without saving. This only affects this plugin, not the kubeconfig file.',
+      contextHelp: 'Which kubeconfig context to use for kubectl calls. The kubeconfig current-context is selected by default. Selecting a file automatically reads its contexts when this connection’s kubectl executable is set; after typing a path, use the refresh icon or Test connection. This only affects this plugin, not the kubeconfig file.',
       contextRefresh: 'Refresh contexts',
       contextSelectPlaceholder: 'Select a context',
       contextUnset: 'Not set',
       contextsError: 'Could not read the context list. Check the kubeconfig and kubectl settings.',
       saveBlockedContexts: 'Not saved: fix the context list error first.',
       kubectlLabel: 'kubectl executable',
-      kubectlHelp: 'Full path to the kubectl executable on the DSH host (kubectl.exe on Windows; kubectl on Linux and macOS), or use Choose file to pick it in DSH Desktop. A bare command name is not resolved through PATH.',
+      kubectlHelp: 'Full path to the kubectl executable for this connection on the DSH host (kubectl.exe on Windows; kubectl on Linux and macOS), or use Choose file to pick it in DSH Desktop. A bare command name is not resolved through PATH.',
       filePickerUnavailable: 'File selection is not available in this window. Enter the path directly instead.',
       pickFile: 'Choose file…',
       pickKubeconfigFile: 'Choose a kubeconfig file',
@@ -97,6 +112,9 @@ window.__ModuleLoader__.load({
       fieldHelp: 'Show explanation for {field}',
       requiredField: 'Required',
       validationKubectl: 'Enter or choose the kubectl executable path before saving.',
+      validationConnectionNameRequired: 'Enter a connection name.',
+      validationConnectionNameDuplicate: 'A connection with this name already exists.',
+      validationConnectionNameInvalid: 'Connection name must be at most 64 characters and cannot contain line breaks.',
       kubectlDownloadPrefix: 'Official kubectl download and install: ',
       kubectlPlaceholder: 'Full path to the kubectl executable',
       namespaceLabel: 'Default namespace',
@@ -111,16 +129,15 @@ window.__ModuleLoader__.load({
       timeoutHelp: '5–300 seconds for one kubectl operation.',
       maxOutputLabel: 'Max output (bytes)',
       maxOutputHelp: '4096–262144 bytes of output returned by one tool call.',
-      saveAndTest: 'Save & test',
+      saveAndTest: 'Test & save',
       testConnection: 'Test connection',
       saving: 'Saving…',
+      testingConnection: 'Testing connection…',
+      saved: 'Saved',
+      savedClosing: 'Saved. Closing in 3 seconds…',
       reset: 'Reset',
       unsaved: 'Unsaved changes',
-      savedConnected: 'Saved. The cluster is connected.',
-      savedNotConnected: 'Saved. The connection is not available yet — review the connection error below.',
-      checkedConnection: 'Connection checked.',
       saveConflict: 'Settings changed elsewhere or the write was refused. The latest values were loaded; review the draft and try again.',
-      settingsChangedNotice: 'Settings changed elsewhere. Reset to load the latest values before saving.',
       saveFailed: 'Could not save settings: {message}',
       refreshFailed: 'Could not load cluster state: {message}',
       pageForbidden: 'This page is available only to the owner of this DSH session. Shared viewers cannot read cluster data through it.',
@@ -214,43 +231,58 @@ window.__ModuleLoader__.load({
       expandDetails: '展开连接详情',
       collapseSection: '收起{section}',
       expandSection: '展开{section}',
-      connectionSettingsHint: '设置保存在当前 DSH 配置中，在下一次工具调用时生效。kubectl 可执行文件为全局配置，不随 kubeconfig 切换；每个历史 kubeconfig 路径都会记住各自的上下文、命名空间、开关和限制。启动时默认使用最后一次保存的配置。kubeconfig 文件始终留在 DSH 宿主机上；插件不会打开或上传该文件，只展示连接元数据。',
+      connectionSettingsHint: '这里只读显示当前连接。点击“新增连接”添加连接，点击“历史配置”可载入、编辑或删除已保存的连接。每个连接分别保存 kubeconfig、上下文、kubectl 可执行文件、命名空间、开关和限制；测试通过后自动保存。启动时使用最后一次保存的连接。kubeconfig 文件始终留在 DSH 宿主机上；插件不会打开或上传该文件。',
       loadingSettings: '正在加载设置…',
       settingsUnavailable: '当前窗口无法使用配置表单。请确认插件已启用，然后重新打开 K8s 管理器页面。',
       settingsReadOnly: '当前窗口的设置是只读的。',
+      connectionNameLabel: '连接名称',
+      connectionNameHelp: '用于在“历史配置”中识别这个连接，不能与已有连接重名。',
+      connectionNamePlaceholder: '例如：开发集群',
+      currentConnection: '当前连接',
+      currentConnectionEmpty: '当前没有载入连接。点击“新增连接”创建，或从“历史配置”载入已有连接。',
+      newConnection: '新增连接',
+      editConnection: '编辑连接',
+      newConnectionSubtitle: '填写连接配置，测试通过后会自动保存并载入该连接。',
+      editConnectionSubtitle: '修改这个连接的配置，测试通过后自动保存。',
+      closeEditor: '关闭连接编辑窗口',
+      contextAutoValue: 'kubeconfig 当前上下文',
+      valueOn: '开启',
+      valueOff: '关闭',
       kubeconfigLabel: 'Kubeconfig 路径',
-      kubeconfigHelp: '填写 DSH 宿主机上的 kubeconfig 路径；在 DSH Desktop 中也可以点击“选择文件…”选取。点击“历史配置”可载入历史路径保存的上下文、命名空间、开关和限制——点击“保存并测试”后生效。kubectl 可执行文件为全局配置，切换路径时会保留。',
+      kubeconfigHelp: '填写 DSH 宿主机上的 kubeconfig 路径；在 DSH Desktop 中也可以点击“选择文件…”选取。已填写本连接的 kubectl 可执行文件时，选择文件会自动读取对应上下文；手动填写路径后，请点击刷新图标或“测试连接”。',
       kubeconfigPlaceholder: 'kubeconfig 文件的完整路径',
-      historyHint: '删除历史配置只会移除记住的路径和设置，不会删除磁盘上的 kubeconfig 文件。',
-      historyPopoverHint: '点击历史路径可载入它保存的设置。',
-      historyLoadHint: '载入该路径保存的上下文、命名空间、开关和限制。',
-      historyLoadLabel: '载入历史配置：{path}',
+      historyHint: '删除连接只会移除该连接保存的设置，不会删除磁盘上的 kubeconfig 文件。',
+      historyPopoverHint: '点击载入该配置',
+      historyLoadHint: '载入该连接',
+      historyLoadLabel: '载入连接：{name}',
+      historyEditHint: '编辑该连接配置',
+      historyEditLabel: '编辑连接：{name}',
       historyDelete: '删除',
-      historyDeleteLabel: '删除历史配置：{path}',
-      historyListLabel: '历史 kubeconfig 配置',
+      historyDeleteLabel: '删除连接：{name}',
+      historyListLabel: '已保存的连接',
       historyEntry: '历史配置',
-      historyEmpty: '还没有历史配置。',
+      historyEmpty: '还没有已保存的连接。',
       historyContext: '上下文',
       historyNamespace: '默认命名空间',
       historyCurrent: '当前',
-      historyDeleteConfirmTitle: '删除这个 kubeconfig 配置？',
-      historyDeleteConfirmBody: '这会从历史配置中移除该路径并忘记它保存的设置；磁盘上的 kubeconfig 文件不会被删除。',
-      historyDeleteActiveWarning: '这是当前配置。删除后，所有选项（包括 kubectl 可执行文件）都会恢复为默认值。',
-      historyDeletedActive: '已删除当前配置，所有选项已恢复默认。',
+      historyDeleteConfirmTitle: '删除这个连接？',
+      historyDeleteConfirmBody: '这会移除该连接并忘记它保存的设置；磁盘上的 kubeconfig 文件不会被删除。',
+      historyDeleteActiveWarning: '这是当前连接。删除后，当前设置会被清空并恢复默认；其他已保存的连接不受影响。',
+      historyDeletedActive: '已删除当前连接：{name}。当前设置已清空。',
       cancel: '取消',
       historyDeleting: '正在删除…',
-      historyDeleted: '已删除该历史配置，磁盘上的文件未受影响。',
-      historyDeleteFailed: '删除历史配置失败：{message}',
-      historyDeleteConflict: '设置已在其他地方被修改，未能删除该配置；已加载最新值。',
+      historyDeleted: '已删除连接：{name}。磁盘上的文件未受影响。',
+      historyDeleteFailed: '删除连接失败：{message}',
+      historyDeleteConflict: '设置已在其他地方被修改，未能删除该连接；已加载最新值。',
       contextLabel: '上下文（Context）',
-      contextHelp: '选择本插件调用 kubectl 时使用的 kubeconfig Context；默认选中 kubeconfig 当前上下文。通过文件选择或“历史配置”选定路径后，如果已填写 kubectl 可执行文件，会自动读取对应的 Context 列表；手动填写路径后，请点击刷新图标或“保存并测试”。刷新图标会按当前表单内容重新读取（无需先保存）。只会影响本插件，不会修改 kubeconfig 文件。',
+      contextHelp: '选择本插件调用 kubectl 时使用的 kubeconfig Context；默认选中 kubeconfig 当前上下文。已填写本连接的 kubectl 可执行文件时，选择文件会自动读取对应上下文；手动填写路径后，请点击刷新图标或“测试连接”。只会影响本插件，不会修改 kubeconfig 文件。',
       contextRefresh: '刷新上下文',
       contextSelectPlaceholder: '选择 Context',
       contextUnset: '未指定',
       contextsError: '无法读取上下文列表，请检查 Kubeconfig 和 kubectl 配置。',
       saveBlockedContexts: '未保存：请先处理上下文列表错误。',
       kubectlLabel: 'kubectl 可执行文件',
-      kubectlHelp: '填写 DSH 宿主机上 kubectl 可执行文件的完整路径（Windows 通常为 kubectl.exe；Linux 和 macOS 为 kubectl），在 DSH Desktop 中也可以点击“选择文件…”选取。不会通过 PATH 解析裸命令名。',
+      kubectlHelp: '填写本连接使用的 kubectl 可执行文件在 DSH 宿主机上的完整路径（Windows 通常为 kubectl.exe；Linux 和 macOS 为 kubectl），在 DSH Desktop 中也可以点击“选择文件…”选取。不会通过 PATH 解析裸命令名。',
       filePickerUnavailable: '当前窗口无法使用文件选择器，请直接填写路径。',
       pickFile: '选择文件…',
       pickKubeconfigFile: '选择 kubeconfig 文件',
@@ -259,6 +291,9 @@ window.__ModuleLoader__.load({
       fieldHelp: '显示“{field}”说明',
       requiredField: '必填',
       validationKubectl: '保存前请填写或选择 kubectl 可执行文件。',
+      validationConnectionNameRequired: '请填写连接名称。',
+      validationConnectionNameDuplicate: '连接名称已存在，请换一个。',
+      validationConnectionNameInvalid: '连接名称最多 64 个字符，且不能包含换行。',
       kubectlDownloadPrefix: 'kubectl 官方下载与安装：',
       kubectlPlaceholder: 'kubectl 可执行文件的完整路径',
       namespaceLabel: '默认命名空间',
@@ -273,16 +308,15 @@ window.__ModuleLoader__.load({
       timeoutHelp: '单次 kubectl 操作最长 5–300 秒。',
       maxOutputLabel: '最大输出（字节）',
       maxOutputHelp: '单次工具调用返回的输出上限为 4096–262144 字节。',
-      saveAndTest: '保存并测试',
+      saveAndTest: '测试并保存',
       testConnection: '测试连接',
       saving: '正在保存…',
+      testingConnection: '正在测试连接…',
+      saved: '已保存',
+      savedClosing: '已保存，3 秒后关闭窗口…',
       reset: '重置',
       unsaved: '有未保存的更改',
-      savedConnected: '已保存，集群连接正常。',
-      savedNotConnected: '已保存，但连接仍不可用——请查看下方的连接错误信息。',
-      checkedConnection: '连接检查完成。',
       saveConflict: '设置已在其他地方被修改，或本次写入被拒绝；已加载最新值，请检查草稿后重试。',
-      settingsChangedNotice: '设置已在其他地方被修改。请点击“重置”加载最新值后再保存。',
       saveFailed: '保存设置失败：{message}',
       refreshFailed: '无法加载集群状态：{message}',
       pageForbidden: '此页面仅对当前 DSH 会话的所有者开放；共享查看者无法通过它读取集群数据。',
@@ -392,10 +426,9 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
 .dsh-k8s-link-btn:hover{background:var(--dsw-alias-bg-layer-2)}
 .dsh-k8s-card{background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:16px;padding:20px 22px;box-shadow:0 1px 2px var(--dsw-alias-border-l1),0 18px 44px -36px var(--dsw-alias-label-primary)}
 .dsh-k8s-settings-card{border-color:var(--dsw-alias-border-l2);background:linear-gradient(180deg,var(--dsw-alias-bg-layer-2),var(--dsw-alias-bg-layer-1) 128px)}
-.dsh-k8s-status-card{position:relative;border-left:3px solid var(--dsw-alias-border-l2);background:linear-gradient(135deg,var(--dsw-alias-bg-layer-1),var(--dsw-alias-bg-layer-2))}
-.dsh-k8s-status-card[data-tone='success']{border-left-color:var(--dsw-alias-state-success-primary)}
-.dsh-k8s-status-card[data-tone='error']{border-left-color:var(--dsw-alias-state-error-primary)}
-.dsh-k8s-status-card[data-tone='warn']{border-left-color:var(--dsw-alias-state-warn-primary)}
+.dsh-k8s-status-card{position:relative;background:linear-gradient(135deg,var(--dsw-alias-bg-layer-1),var(--dsw-alias-bg-layer-2))}
+.dsh-k8s-status-card[data-tone='error']{border-left:3px solid var(--dsw-alias-state-error-primary)}
+.dsh-k8s-status-card[data-tone='warn']{border-left:3px solid var(--dsw-alias-state-warn-primary)}
 .dsh-k8s-status-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .dsh-k8s-status-label{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
 .dsh-k8s-status-title{min-width:0;overflow-wrap:anywhere;font-size:17px;font-weight:600;line-height:1.3;letter-spacing:-.01em}
@@ -434,8 +467,19 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
 .dsh-k8s-settings-toggle svg,.dsh-k8s-status-toggle svg,.dsh-k8s-section-toggle svg{display:block;transition:transform .15s ease}
 .dsh-k8s-settings-toggle[aria-expanded='true'] svg,.dsh-k8s-status-toggle[aria-expanded='true'] svg,.dsh-k8s-section-toggle[aria-expanded='true'] svg{transform:rotate(180deg)}
 .dsh-k8s-settings-body[hidden],.dsh-k8s-status-details[hidden],.dsh-k8s-section-body[hidden]{display:none}
+.dsh-k8s-settings-content{display:flex;flex-direction:column;gap:12px;margin-top:14px;min-width:0}
+.dsh-k8s-settings-notice{margin:0}
+.dsh-k8s-current-card{padding:16px 18px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1)}
+.dsh-k8s-current-head{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:13px;padding-bottom:12px;border-bottom:1px solid var(--dsw-alias-border-l1)}
+.dsh-k8s-current-kicker{color:var(--dsw-alias-label-secondary);font-size:11.5px;font-weight:500;line-height:1.5}
+.dsh-k8s-current-name{color:var(--dsw-alias-label-primary);font-size:16px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.dsh-k8s-current-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 22px;margin:0}
+.dsh-k8s-current-item{min-width:0}
+.dsh-k8s-current-wide{grid-column:1/-1}
+.dsh-k8s-current-item dt{margin:0 0 3px;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.4}
+.dsh-k8s-current-item dd{margin:0;color:var(--dsw-alias-label-primary);font-size:13px;line-height:1.55;overflow-wrap:anywhere}
 .dsh-k8s-section-title{margin:0;font-size:15px;font-weight:600;line-height:1.4}
-.dsh-k8s-toolbar .dsh-k8s-section-title::before,.dsh-k8s-settings-head .dsh-k8s-section-title::before{content:'';display:inline-block;width:3px;height:14px;margin-right:8px;border-radius:999px;background:var(--dsw-alias-brand-primary);vertical-align:-2px}
+.dsh-k8s-toolbar .dsh-k8s-section-title::before,.dsh-k8s-settings-head .dsh-k8s-section-title::before,.dsh-k8s-status-title::before{content:'';display:inline-block;width:3px;height:14px;margin-right:8px;border-radius:999px;background:var(--dsw-alias-brand-primary);vertical-align:-2px}
 .dsh-k8s-section-subtitle{margin:4px 0 0;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.5}
 .dsh-k8s-form{display:flex;flex-direction:column;gap:18px;margin-top:18px}
 .dsh-k8s-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
@@ -484,16 +528,20 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
 .dsh-k8s-kubeconfig-item[data-current='true']{border-color:var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1)}
 .dsh-k8s-kubeconfig-item-main{display:flex;flex-direction:column;gap:2px;min-width:0}
 .dsh-k8s-kubeconfig-item-pick{flex:1 1 auto;align-items:stretch;padding:0;border:0;border-radius:6px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
-.dsh-k8s-kubeconfig-item-pick:hover:not(:disabled) .dsh-k8s-kubeconfig-item-path{color:var(--dsw-alias-brand-primary)}
+.dsh-k8s-kubeconfig-item-pick:hover:not(:disabled) .dsh-k8s-kubeconfig-item-name{color:var(--dsw-alias-brand-primary)}
 .dsh-k8s-kubeconfig-item-pick:hover:not(:disabled) .dsh-k8s-kubeconfig-item-meta{color:var(--dsw-alias-label-primary)}
 .dsh-k8s-kubeconfig-item-pick:disabled{cursor:not-allowed;opacity:.6}
-.dsh-k8s-kubeconfig-item-path{color:var(--dsw-alias-label-primary);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.dsh-k8s-kubeconfig-item-title-row{display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap}
+.dsh-k8s-kubeconfig-item-name{color:var(--dsw-alias-label-primary);font-size:13px;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
 .dsh-k8s-kubeconfig-item-meta{color:var(--dsw-alias-label-secondary);font-size:11px;line-height:1.45;overflow-wrap:anywhere}
 .dsh-k8s-kubeconfig-item-actions{display:flex;align-items:center;gap:6px;flex:none}
 .dsh-k8s-kubeconfig-item-tag{padding:1px 6px;border:1px solid var(--dsw-alias-border-l1);border-radius:999px;background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-secondary);font-size:10.5px;line-height:1.5;white-space:nowrap}
-.dsh-k8s-kubeconfig-delete{display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;padding:0;border:1px solid var(--dsw-alias-border-l2);border-radius:7px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font:inherit;font-size:16px;line-height:1;cursor:pointer;transition:border-color .12s ease,color .12s ease,background-color .12s ease}
+.dsh-k8s-kubeconfig-edit,.dsh-k8s-kubeconfig-delete{display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;padding:0;border:1px solid var(--dsw-alias-border-l2);border-radius:7px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font:inherit;font-size:16px;line-height:1;cursor:pointer;transition:border-color .12s ease,color .12s ease,background-color .12s ease}
+.dsh-k8s-kubeconfig-edit svg{display:block}
+.dsh-k8s-kubeconfig-edit:hover:not(:disabled){border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary);background:var(--dsw-alias-bg-overlay)}
+.dsh-k8s-kubeconfig-edit:hover:not(:disabled) svg{color:var(--dsw-alias-brand-primary)}
 .dsh-k8s-kubeconfig-delete:hover:not(:disabled){border-color:var(--dsw-alias-state-error-primary);color:var(--dsw-alias-state-error-primary);background:var(--dsw-alias-bg-overlay)}
-.dsh-k8s-kubeconfig-delete:disabled{opacity:.45;cursor:not-allowed}
+.dsh-k8s-kubeconfig-edit:disabled,.dsh-k8s-kubeconfig-delete:disabled{opacity:.45;cursor:not-allowed}
 .dsh-k8s-file-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dsh-k8s-file-row .dsh-k8s-input{flex:1 1 240px;min-width:0}
 .dsh-k8s-path-btn{flex:none;height:38px;padding:0 13px;border-radius:9px;font-size:12.5px;line-height:1;background:var(--dsw-alias-bg-layer-2)}
@@ -559,12 +607,20 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
 .dsh-k8s-modal-path{display:block;margin:12px 0;padding:8px 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
 .dsh-k8s-modal-warning{margin:0;padding:9px 11px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-size:12px;line-height:1.5}
 .dsh-k8s-modal-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:18px}
+.dsh-k8s-editor-backdrop{z-index:90}
+.dsh-k8s-editor-modal{width:min(880px,100%);max-height:calc(100vh - 40px);overflow-y:auto;padding:22px 24px 20px}
+.dsh-k8s-editor-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.dsh-k8s-editor-close{display:inline-flex;align-items:center;justify-content:center;flex:none;width:30px;height:30px;padding:0;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);cursor:pointer;transition:background-color .12s ease,border-color .12s ease,color .12s ease}
+.dsh-k8s-editor-close:hover:not(:disabled){background:var(--dsw-alias-bg-overlay);border-color:var(--dsw-alias-label-secondary);color:var(--dsw-alias-label-primary)}
+.dsh-k8s-editor-close:disabled{opacity:.5;cursor:not-allowed}
+.dsh-k8s-editor-close svg{display:block}
+.dsh-k8s-editor-form{margin-top:16px}
 .dsh-k8s-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @keyframes dsh-k8s-spin{to{transform:rotate(360deg)}}
 .dsh-k8s-page :focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
 .dsh-k8s-page .dsh-k8s-input:focus-visible,.dsh-k8s-page .dsh-k8s-select:focus-visible{outline-offset:1px}
 @media (max-width:900px){.dsh-k8s-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:700px){.dsh-k8s-brand{gap:10px}.dsh-k8s-brand-mark{width:42px;height:42px;border-radius:12px}.dsh-k8s-title{font-size:22px;line-height:28px}.dsh-k8s-grid{grid-template-columns:1fr}.dsh-k8s-field-wide{grid-column:auto}.dsh-k8s-context-row{flex-wrap:wrap}.dsh-k8s-switch-row{gap:12px}}
+@media (max-width:700px){.dsh-k8s-brand{gap:10px}.dsh-k8s-brand-mark{width:42px;height:42px;border-radius:12px}.dsh-k8s-title{font-size:22px;line-height:28px}.dsh-k8s-grid{grid-template-columns:1fr}.dsh-k8s-field-wide{grid-column:auto}.dsh-k8s-current-grid{grid-template-columns:1fr}.dsh-k8s-current-wide{grid-column:auto}.dsh-k8s-context-row{flex-wrap:wrap}.dsh-k8s-switch-row{gap:12px}.dsh-k8s-editor-modal{padding:18px 16px}}
 @media (max-width:480px){.dsh-k8s-shell{padding-top:22px;padding-bottom:36px}.dsh-k8s-summary{grid-template-columns:1fr}.dsh-k8s-summary-card{padding:15px 16px}.dsh-k8s-card{padding:16px}.dsh-k8s-switch-grid{gap:8px}.dsh-k8s-switch-row{gap:8px;padding:10px 10px}.dsh-k8s-switch-label{font-size:12px}.dsh-k8s-kubeconfig-item{gap:8px;padding:8px}.dsh-k8s-file-row .dsh-k8s-input{flex-basis:100%}.dsh-k8s-file-row .dsh-k8s-path-btn{flex:1 1 auto}}
 @media (prefers-reduced-motion:reduce){.dsh-k8s-page *{transition:none !important}}
 `
@@ -620,6 +676,7 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
     function configFromValue(value) {
       const source = value && typeof value === 'object' ? value : {}
       return {
+        connectionName: typeof source.connectionName === 'string' ? source.connectionName : '',
         kubeconfig: typeof source.kubeconfig === 'string' ? source.kubeconfig : '',
         context: typeof source.context === 'string' ? source.context : '',
         kubectlPath: typeof source.kubectlPath === 'string' ? source.kubectlPath : '',
@@ -645,6 +702,7 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
     }
 
     const HISTORY_LIMIT = 20
+    const SAVED_CLOSE_DELAY_MS = 3000
 
     function forwardSlashes(input) {
       return typeof input === 'string' ? input.trim().replace(/\\/g, '/') : ''
@@ -662,59 +720,119 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
       return value
     }
 
-    // kubectlPath is a global setting and is intentionally not stored per kubeconfig.
-    function historyEntryFromValue(value) {
-      const entry = configFromValue(value)
-      delete entry.kubectlPath
-      return entry
+    const MAX_CONNECTION_NAME_LENGTH = 64
+
+    function connectionNameKey(name) {
+      return typeof name === 'string' ? name.trim().toLowerCase() : ''
     }
 
-    function parseKubeconfigHistory(raw) {
+    function connectionBaseName(kubeconfig) {
+      const clean = forwardSlashes(kubeconfig).replace(/\/+$/, '')
+      if (!clean) return ''
+      const parts = clean.split('/')
+      return parts[parts.length - 1] || ''
+    }
+
+    function uniqueConnectionName(desired, used) {
+      const base = (typeof desired === 'string' ? desired.trim() : '') || 'Connection'
+      let candidate = base
+      let index = 2
+      while (used.has(connectionNameKey(candidate))) {
+        candidate = `${base} (${index})`
+        index += 1
+      }
+      used.add(connectionNameKey(candidate))
+      return candidate
+    }
+
+    function normalizeConnection(entry, fallbackKubectl) {
+      const config = configFromValue(entry)
+      config.connectionName = config.connectionName.trim()
+      config.kubeconfig = forwardSlashes(config.kubeconfig)
+      config.kubectlPath = forwardSlashes(config.kubectlPath)
+      if (fallbackKubectl !== undefined && entry && typeof entry === 'object' && !Object.prototype.hasOwnProperty.call(entry, 'kubectlPath')) {
+        config.kubectlPath = forwardSlashes(fallbackKubectl)
+      }
+      return config
+    }
+
+    function parseKubeconfigHistory(raw, fallbackKubectl = '') {
       if (typeof raw !== 'string' || raw.trim() === '') return []
       let list
       try { list = JSON.parse(raw) } catch { return [] }
       if (!Array.isArray(list)) return []
       const entries = []
-      const seen = new Set()
       for (const item of list) {
         if (!item || typeof item !== 'object') continue
-        const config = historyEntryFromValue(item)
-        const kubeconfig = forwardSlashes(config.kubeconfig)
-        const key = pathKey(kubeconfig)
-        if (!kubeconfig || !key || seen.has(key)) continue
-        seen.add(key)
-        entries.push({ ...config, kubeconfig })
+        const entry = normalizeConnection(item, fallbackKubectl)
+        if (!entry.kubeconfig) continue
+        entries.push(entry)
         if (entries.length >= HISTORY_LIMIT) break
       }
       return entries
     }
 
-    function historyFromSnapshot(snapshot) {
+    function connectionStateFromSnapshot(snapshot) {
       const source = snapshot && snapshot.status === 'ready' ? snapshot.value : undefined
-      const entries = parseKubeconfigHistory(source && source.kubeconfigHistory)
-      const current = historyEntryFromValue(source)
-      current.kubeconfig = forwardSlashes(current.kubeconfig)
-      if (current.kubeconfig && !entries.some(entry => pathKey(entry.kubeconfig) === pathKey(current.kubeconfig))) {
-        entries.unshift(current)
-        if (entries.length > HISTORY_LIMIT) entries.pop()
+      const current = normalizeConnection(source)
+      const entries = parseKubeconfigHistory(source && source.kubeconfigHistory, current.kubectlPath)
+      let activeIndex = -1
+      if (current.kubeconfig) {
+        if (current.connectionName) {
+          activeIndex = entries.findIndex(entry => connectionNameKey(entry.connectionName) === connectionNameKey(current.connectionName))
+        }
+        if (activeIndex < 0) activeIndex = entries.findIndex(entry => pathKey(entry.kubeconfig) === pathKey(current.kubeconfig))
+        if (activeIndex >= 0) {
+          entries[activeIndex] = { ...current, connectionName: current.connectionName || entries[activeIndex].connectionName }
+        } else {
+          entries.unshift({ ...current })
+          activeIndex = 0
+          if (entries.length > HISTORY_LIMIT) entries.pop()
+        }
       }
-      return entries
+      const used = new Set()
+      let currentName = ''
+      if (activeIndex >= 0) {
+        const active = entries[activeIndex]
+        const name = uniqueConnectionName(active.connectionName || connectionBaseName(active.kubeconfig), used)
+        entries[activeIndex] = { ...active, connectionName: name }
+        currentName = name
+      }
+      for (let index = 0; index < entries.length; index += 1) {
+        if (index === activeIndex) continue
+        const entry = entries[index]
+        entries[index] = { ...entry, connectionName: uniqueConnectionName(entry.connectionName || connectionBaseName(entry.kubeconfig), used) }
+      }
+      return { connections: entries, currentName, current: activeIndex >= 0 ? entries[activeIndex] : null }
     }
 
-    function rememberHistory(entries, values) {
-      const kubeconfig = typeof values.kubeconfig === 'string' ? values.kubeconfig.trim() : ''
-      if (!kubeconfig) return entries
-      const key = pathKey(kubeconfig)
-      const nextEntry = { ...historyEntryFromValue(values), kubeconfig: forwardSlashes(kubeconfig) }
-      return [nextEntry, ...entries.filter(entry => pathKey(entry.kubeconfig) !== key)].slice(0, HISTORY_LIMIT)
+    function historyFromSnapshot(snapshot) {
+      return connectionStateFromSnapshot(snapshot).connections
+    }
+
+    function connectionFromValues(values) {
+      const entry = normalizeConnection(values)
+      return {
+        connectionName: entry.connectionName.trim(),
+        kubeconfig: entry.kubeconfig,
+        context: entry.context.trim(),
+        kubectlPath: entry.kubectlPath,
+        namespace: entry.namespace.trim(),
+        allowMutations: entry.allowMutations,
+        allowExec: entry.allowExec,
+        timeoutSeconds: entry.timeoutSeconds,
+        maxOutputBytes: entry.maxOutputBytes,
+      }
+    }
+
+    function rememberHistory(entries, values, originalName = '') {
+      const next = connectionFromValues(values)
+      const replaceKey = connectionNameKey(originalName || next.connectionName)
+      return [next, ...entries.filter(entry => connectionNameKey(entry.connectionName) !== replaceKey)].slice(0, HISTORY_LIMIT)
     }
 
     function serializeHistory(entries) {
-      return JSON.stringify(entries.map(entry => historyEntryFromValue(entry)))
-    }
-
-    function draftForKubeconfig(kubeconfig, kubectlPath = '') {
-      return { ...draftFromValue(undefined), kubeconfig, kubectlPath }
+      return JSON.stringify(entries.map(entry => connectionFromValues(entry)))
     }
 
     function preferredNamespace(configured, items) {
@@ -725,7 +843,7 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
       return names[0] || ''
     }
 
-    const CONFIG_KEYS = ['kubeconfig', 'context', 'kubectlPath', 'namespace', 'allowMutations', 'allowExec', 'timeoutSeconds', 'maxOutputBytes']
+    const CONFIG_KEYS = ['connectionName', 'kubeconfig', 'context', 'kubectlPath', 'namespace', 'allowMutations', 'allowExec', 'timeoutSeconds', 'maxOutputBytes']
 
     function sameConfigValues(left, right) {
       const a = configFromValue(left)
@@ -742,7 +860,12 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
       return true
     }
 
-    function validateDraft(draft, t) {
+    function validateDraft(draft, t, options = {}) {
+      const connectionName = String(draft.connectionName ?? '').trim()
+      if (connectionName === '') return { error: t('validationConnectionNameRequired') }
+      if (connectionName.length > MAX_CONNECTION_NAME_LENGTH || /[\u0000\r\n]/.test(connectionName)) return { error: t('validationConnectionNameInvalid') }
+      const otherNames = Array.isArray(options.otherNames) ? options.otherNames : []
+      if (otherNames.some(name => connectionNameKey(name) === connectionNameKey(connectionName))) return { error: t('validationConnectionNameDuplicate') }
       const timeout = Number(String(draft.timeoutSeconds).trim())
       if (!Number.isInteger(timeout) || timeout < 5 || timeout > 300) return { error: t('validationTimeout') }
       const maxOutputBytes = Number(String(draft.maxOutputBytes).trim())
@@ -755,6 +878,7 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
       if (context.length > 253 || /[\u0000\r\n]/.test(context)) return { error: t('validationContext') }
       return {
         values: {
+          connectionName,
           kubeconfig: forwardSlashes(draft.kubeconfig),
           context,
           kubectlPath: forwardSlashes(draft.kubectlPath),
@@ -812,9 +936,9 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
     }
 
     function Field(props) {
-      const { t, id, label, help, error, wide, required, children, labelExtra, labelRowClass } = props
+      const { t, id, label, help, error, wide, required, children, labelExtra } = props
       return h('div', { className: `dsh-k8s-field${wide ? ' dsh-k8s-field-wide' : ''}` },
-        h('div', { className: `dsh-k8s-label-row${labelRowClass ? ` ${labelRowClass}` : ''}` },
+        h('div', { className: 'dsh-k8s-label-row' },
           h('label', { className: 'dsh-k8s-label', htmlFor: id },
             label,
             required ? h('span', { className: 'dsh-k8s-required', 'aria-hidden': true, title: t('requiredField') }, ' *') : null),
@@ -963,14 +1087,14 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
       const [logTarget, setLogTarget] = useState(null)
       const [contextsLoading, setContextsLoading] = useState(false)
       const [showContextError, setShowContextError] = useState(false)
-      const [externalChange, setExternalChange] = useState(false)
+      const [editor, setEditor] = useState(null)
+      const [connectionNotice, setConnectionNotice] = useState(null)
       const [historyBusy, setHistoryBusy] = useState(null)
       const [historyOpen, setHistoryOpen] = useState(false)
-      const [pendingDeletePath, setPendingDeletePath] = useState(null)
+      const [pendingDeleteName, setPendingDeleteName] = useState(null)
       const overviewControllerRef = useRef(null)
       const contextsControllerRef = useRef(null)
       const logTriggerRef = useRef(null)
-      const draftBaseRef = useRef(null)
       const autoOpenedSettingsRef = useRef(false)
       const kubeconfigFileRef = useRef(null)
       const kubectlFileRef = useRef(null)
@@ -978,35 +1102,21 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
       const namespaceTouchedRef = useRef(false)
       selectedNamespaceRef.current = selectedNamespace
 
-      const baseDraft = useMemo(() => draftFromValue(snapshot.status === 'ready' ? snapshot.value : undefined), [snapshot])
-      const history = useMemo(() => historyFromSnapshot(snapshot), [snapshot])
-      const activeKubeconfigKey = pathKey(configFromValue(snapshot.status === 'ready' ? snapshot.value : undefined).kubeconfig)
-      const dirty = !sameDraft(draft, baseDraft)
-      const dirtyRef = useRef(dirty)
-      const initializedDraftRef = useRef(false)
-      dirtyRef.current = dirty
-      useEffect(() => {
-        if (snapshot.status !== 'ready') return
-        if (!initializedDraftRef.current) {
-          setDraft(draftFromValue(snapshot.value))
-          draftBaseRef.current = { revision: snapshot.revision, value: snapshot.value }
-          initializedDraftRef.current = true
-          return
-        }
-        if (!dirtyRef.current) {
-          setDraft(draftFromValue(snapshot.value))
-          draftBaseRef.current = { revision: snapshot.revision, value: snapshot.value }
-          setExternalChange(false)
-          return
-        }
-        if (draftBaseRef.current && snapshot.revision !== draftBaseRef.current.revision) {
-          if (sameConfigValues(snapshot.value, draftBaseRef.current.value)) {
-            draftBaseRef.current = { revision: snapshot.revision, value: snapshot.value }
-          } else {
-            setExternalChange(true)
-          }
-        }
-      }, [snapshot])
+      const connectionState = useMemo(() => connectionStateFromSnapshot(snapshot), [snapshot])
+      const history = connectionState.connections
+      const currentConnection = connectionState.current
+      const currentConnectionName = connectionState.currentName
+      const activeKubeconfigKey = pathKey(currentConnection ? currentConnection.kubeconfig : '')
+      const editorBaseDraft = editor
+        ? (editor.mode === 'edit' ? draftFromValue(editor.original) : draftFromValue(undefined))
+        : draftFromValue(snapshot.status === 'ready' ? snapshot.value : undefined)
+      const dirty = Boolean(editor) && !sameDraft(draft, editorBaseDraft)
+      const saveClosing = Boolean(saving && saveMessage && saveMessage.tone === 'success')
+      const editorOtherNames = editor
+        ? history
+          .filter(entry => !(editor.mode === 'edit' && connectionNameKey(entry.connectionName) === connectionNameKey(editor.originalName)))
+          .map(entry => entry.connectionName)
+        : []
 
       useEffect(() => {
         const unsubscribe = form.subscribe(() => setSnapshot(form.getSnapshot()))
@@ -1015,15 +1125,26 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
       }, [form])
 
       useEffect(() => {
-        if (pendingDeletePath === null && !historyOpen) return undefined
+        if (snapshot.status !== 'ready') return
+        if (!editor) setDraft(draftFromValue(snapshot.value))
+      }, [snapshot, editor])
+
+      useEffect(() => {
+        if (pendingDeleteName === null && !historyOpen && !editor) return undefined
         const onKeyDown = event => {
           if (event.key !== 'Escape') return
-          if (pendingDeletePath !== null) setPendingDeletePath(null)
+          if (pendingDeleteName !== null) setPendingDeleteName(null)
+          else if (editor && !saving) {
+            setEditor(null)
+            setSaveMessage(null)
+            setShowContextError(false)
+            setHistoryOpen(false)
+          }
           else setHistoryOpen(false)
         }
         window.addEventListener('keydown', onKeyDown)
         return () => window.removeEventListener('keydown', onKeyDown)
-      }, [pendingDeletePath, historyOpen])
+      }, [pendingDeleteName, historyOpen, editor, saving])
 
       useEffect(() => {
         return () => {
@@ -1147,17 +1268,55 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
 
       const onRefresh = async () => {
         if (saving) return
-        setSaveMessage(null)
+        setConnectionNotice(null)
         const result = await refreshAll(selectedNamespaceRef.current)
         setShowContextError(Boolean(result.contexts && result.contexts.ok === false))
       }
 
+      const closeEditor = () => {
+        if (saving) return
+        const wasEditing = editor && editor.mode === 'edit'
+        setEditor(null)
+        setSaveMessage(null)
+        setShowContextError(false)
+        setHistoryOpen(false)
+        if (wasEditing) void loadContexts()
+      }
+
+      const openNewConnection = () => {
+        if (!configReady || saving || historyBusy !== null || editor) return
+        setHistoryOpen(false)
+        setPendingDeleteName(null)
+        setConnectionNotice(null)
+        setSaveMessage(null)
+        setShowContextError(false)
+        setDraft(draftFromValue(undefined))
+        setEditor({ mode: 'new', originalName: null, original: null })
+        setSettingsOpen(true)
+      }
+
+      const openEditConnection = (entry) => {
+        if (!configReady || saving || historyBusy !== null || editor || !entry) return
+        setHistoryOpen(false)
+        setPendingDeleteName(null)
+        setConnectionNotice(null)
+        setSaveMessage(null)
+        setShowContextError(false)
+        setDraft(draftFromValue(entry))
+        setEditor({ mode: 'edit', originalName: entry.connectionName, original: { ...entry } })
+        setSettingsOpen(true)
+        if (forwardSlashes(entry.kubectlPath) !== '') void refreshContextsForDraft(entry)
+      }
+
       const onReset = () => {
-        setDraft(externalChange && snapshot.status === 'ready' ? draftFromValue(snapshot.value) : draftFromValue(undefined))
-        if (snapshot.status === 'ready') draftBaseRef.current = { revision: snapshot.revision, value: snapshot.value }
-        setExternalChange(false)
+        if (!editor) return
+        const nextDraft = editor.mode === 'edit' ? draftFromValue(editor.original) : draftFromValue(undefined)
+        setDraft(nextDraft)
         setShowContextError(false)
         setSaveMessage(null)
+        if (forwardSlashes(nextDraft.kubectlPath) !== '' && forwardSlashes(nextDraft.kubeconfig) !== '') {
+          void refreshContextsForDraft(nextDraft)
+        }
       }
 
       const editField = (key, value) => {
@@ -1213,14 +1372,10 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
         }
         setSaveMessage(null)
         setShowContextError(false)
-        const entry = history.find(item => pathKey(item.kubeconfig) === pathKey(path))
-        let nextDraft = null
-        if (entry) nextDraft = { ...draftFromValue(entry), kubectlPath: draft.kubectlPath }
-        else if (pathKey(draft.kubeconfig) !== pathKey(path)) nextDraft = draftForKubeconfig(path, draft.kubectlPath)
-        if (nextDraft) {
-          setDraft(nextDraft)
-          refreshContextsForDraft(nextDraft)
-        }
+        if (pathKey(draft.kubeconfig) === pathKey(path)) return
+        const nextDraft = { ...draft, kubeconfig: path, context: '' }
+        setDraft(nextDraft)
+        void refreshContextsForDraft(nextDraft)
       }
 
       const onKubectlFileChange = (event) => {
@@ -1238,68 +1393,90 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
         editField('kubectlPath', path)
       }
 
-      const loadHistoryEntry = (entry) => {
-        if (!entry) return
-        const nextDraft = { ...draftFromValue(entry), kubectlPath: draft.kubectlPath }
-        setDraft(nextDraft)
-        setSaveMessage(null)
-        setShowContextError(false)
+      const onLoadHistoryEntry = async (entry) => {
+        if (!entry || saving || historyBusy !== null) return
+        const name = entry.connectionName
+        const nameKey = connectionNameKey(name)
         setHistoryOpen(false)
-        void refreshContextsForDraft(nextDraft)
-      }
-
-      const onDeleteHistory = async (entry) => {
-        if (saving || historyBusy) return
-        const base = draftBaseRef.current
-        if (base === null) return
-        const key = pathKey(entry.kubeconfig)
-        if (!key) return
-        const currentSnapshot = form.getSnapshot()
-        const current = configFromValue(currentSnapshot.status === 'ready' ? currentSnapshot.value : undefined)
-        const deletingActive = key === pathKey(current.kubeconfig)
-        const defaults = configFromValue(undefined)
-        setShowContextError(false)
-        setHistoryBusy(key)
-        setSaveMessage({ tone: 'idle', text: t('historyDeleting') })
+        setPendingDeleteName(null)
+        setConnectionNotice(null)
+        const baseSnapshot = form.getSnapshot()
+        if (baseSnapshot.status !== 'ready' || baseSnapshot.writable === false) return
+        const baseState = connectionStateFromSnapshot(baseSnapshot)
+        if (connectionNameKey(baseState.currentName) === nameKey) {
+          return
+        }
+        setHistoryBusy(nameKey)
         try {
-          const remainingHistory = history.filter(item => pathKey(item.kubeconfig) !== key)
-          const ops = [{
-            op: 'set',
-            path: ['kubeconfigHistory'],
-            value: serializeHistory(remainingHistory),
-          }]
-          if (deletingActive) {
-            for (const field of CONFIG_KEYS) {
-              if (current[field] !== defaults[field]) ops.push({ op: 'set', path: [field], value: defaults[field] })
-            }
-          }
+          const values = connectionFromValues(entry)
+          const nextConnections = [
+            values,
+            ...baseState.connections.filter(item => connectionNameKey(item.connectionName) !== nameKey),
+          ].slice(0, HISTORY_LIMIT)
+          const ops = buildOps(baseSnapshot.value, values)
+          ops.push({ op: 'set', path: ['kubeconfigHistory'], value: serializeHistory(nextConnections) })
           let accepted = false
           try {
-            accepted = await form.mutate(ops, base.revision)
+            accepted = await form.mutate(ops, baseSnapshot.revision)
           } catch (error) {
-            setSaveMessage({ tone: 'error', text: t('historyDeleteFailed', { message: errorMessage(error, t) }) })
+            setConnectionNotice({ tone: 'error', text: t('saveFailed', { message: errorMessage(error, t) }) })
             return
           }
           if (!accepted) {
             const latest = form.getSnapshot()
-            if (latest.status === 'ready') {
-              setSnapshot(latest)
-              setDraft(draftFromValue(latest.value))
-              draftBaseRef.current = { revision: latest.revision, value: latest.value }
-              setExternalChange(false)
-            }
-            setSaveMessage({ tone: 'error', text: t('historyDeleteConflict') })
+            if (latest.status === 'ready') setSnapshot(latest)
+            setConnectionNotice({ tone: 'error', text: t('saveConflict') })
+            return
+          }
+          namespaceTouchedRef.current = false
+          setSelectedNamespace('')
+          selectedNamespaceRef.current = ''
+          setLogTarget(null)
+          const refreshResult = await refreshAll('')
+          setShowContextError(Boolean(refreshResult.contexts && refreshResult.contexts.ok === false))
+          setSettingsOpen(true)
+        } finally {
+          setHistoryBusy(null)
+        }
+      }
+
+      const onDeleteHistory = async (entry) => {
+        if (saving || historyBusy !== null || !entry) return
+        const name = entry.connectionName
+        const nameKey = connectionNameKey(name)
+        if (!nameKey) return
+        const currentSnapshot = form.getSnapshot()
+        if (currentSnapshot.status !== 'ready' || currentSnapshot.writable === false) return
+        const currentState = connectionStateFromSnapshot(currentSnapshot)
+        const deletingActive = nameKey === connectionNameKey(currentState.currentName)
+        const remainingHistory = currentState.connections.filter(item => connectionNameKey(item.connectionName) !== nameKey)
+        const defaults = configFromValue(undefined)
+        const current = configFromValue(currentSnapshot.value)
+        const ops = [{ op: 'set', path: ['kubeconfigHistory'], value: serializeHistory(remainingHistory) }]
+        if (deletingActive) {
+          for (const field of CONFIG_KEYS) {
+            if (current[field] !== defaults[field]) ops.push({ op: 'set', path: [field], value: defaults[field] })
+          }
+        }
+        setShowContextError(false)
+        setHistoryBusy(nameKey)
+        setConnectionNotice({ tone: 'idle', text: t('historyDeleting') })
+        try {
+          let accepted = false
+          try {
+            accepted = await form.mutate(ops, currentSnapshot.revision)
+          } catch (error) {
+            setConnectionNotice({ tone: 'error', text: t('historyDeleteFailed', { message: errorMessage(error, t) }) })
+            return
+          }
+          if (!accepted) {
+            const latest = form.getSnapshot()
+            if (latest.status === 'ready') setSnapshot(latest)
+            setConnectionNotice({ tone: 'error', text: t('historyDeleteConflict') })
             return
           }
           const next = form.getSnapshot()
-          if (next.status === 'ready') {
-            setSnapshot(next)
-            draftBaseRef.current = { revision: next.revision, value: next.value }
-            if (deletingActive || pathKey(draft.kubeconfig) === key) {
-              setDraft(draftFromValue(next.value))
-            }
-            setExternalChange(false)
-          }
+          if (next.status === 'ready') setSnapshot(next)
           if (deletingActive) {
             if (overviewControllerRef.current) overviewControllerRef.current.abort()
             if (contextsControllerRef.current) contextsControllerRef.current.abort()
@@ -1319,104 +1496,122 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
             setShowContextError(false)
           }
           if (remainingHistory.length === 0) setHistoryOpen(false)
-          setSaveMessage({ tone: 'success', text: t(deletingActive ? 'historyDeletedActive' : 'historyDeleted') })
+          setConnectionNotice({ tone: 'success', text: t(deletingActive ? 'historyDeletedActive' : 'historyDeleted', { name }) })
         } finally {
           setHistoryBusy(null)
         }
       }
 
       const confirmDeleteHistory = () => {
-        const path = pendingDeletePath
-        setPendingDeletePath(null)
-        if (path === null) return
-        const entry = history.find(item => pathKey(item.kubeconfig) === pathKey(path))
+        const name = pendingDeleteName
+        setPendingDeleteName(null)
+        if (name === null) return
+        const entry = history.find(item => connectionNameKey(item.connectionName) === connectionNameKey(name))
         if (entry) void onDeleteHistory(entry)
       }
 
       const onSubmit = async (event) => {
         if (event) event.preventDefault()
-        if (saving) return
-        setSettingsOpen(true)
+        if (saving || !editor) return
+        const editorMode = editor.mode
+        const editOriginalKey = editorMode === 'edit' ? connectionNameKey(editor.originalName) : ''
         setShowContextError(false)
-        const checked = validateDraft(draft, t)
+        const baseSnapshot = form.getSnapshot()
+        if (baseSnapshot.status !== 'ready' || baseSnapshot.writable === false) {
+          setSaveMessage({ tone: 'error', text: t('settingsUnavailable') })
+          return
+        }
+        const baseState = connectionStateFromSnapshot(baseSnapshot)
+        const otherNames = baseState.connections
+          .filter(entry => !(editorMode === 'edit' && connectionNameKey(entry.connectionName) === editOriginalKey))
+          .map(entry => entry.connectionName)
+        const checked = validateDraft(draft, t, { otherNames })
         if (checked.error) {
           setSaveMessage({ tone: 'error', text: checked.error })
           return
         }
-        if (draft.kubeconfig !== checked.values.kubeconfig || draft.kubectlPath !== checked.values.kubectlPath) {
-          setDraft(previous => ({ ...previous, kubeconfig: checked.values.kubeconfig, kubectlPath: checked.values.kubectlPath }))
-        }
-        const base = draftBaseRef.current
-        if (base === null) {
-          setSaveMessage({ tone: 'error', text: t('settingsUnavailable') })
-          return
-        }
-        if (externalChange) {
-          setSaveMessage({ tone: 'error', text: t('settingsChangedNotice') })
-          return
-        }
-        const ops = buildOps(base.value, checked.values)
-        if (ops.length > 0) {
-          const nextHistory = rememberHistory(historyFromSnapshot(form.getSnapshot()), checked.values)
-          ops.push({ op: 'set', path: ['kubeconfigHistory'], value: serializeHistory(nextHistory) })
+        if (draft.connectionName !== checked.values.connectionName || draft.kubeconfig !== checked.values.kubeconfig || draft.kubectlPath !== checked.values.kubectlPath) {
+          setDraft(previous => ({
+            ...previous,
+            connectionName: checked.values.connectionName,
+            kubeconfig: checked.values.kubeconfig,
+            kubectlPath: checked.values.kubectlPath,
+          }))
         }
         setSaving(true)
-        setSaveMessage({ tone: 'idle', text: t('saving') })
+        setSaveMessage({ tone: 'idle', text: t('testingConnection') })
         try {
           // Do not persist a kubeconfig/kubectl pair whose context list cannot be read.
           const contextProbe = await loadContexts({ kubeconfig: checked.values.kubeconfig, kubectlPath: checked.values.kubectlPath })
           if (!contextProbe || contextProbe.ok !== true) {
             setShowContextError(true)
-            setSaveMessage({ tone: 'error', text: t(ops.length > 0 ? 'saveBlockedContexts' : 'contextsError') })
+            setSaveMessage({ tone: 'error', text: t('saveBlockedContexts') })
             return
           }
-          if (ops.length > 0) {
-            let accepted = false
-            try {
-              accepted = await form.mutate(ops, base.revision)
-            } catch (error) {
-              setSaveMessage({ tone: 'error', text: t('saveFailed', { message: errorMessage(error, t) }) })
-              return
-            }
-            if (!accepted) {
-              const latest = form.getSnapshot()
-              if (latest.status === 'ready') {
-                setDraft(draftFromValue(latest.value))
-                draftBaseRef.current = { revision: latest.revision, value: latest.value }
-                setExternalChange(false)
-              }
-              setSaveMessage({ tone: 'error', text: t('saveConflict') })
-              return
-            }
-            const nextSnapshot = form.getSnapshot()
-            if (nextSnapshot.status === 'ready') {
-              setDraft(draftFromValue(nextSnapshot.value))
-              draftBaseRef.current = { revision: nextSnapshot.revision, value: nextSnapshot.value }
-              setExternalChange(false)
+          setSaveMessage({ tone: 'idle', text: t('saving') })
+          const editingCurrent = editorMode === 'edit' && editOriginalKey === connectionNameKey(baseState.currentName)
+          const isNew = editorMode === 'new'
+          let nextConnections = rememberHistory(baseState.connections, checked.values, editorMode === 'edit' ? editor.originalName : '')
+          if (!isNew && !editingCurrent && baseState.current) {
+            const activeKey = connectionNameKey(baseState.current.connectionName)
+            if (!nextConnections.some(entry => connectionNameKey(entry.connectionName) === activeKey)) {
+              nextConnections = [...nextConnections, connectionFromValues(baseState.current)].slice(0, HISTORY_LIMIT)
             }
           }
-          const previousConfig = configFromValue(base.value)
+          const historyValue = serializeHistory(nextConnections)
+          let ops
+          if (editorMode === 'edit' && !editingCurrent) {
+            ops = [{ op: 'set', path: ['kubeconfigHistory'], value: historyValue }]
+          } else {
+            ops = buildOps(baseSnapshot.value, checked.values)
+            ops.push({ op: 'set', path: ['kubeconfigHistory'], value: historyValue })
+          }
+          let accepted = false
+          try {
+            accepted = await form.mutate(ops, baseSnapshot.revision)
+          } catch (error) {
+            setSaveMessage({ tone: 'error', text: t('saveFailed', { message: errorMessage(error, t) }) })
+            return
+          }
+          if (!accepted) {
+            const latest = form.getSnapshot()
+            if (latest.status === 'ready') setSnapshot(latest)
+            setSaveMessage({ tone: 'error', text: t('saveConflict') })
+            return
+          }
+          const savedAt = Date.now()
+          const nextSnapshot = form.getSnapshot()
+          if (nextSnapshot.status === 'ready') setSnapshot(nextSnapshot)
+          setShowContextError(false)
+          setHistoryOpen(false)
+          setSaveMessage({ tone: 'success', text: t('savedClosing') })
+          if (editorMode === 'edit' && !editingCurrent) {
+            await new Promise(resolve => setTimeout(resolve, SAVED_CLOSE_DELAY_MS))
+            setEditor(null)
+            setSaveMessage(null)
+            setSettingsOpen(true)
+            void loadContexts()
+            return
+          }
+          const previousConfig = configFromValue(baseSnapshot.value)
           const targetChanged = pathKey(previousConfig.kubeconfig) !== pathKey(checked.values.kubeconfig)
             || previousConfig.context.trim() !== checked.values.context
           const defaultNamespaceChanged = previousConfig.namespace.trim() !== checked.values.namespace.trim()
           let nextNamespace = selectedNamespaceRef.current
-          if (targetChanged || defaultNamespaceChanged) {
+          if (isNew || targetChanged || defaultNamespaceChanged) {
             nextNamespace = ''
             namespaceTouchedRef.current = false
             setSelectedNamespace('')
             selectedNamespaceRef.current = ''
             setLogTarget(null)
           }
+          setSettingsOpen(true)
           const refreshResult = await refreshAll(nextNamespace)
-          const nextOverview = refreshResult.overview
           setShowContextError(Boolean(refreshResult.contexts && refreshResult.contexts.ok === false))
-          if (ops.length === 0) {
-            setSaveMessage({ tone: nextOverview && nextOverview.connection && nextOverview.connection.ok ? 'success' : 'warn', text: t('checkedConnection') })
-          } else if (nextOverview && nextOverview.connection && nextOverview.connection.ok) {
-            setSaveMessage({ tone: 'success', text: t('savedConnected') })
-          } else {
-            setSaveMessage({ tone: 'warn', text: t('savedNotConnected') })
-          }
+          const remainingCloseDelay = SAVED_CLOSE_DELAY_MS - (Date.now() - savedAt)
+          if (remainingCloseDelay > 0) await new Promise(resolve => setTimeout(resolve, remainingCloseDelay))
+          setEditor(null)
+          setSaveMessage(null)
         } finally {
           setSaving(false)
         }
@@ -1424,7 +1619,8 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
 
       const configReady = snapshot.status === 'ready' && snapshot.writable !== false
       const inputsDisabled = !configReady || saving || historyBusy !== null
-      const resetAvailable = externalChange || !sameDraft(draft, draftFromValue(undefined))
+      const historyActionsDisabled = !configReady || saving || historyBusy !== null || Boolean(editor)
+      const resetAvailable = Boolean(editor) && !sameDraft(draft, editorBaseDraft)
       const connection = overview ? overview.connection : null
       const connected = Boolean(connection && connection.ok)
       const connectionTone = connection ? (connection.ok ? 'success' : 'error') : (loading ? 'idle' : 'error')
@@ -1486,7 +1682,7 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
           h('path', { d: 'M8 7.2v3.4', stroke: 'currentColor', strokeWidth: 1.35, strokeLinecap: 'round' }),
           h('circle', { cx: 8, cy: 5.2, r: 0.8, fill: 'currentColor' })),
         h('span', null, t('pathPickerNote'))) : null
-      const pendingDeleteIsActive = pendingDeletePath !== null && activeKubeconfigKey !== '' && pathKey(pendingDeletePath) === activeKubeconfigKey
+      const pendingDeleteIsActive = pendingDeleteName !== null && connectionNameKey(pendingDeleteName) === connectionNameKey(currentConnectionName)
       const contextRefreshButton = h('button', {
         type: 'button', className: 'dsh-k8s-refresh-btn',
         title: t('contextRefresh'), 'aria-label': t('contextRefresh'),
@@ -1503,6 +1699,7 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
         historyOpen ? h('div', { className: 'dsh-k8s-history-backdrop', onMouseDown: () => setHistoryOpen(false) }) : null,
         h('button', {
           type: 'button', className: 'dsh-k8s-label-btn dsh-k8s-history-trigger',
+          disabled: historyActionsDisabled,
           'aria-expanded': historyOpen ? 'true' : 'false', 'aria-controls': 'dsh-k8s-history-popover', 'aria-haspopup': 'dialog',
           onClick: () => setHistoryOpen(value => !value),
         },
@@ -1517,32 +1714,54 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
         history.length > 0 ? h('p', { className: 'dsh-k8s-history-popover-note' }, t('historyPopoverHint')) : null,
         history.length > 0 ? h('div', { className: 'dsh-k8s-kubeconfig-list', role: 'list' },
           history.map(entry => {
-            const entryKey = pathKey(entry.kubeconfig)
-            const inUse = entryKey !== '' && entryKey === activeKubeconfigKey
+            const entryKey = connectionNameKey(entry.connectionName)
+            const inUse = entryKey !== '' && entryKey === connectionNameKey(currentConnectionName)
             const entryContext = entry.context || (inUse ? effectiveActiveContext : '') || t('contextUnset')
             return h('div', {
-              key: entryKey || entry.kubeconfig, role: 'listitem', className: 'dsh-k8s-kubeconfig-item',
+              key: entryKey, role: 'listitem', className: 'dsh-k8s-kubeconfig-item',
               'data-current': inUse ? 'true' : undefined,
             },
             h('button', {
               type: 'button', className: 'dsh-k8s-kubeconfig-item-main dsh-k8s-kubeconfig-item-pick',
-              disabled: inputsDisabled, title: t('historyLoadHint'),
-              'aria-label': t('historyLoadLabel', { path: entry.kubeconfig }),
-              onClick: () => loadHistoryEntry(entry),
+              disabled: inputsDisabled, title: t('historyLoadHint'), 'aria-label': t('historyLoadLabel', { name: entry.connectionName }),
+              onClick: () => { void onLoadHistoryEntry(entry) },
             },
-              h('div', { className: 'dsh-k8s-kubeconfig-item-path dsh-k8s-mono' }, entry.kubeconfig),
+              h('div', { className: 'dsh-k8s-kubeconfig-item-title-row' },
+                h('span', { className: 'dsh-k8s-kubeconfig-item-name' }, entry.connectionName),
+                inUse ? h('span', { className: 'dsh-k8s-kubeconfig-item-tag' }, t('historyCurrent')) : null),
               h('div', { className: 'dsh-k8s-kubeconfig-item-meta' },
                 `${t('historyContext')}: ${entryContext} · ${t('historyNamespace')}: ${entry.namespace || t('namespacePlaceholder')}`)),
             h('div', { className: 'dsh-k8s-kubeconfig-item-actions' },
-              inUse ? h('span', { className: 'dsh-k8s-kubeconfig-item-tag' }, t('historyCurrent')) : null,
+              h('button', {
+                type: 'button', className: 'dsh-k8s-kubeconfig-edit',
+                disabled: inputsDisabled,
+                title: t('historyEditHint'),
+                'aria-label': t('historyEditLabel', { name: entry.connectionName }),
+                onClick: () => openEditConnection(entry),
+              }, h('svg', { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+                h('path', { d: 'M12 20h9' }),
+                h('path', { d: 'M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z' }))),
               h('button', {
                 type: 'button', className: 'dsh-k8s-kubeconfig-delete',
                 disabled: inputsDisabled,
                 title: t('historyHint'),
-                'aria-label': t('historyDeleteLabel', { path: entry.kubeconfig }),
-                onClick: () => setPendingDeletePath(entry.kubeconfig),
+                'aria-label': t('historyDeleteLabel', { name: entry.connectionName }),
+                onClick: () => setPendingDeleteName(entry.connectionName),
               }, historyBusy === entryKey ? '…' : '×')))
           })) : h('p', { className: 'dsh-k8s-empty dsh-k8s-history-empty' }, t('historyEmpty'))) : null)
+      const addConnectionButton = h('button', {
+        type: 'button', className: 'dsh-k8s-label-btn dsh-k8s-add-connection',
+        disabled: historyActionsDisabled,
+        title: t('newConnection'), 'aria-label': t('newConnection'),
+        onClick: openNewConnection,
+      },
+      h('svg', { width: 13, height: 13, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+        h('path', { d: 'M12 5v14' }),
+        h('path', { d: 'M5 12h14' })),
+      h('span', null, t('newConnection')))
+      const currentContextDisplay = currentConnection
+        ? (currentConnection.context || effectiveActiveContext || t('contextAutoValue'))
+        : ''
       const timeText = lastLoadedAt ? formatClock(lastLoadedAt) : ''
       const checking = loading && !overview
 
@@ -1552,10 +1771,148 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
           value,
           mono: Boolean(value && value !== '—' && [t('context'), t('apiServer'), t('kubectlLabel'), t('kubeconfigLabel')].includes(label)),
         }))
+      const summaryFact = (label, value, options = {}) => h('div', { className: `dsh-k8s-current-item${options.wide ? ' dsh-k8s-current-wide' : ''}` },
+        h('dt', null, label),
+        h('dd', { className: options.mono ? 'dsh-k8s-mono' : undefined }, value || '—'))
 
       const nodes = nodeData && Array.isArray(nodeData.items) ? nodeData.items : []
       const deployments = overview && Array.isArray(overview.deployments.items) ? overview.deployments.items : []
       const pods = overview && Array.isArray(overview.pods.items) ? overview.pods.items : []
+      const currentInfoCard = currentConnection
+        ? h('div', { className: 'dsh-k8s-current-card' },
+          h('div', { className: 'dsh-k8s-current-head' },
+            h('span', { className: 'dsh-k8s-current-kicker' }, t('currentConnection')),
+            h('strong', { className: 'dsh-k8s-current-name' }, currentConnection.connectionName)),
+          h('dl', { className: 'dsh-k8s-current-grid' },
+            summaryFact(t('kubeconfigLabel'), currentConnection.kubeconfig, { wide: true, mono: true }),
+            summaryFact(t('kubectlLabel'), currentConnection.kubectlPath, { wide: true, mono: true }),
+            summaryFact(t('contextLabel'), currentContextDisplay, { mono: Boolean(currentConnection.context || effectiveActiveContext) }),
+            summaryFact(t('namespaceLabel'), currentConnection.namespace || t('namespacePlaceholder')),
+            summaryFact(t('allowMutations'), t(currentConnection.allowMutations ? 'valueOn' : 'valueOff')),
+            summaryFact(t('allowExec'), t(currentConnection.allowExec ? 'valueOn' : 'valueOff')),
+            summaryFact(t('timeoutLabel'), String(currentConnection.timeoutSeconds)),
+            summaryFact(t('maxOutputLabel'), String(currentConnection.maxOutputBytes))))
+        : h('div', { className: 'dsh-k8s-empty' }, t('currentConnectionEmpty'))
+      const settingsContent = h('div', { className: 'dsh-k8s-settings-content' },
+        !snapshot.writable ? h('div', { className: 'dsh-k8s-alert', 'data-tone': 'info' }, t('settingsReadOnly')) : null,
+        connectionNotice ? h('p', { className: 'dsh-k8s-save-status dsh-k8s-settings-notice', 'data-tone': connectionNotice.tone, role: 'status', 'aria-live': 'polite' }, connectionNotice.text) : null,
+        currentInfoCard)
+      const settingsBody = settingsOpen
+        ? snapshot.status === 'unavailable' ? h('div', { className: 'dsh-k8s-alert', 'data-tone': 'warn', role: 'alert' }, t('settingsUnavailable'))
+          : snapshot.status !== 'ready' ? h('p', { className: 'dsh-k8s-section-subtitle', role: 'status' }, t('loadingSettings'))
+            : settingsContent
+        : null
+
+      const connectionEditor = editor ? h('div', {
+        className: 'dsh-k8s-modal-backdrop dsh-k8s-editor-backdrop',
+        onMouseDown: event => { if (event.target === event.currentTarget && !saving) closeEditor() },
+      },
+      h('div', {
+        className: 'dsh-k8s-modal dsh-k8s-editor-modal', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'dsh-k8s-editor-title',
+      },
+      h('div', { className: 'dsh-k8s-editor-head' },
+        h('div', null,
+          h('h3', { id: 'dsh-k8s-editor-title', className: 'dsh-k8s-modal-title' }, t(editor.mode === 'new' ? 'newConnection' : 'editConnection')),
+          h('p', { className: 'dsh-k8s-section-subtitle' }, t(editor.mode === 'new' ? 'newConnectionSubtitle' : 'editConnectionSubtitle'))),
+        h('button', {
+          type: 'button', className: 'dsh-k8s-editor-close', disabled: saving,
+          title: t('closeEditor'), 'aria-label': t('closeEditor'), onClick: closeEditor,
+        }, h('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+          h('path', { d: 'M18 6 6 18' }), h('path', { d: 'm6 6 12 12' })))),
+      h('form', { className: 'dsh-k8s-form dsh-k8s-editor-form', onSubmit, noValidate: true },
+        h('div', { className: 'dsh-k8s-grid' },
+          h(Field, { t, id: 'dsh-k8s-connection-name', label: t('connectionNameLabel'), help: t('connectionNameHelp'), wide: true, required: true },
+            h('input', {
+              id: 'dsh-k8s-connection-name', className: 'dsh-k8s-input', type: 'text', value: draft.connectionName,
+              placeholder: t('connectionNamePlaceholder'), spellCheck: false, autoComplete: 'off', disabled: inputsDisabled,
+              'aria-describedby': 'dsh-k8s-connection-name-help', 'aria-required': 'true', autoFocus: true,
+              onChange: event => editField('connectionName', event.target.value),
+            })),
+          h(Field, {
+            t, id: 'dsh-k8s-kubectl', label: t('kubectlLabel'), required: true, wide: true,
+            help: h('span', null, t('kubectlHelp'), ' ', t('kubectlDownloadPrefix'),
+              h('a', { href: KUBECTL_DOWNLOAD_URL, target: '_blank', rel: 'noopener noreferrer' }, KUBECTL_DOWNLOAD_URL)),
+          },
+            h('div', { className: 'dsh-k8s-file-row' },
+              h('input', {
+                id: 'dsh-k8s-kubectl', className: 'dsh-k8s-input dsh-k8s-mono', type: 'text', value: draft.kubectlPath,
+                placeholder: t('kubectlPlaceholder'), spellCheck: false, autoComplete: 'off', disabled: inputsDisabled,
+                'aria-describedby': filePickerAvailable ? 'dsh-k8s-kubectl-help' : 'dsh-k8s-kubectl-help dsh-k8s-path-picker-note',
+                'aria-required': 'true',
+                onChange: event => editField('kubectlPath', event.target.value),
+              }),
+              pathPickerButton('pickKubectlFile', pickKubectlFile),
+              h('input', {
+                id: 'dsh-k8s-kubectl-file', ref: kubectlFileRef, type: 'file',
+                className: 'dsh-k8s-sr-only', tabIndex: -1, 'aria-hidden': true, onChange: onKubectlFileChange,
+              }))),
+          h(Field, { t, id: 'dsh-k8s-kubeconfig', label: t('kubeconfigLabel'), help: t('kubeconfigHelp'), wide: true, required: true },
+            h('div', { className: 'dsh-k8s-file-row' },
+              h('input', {
+                id: 'dsh-k8s-kubeconfig', className: 'dsh-k8s-input dsh-k8s-mono', type: 'text', value: draft.kubeconfig,
+                placeholder: t('kubeconfigPlaceholder'), spellCheck: false, autoComplete: 'off', disabled: inputsDisabled,
+                'aria-describedby': filePickerAvailable ? 'dsh-k8s-kubeconfig-help' : 'dsh-k8s-kubeconfig-help dsh-k8s-path-picker-note',
+                'aria-required': 'true',
+                onChange: event => editField('kubeconfig', event.target.value),
+              }),
+              pathPickerButton('pickKubeconfigFile', pickKubeconfigFile),
+              h('input', {
+                id: 'dsh-k8s-kubeconfig-file', ref: kubeconfigFileRef, type: 'file',
+                className: 'dsh-k8s-sr-only', tabIndex: -1, 'aria-hidden': true, onChange: onKubeconfigFileChange,
+              }))),
+          pathPickerNote,
+          h(Field, { t, id: 'dsh-k8s-context', label: t('contextLabel'), help: t('contextHelp'), labelExtra: contextRefreshButton, error: contextError || undefined },
+            h('div', { className: 'dsh-k8s-context-row' },
+              h('select', {
+                id: 'dsh-k8s-context', className: 'dsh-k8s-select', value: contextSelectValue, disabled: inputsDisabled,
+                'data-muted': contextSelectValue === '' ? 'true' : undefined,
+                'aria-describedby': contextError ? 'dsh-k8s-context-help dsh-k8s-context-error' : 'dsh-k8s-context-help',
+                onChange: event => editField('context', event.target.value),
+              },
+              contextSelectValue === '' ? h('option', { value: '', disabled: true, style: { color: 'var(--dsw-alias-label-secondary)' } }, t('contextSelectPlaceholder')) : null,
+              contextOptions.map(option => h('option', { key: option.value, value: option.value }, option.label))))),
+          h(Field, { t, id: 'dsh-k8s-namespace', label: t('namespaceLabel'), help: t('namespaceHelp') },
+            h('input', {
+              id: 'dsh-k8s-namespace', className: 'dsh-k8s-input dsh-k8s-mono', type: 'text', value: draft.namespace,
+              placeholder: t('namespacePlaceholder'), spellCheck: false, autoComplete: 'off', disabled: inputsDisabled,
+              'aria-describedby': 'dsh-k8s-namespace-help',
+              onChange: event => editField('namespace', event.target.value),
+            }))),
+        h('div', { className: 'dsh-k8s-switch-grid' },
+          h(Switch, {
+            t, id: 'dsh-k8s-allow-mutations', checked: !!draft.allowMutations, disabled: inputsDisabled, label: t('allowMutations'), help: t('allowMutationsHelp'),
+            onChange: value => {
+              setDraft(previous => ({ ...previous, allowMutations: value, allowExec: value ? previous.allowExec : false }))
+              setShowContextError(false)
+              setSaveMessage(null)
+            },
+          }),
+          h(Switch, {
+            t, id: 'dsh-k8s-allow-exec', checked: !!draft.allowExec, disabled: inputsDisabled || !draft.allowMutations, label: t('allowExec'), help: t('allowExecHelp'),
+            onChange: value => editField('allowExec', value),
+          })),
+        h('div', { className: 'dsh-k8s-limits' },
+          h('h3', { className: 'dsh-k8s-limits-title' }, t('limits')),
+          h('div', { className: 'dsh-k8s-grid' },
+            h(Field, { t, id: 'dsh-k8s-timeout', label: t('timeoutLabel'), help: t('timeoutHelp') },
+              h('input', {
+                id: 'dsh-k8s-timeout', className: 'dsh-k8s-input', type: 'number', min: 5, max: 300, step: 1, value: draft.timeoutSeconds,
+                disabled: inputsDisabled, 'aria-describedby': 'dsh-k8s-timeout-help',
+                onChange: event => editField('timeoutSeconds', event.target.value),
+              })),
+            h(Field, { t, id: 'dsh-k8s-max-output', label: t('maxOutputLabel'), help: t('maxOutputHelp') },
+              h('input', {
+                id: 'dsh-k8s-max-output', className: 'dsh-k8s-input', type: 'number', min: 4096, max: 262144, step: 1, value: draft.maxOutputBytes,
+                disabled: inputsDisabled, 'aria-describedby': 'dsh-k8s-max-output-help',
+                onChange: event => editField('maxOutputBytes', event.target.value),
+              })))),
+        h('div', { className: 'dsh-k8s-form-foot dsh-k8s-editor-foot' },
+          h('button', { type: 'submit', className: 'dsh-k8s-btn dsh-k8s-btn-primary', disabled: inputsDisabled || saving, 'aria-busy': saving ? 'true' : 'false' },
+            saving ? (saveClosing ? t('saved') : t('testingConnection')) : dirty ? t('saveAndTest') : t('testConnection')),
+          h('button', { type: 'button', className: 'dsh-k8s-btn', onClick: onReset, disabled: inputsDisabled || !resetAvailable }, t('reset')),
+          h('button', { type: 'button', className: 'dsh-k8s-btn', onClick: closeEditor, disabled: saving }, t('cancel')),
+          dirty && !saving ? h('span', { className: 'dsh-k8s-save-status', 'data-tone': 'idle', role: 'status' }, t('unsaved')) : null,
+          saveMessage ? h('span', { className: 'dsh-k8s-save-status', 'data-tone': saveMessage.tone, role: 'status', 'aria-live': 'polite' }, saveMessage.text) : null)))) : null
 
       return h('div', { className: 'dsh-k8s-page' },
         h('style', null, css),
@@ -1569,10 +1926,12 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
                 h('p', { className: 'dsh-k8s-subtitle' }, t('subtitle'))))),
 
           h('section', { id: 'dsh-k8s-settings', className: 'dsh-k8s-card dsh-k8s-settings-card', 'data-open': settingsOpen ? 'true' : 'false' },
-            h('div', { className: 'dsh-k8s-settings-head' },
+            h('div', { className: 'dsh-k8s-settings-head dsh-k8s-history-anchor' },
               h('div', { className: 'dsh-k8s-label-row' },
                 h('h2', { className: 'dsh-k8s-section-title' }, t('connectionSettings')),
-                h(InfoTip, { t, id: 'dsh-k8s-settings-help', label: t('connectionSettings'), text: t('connectionSettingsHint') })),
+                h(InfoTip, { t, id: 'dsh-k8s-settings-help', label: t('connectionSettings'), text: t('connectionSettingsHint') }),
+                kubeconfigHistoryAction,
+                addConnectionButton),
               h('button', {
                 type: 'button', className: 'dsh-k8s-settings-toggle',
                 'aria-expanded': settingsOpen ? 'true' : 'false', 'aria-controls': 'dsh-k8s-settings-body',
@@ -1583,105 +1942,14 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
               h('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
                 h('path', { d: 'm6 9 6 6 6-6' })))),
             h('div', { id: 'dsh-k8s-settings-body', className: 'dsh-k8s-settings-body', hidden: settingsOpen ? undefined : true },
-              settingsOpen ? snapshot.status === 'unavailable' ? h('div', { className: 'dsh-k8s-alert', 'data-tone': 'warn', role: 'alert' }, t('settingsUnavailable'))
-              : snapshot.status !== 'ready' ? h('p', { className: 'dsh-k8s-section-subtitle', role: 'status' }, t('loadingSettings'))
-                : h('form', { className: 'dsh-k8s-form', onSubmit, noValidate: true },
-                  !snapshot.writable ? h('div', { className: 'dsh-k8s-alert', 'data-tone': 'info' }, t('settingsReadOnly')) : null,
-                  h('div', { className: 'dsh-k8s-grid' },
-                    h(Field, {
-                      t, id: 'dsh-k8s-kubectl', label: t('kubectlLabel'), required: true, wide: true,
-                      help: h('span', null, t('kubectlHelp'), ' ', t('kubectlDownloadPrefix'),
-                        h('a', { href: KUBECTL_DOWNLOAD_URL, target: '_blank', rel: 'noopener noreferrer' }, KUBECTL_DOWNLOAD_URL)),
-                    },
-                      h('div', { className: 'dsh-k8s-file-row' },
-                        h('input', {
-                          id: 'dsh-k8s-kubectl', className: 'dsh-k8s-input dsh-k8s-mono', type: 'text', value: draft.kubectlPath,
-                          placeholder: t('kubectlPlaceholder'), spellCheck: false, autoComplete: 'off', disabled: inputsDisabled,
-                          'aria-describedby': filePickerAvailable ? 'dsh-k8s-kubectl-help' : 'dsh-k8s-kubectl-help dsh-k8s-path-picker-note',
-                          'aria-required': 'true',
-                          onChange: event => editField('kubectlPath', event.target.value),
-                        }),
-                        pathPickerButton('pickKubectlFile', pickKubectlFile),
-                        h('input', {
-                          id: 'dsh-k8s-kubectl-file', ref: kubectlFileRef, type: 'file',
-                          className: 'dsh-k8s-sr-only', tabIndex: -1, 'aria-hidden': true, onChange: onKubectlFileChange,
-                        }))),
-                    h(Field, { t, id: 'dsh-k8s-kubeconfig', label: t('kubeconfigLabel'), help: t('kubeconfigHelp'), wide: true, required: true, labelExtra: kubeconfigHistoryAction, labelRowClass: 'dsh-k8s-history-anchor' },
-                      h('div', { className: 'dsh-k8s-file-row' },
-                        h('input', {
-                          id: 'dsh-k8s-kubeconfig', className: 'dsh-k8s-input dsh-k8s-mono', type: 'text', value: draft.kubeconfig,
-                          placeholder: t('kubeconfigPlaceholder'), spellCheck: false, autoComplete: 'off', disabled: inputsDisabled,
-                          'aria-describedby': filePickerAvailable ? 'dsh-k8s-kubeconfig-help' : 'dsh-k8s-kubeconfig-help dsh-k8s-path-picker-note',
-                          'aria-required': 'true',
-                          onChange: event => editField('kubeconfig', event.target.value),
-                        }),
-                        pathPickerButton('pickKubeconfigFile', pickKubeconfigFile),
-                        h('input', {
-                          id: 'dsh-k8s-kubeconfig-file', ref: kubeconfigFileRef, type: 'file',
-                          className: 'dsh-k8s-sr-only', tabIndex: -1, 'aria-hidden': true, onChange: onKubeconfigFileChange,
-                        }))),
-                    pathPickerNote,
-                    h(Field, { t, id: 'dsh-k8s-context', label: t('contextLabel'), help: t('contextHelp'), labelExtra: contextRefreshButton, error: contextError || undefined },
-                      h('div', { className: 'dsh-k8s-context-row' },
-                        h('select', {
-                          id: 'dsh-k8s-context', className: 'dsh-k8s-select', value: contextSelectValue, disabled: inputsDisabled,
-                          'data-muted': contextSelectValue === '' ? 'true' : undefined,
-                          'aria-describedby': contextError ? 'dsh-k8s-context-help dsh-k8s-context-error' : 'dsh-k8s-context-help',
-                          onChange: event => editField('context', event.target.value),
-                        },
-                        contextSelectValue === '' ? h('option', { value: '', disabled: true, style: { color: 'var(--dsw-alias-label-secondary)' } }, t('contextSelectPlaceholder')) : null,
-                        contextOptions.map(option => h('option', { key: option.value, value: option.value }, option.label))))),
-                    h(Field, { t, id: 'dsh-k8s-namespace', label: t('namespaceLabel'), help: t('namespaceHelp') },
-                      h('input', {
-                        id: 'dsh-k8s-namespace', className: 'dsh-k8s-input dsh-k8s-mono', type: 'text', value: draft.namespace,
-                        placeholder: t('namespacePlaceholder'), spellCheck: false, autoComplete: 'off', disabled: inputsDisabled,
-                        'aria-describedby': 'dsh-k8s-namespace-help',
-                        onChange: event => editField('namespace', event.target.value),
-                      }))),
-                  h('div', { className: 'dsh-k8s-switch-grid' },
-                    h(Switch, {
-                      t, id: 'dsh-k8s-allow-mutations', checked: !!draft.allowMutations, disabled: inputsDisabled, label: t('allowMutations'), help: t('allowMutationsHelp'),
-                      onChange: value => {
-                        setDraft(previous => ({ ...previous, allowMutations: value, allowExec: value ? previous.allowExec : false }))
-                        setShowContextError(false)
-                        setSaveMessage(null)
-                      },
-                    }),
-                    h(Switch, {
-                      t, id: 'dsh-k8s-allow-exec', checked: !!draft.allowExec, disabled: inputsDisabled || !draft.allowMutations, label: t('allowExec'), help: t('allowExecHelp'),
-                      onChange: value => editField('allowExec', value),
-                    })),
-                  h('div', { className: 'dsh-k8s-limits' },
-                    h('h3', { className: 'dsh-k8s-limits-title' }, t('limits')),
-                    h('div', { className: 'dsh-k8s-grid' },
-                      h(Field, { t, id: 'dsh-k8s-timeout', label: t('timeoutLabel'), help: t('timeoutHelp') },
-                        h('input', {
-                          id: 'dsh-k8s-timeout', className: 'dsh-k8s-input', type: 'number', min: 5, max: 300, step: 1, value: draft.timeoutSeconds,
-                          disabled: inputsDisabled, 'aria-describedby': 'dsh-k8s-timeout-help',
-                          onChange: event => editField('timeoutSeconds', event.target.value),
-                        })),
-                      h(Field, { t, id: 'dsh-k8s-max-output', label: t('maxOutputLabel'), help: t('maxOutputHelp') },
-                        h('input', {
-                          id: 'dsh-k8s-max-output', className: 'dsh-k8s-input', type: 'number', min: 4096, max: 262144, step: 1, value: draft.maxOutputBytes,
-                          disabled: inputsDisabled, 'aria-describedby': 'dsh-k8s-max-output-help',
-                          onChange: event => editField('maxOutputBytes', event.target.value),
-                        })))),
-                  h('div', { className: 'dsh-k8s-form-foot' },
-                    h('button', { type: 'submit', className: 'dsh-k8s-btn dsh-k8s-btn-primary', disabled: inputsDisabled || saving, 'aria-busy': saving ? 'true' : 'false' },
-                      saving ? t('saving') : dirty ? t('saveAndTest') : t('testConnection')),
-                    h('button', { type: 'button', className: 'dsh-k8s-btn', onClick: onReset, disabled: inputsDisabled || !resetAvailable }, t('reset')),
-                    externalChange
-                      ? h('span', { className: 'dsh-k8s-save-status', 'data-tone': 'warn', role: 'status' }, t('settingsChangedNotice'))
-                      : dirty ? h('span', { className: 'dsh-k8s-save-status', 'data-tone': 'idle', role: 'status' }, t('unsaved')) : null,
-                    saveMessage ? h('span', { className: 'dsh-k8s-save-status', 'data-tone': saveMessage.tone, role: 'status', 'aria-live': 'polite' }, saveMessage.text) : null)) : null)),
-
+              settingsBody)),
           h('section', { className: 'dsh-k8s-card dsh-k8s-status-card', 'data-tone': connectionTone, 'aria-busy': checking ? 'true' : 'false' },
             h('div', { className: 'dsh-k8s-status-head' },
               h('div', { className: 'dsh-k8s-status-label' },
+                currentConnectionName
+                  ? h('span', { className: 'dsh-k8s-status-title' }, currentConnectionName) : null,
                 h('span', { className: 'dsh-k8s-pill', 'data-tone': connectionTone },
                   h('span', { className: 'dsh-k8s-dot', 'aria-hidden': true }), connectionLabel),
-                connection && connection.ok && connection.context && connection.context.effective
-                  ? h('span', { className: 'dsh-k8s-status-title dsh-k8s-mono' }, connection.context.effective) : null,
                 h('button', {
                   type: 'button', className: 'dsh-k8s-btn dsh-k8s-btn-sm dsh-k8s-status-refresh',
                   onClick: onRefresh, disabled: loading || saving, 'aria-busy': loading ? 'true' : 'false',
@@ -1830,19 +2098,21 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
 
           h('p', { className: 'dsh-k8s-footer' }, t('footer'))),
 
-          pendingDeletePath !== null ? h('div', {
+          connectionEditor,
+
+          pendingDeleteName !== null ? h('div', {
             className: 'dsh-k8s-modal-backdrop',
-            onMouseDown: event => { if (event.target === event.currentTarget) setPendingDeletePath(null) },
+            onMouseDown: event => { if (event.target === event.currentTarget) setPendingDeleteName(null) },
           },
           h('div', {
             className: 'dsh-k8s-modal', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'dsh-k8s-delete-title',
           },
           h('h3', { id: 'dsh-k8s-delete-title', className: 'dsh-k8s-modal-title' }, t('historyDeleteConfirmTitle')),
           h('p', { className: 'dsh-k8s-modal-body' }, t('historyDeleteConfirmBody')),
-          h('code', { className: 'dsh-k8s-modal-path dsh-k8s-mono' }, pendingDeletePath),
+          h('code', { className: 'dsh-k8s-modal-path' }, pendingDeleteName),
           pendingDeleteIsActive ? h('p', { className: 'dsh-k8s-modal-warning' }, t('historyDeleteActiveWarning')) : null,
           h('div', { className: 'dsh-k8s-modal-actions' },
-            h('button', { type: 'button', className: 'dsh-k8s-btn', autoFocus: true, onClick: () => setPendingDeletePath(null) }, t('cancel')),
+            h('button', { type: 'button', className: 'dsh-k8s-btn', autoFocus: true, onClick: () => setPendingDeleteName(null) }, t('cancel')),
             h('button', { type: 'button', className: 'dsh-k8s-btn dsh-k8s-btn-danger', onClick: confirmDeleteHistory }, t('historyDelete'))))) : null)
     }
 

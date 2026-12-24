@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Named connections and a dedicated connection editor
+
+- **Connection settings is now a read-only summary of the current connection** — connection name, kubeconfig path, per-connection kubectl executable, context (or the kubeconfig's effective context), default namespace, safety switches, timeout, and output limit. The inline settings form was removed from this section.
+- **History and New connection moved into the Connection settings heading**, immediately after the title and help icon. **New connection** opens a modal containing the complete set of connection fields.
+- **Every connection is complete and named.** `connectionName` was added to the profile config and to every saved entry; the name is the first field in the dialog, required, trimmed, at most 64 characters, and unique within the profile (case-insensitive). Kubeconfig, context, kubectl executable, default namespace, safety switches, timeout, and output limit all travel with their connection. Different connections can point at the same kubeconfig path or use different kubectl executables.
+- **Auto-save after a successful test** — **Test connection** / **Test & save** still runs the context-list probe first. A failed test keeps the dialog open and saves nothing; success saves automatically, shows a **Saved** state for 3 seconds, then closes the dialog and refreshes the page. A new connection becomes the current connection; editing the current connection applies the changes immediately, while editing a non-current connection updates only that saved entry. **Reset** restores the dialog's starting values (defaults for new, saved values for edit); **Cancel** discards the draft. Duplicate/blank names show localized validation errors.
+- **Smaller follow-up tweaks** — the saved-and-loaded, loaded, and updated notice lines were removed from Connection settings (the dialog's 3-second saved state is the only save confirmation); **New connection** now uses the same neutral compact label-button style as **History**; and the status row now leads with the current connection name and the same accent bar as Connection settings, followed by the **Connected** pill and **Refresh**. The status card has no colored left edge while connected; only abnormal states add the accent.
+- **History rows show connection names** instead of kubeconfig paths, with the **Current** marker immediately after the current connection's name. The list hint is now **“点击载入该配置”** (`Click to load this connection.`). Each row has a pencil edit button before the `×` delete button, and the delete confirmation shows the connection name. Clicking a row loads its full configuration as current; clicking the pencil opens the pre-filled **Edit connection** dialog.
+- **Deletion stays connection-scoped** — deleting a non-current connection leaves the current one untouched; deleting the current connection clears the current connection fields/top-level settings to defaults and keeps the other saved connections. Only saved settings are removed; kubeconfig files on disk are untouched.
+- **Legacy profiles migrate on read** — history entries without a name get a unique name from the kubeconfig basename; entries without `kubectlPath` inherit the current top-level kubectl; the active top-level config is matched by `connectionName` (or kubeconfig path for legacy rows) and is shown as current. History now stores complete named connections (including kubectl), up to 20, most recently saved first.
+- Updated **README.md**, **README.zh.md**, **docs/PUBLISHING.md**, and the English/Chinese dictionaries; expanded client/unit tests for naming, migration, per-connection kubectl, validation, and the new UI structure.
+
 ## 0.2.1 — 2026-12-24
 
 - Replaced author-machine path examples and internal-address markers in tests and the package preflight with generic placeholders and generic private-path/address checks.

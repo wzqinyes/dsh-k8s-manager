@@ -9,6 +9,7 @@
 import z from '@deepseek-ai/schemastery'
 
 export const DEFAULT_SETTINGS = Object.freeze({
+  connectionName: '',
   kubeconfig: '',
   context: '',
   kubectlPath: '',
@@ -25,6 +26,10 @@ export const MIN_OUTPUT_BYTES = 4096
 export const MAX_OUTPUT_BYTES = 262144
 
 export const Config = z.object({
+  connectionName: z.string()
+    .default('')
+    .description('Display name of the current connection. Shown in History and used to switch, edit, or delete saved connections.')
+    .volatile(),
   kubeconfig: z.string()
     .default('')
     .description('Path to a kubeconfig file. Enter or choose the path in the K8s Manager; ~/ is expanded and relative paths resolve from the DSH host home directory.')
@@ -65,7 +70,7 @@ export const Config = z.object({
     .volatile(),
   kubeconfigHistory: z.string()
     .default('[]')
-    .description('Internal JSON list of remembered kubeconfig paths with the other settings last saved for each path. Managed by the K8s Manager page.')
+    .description('Internal JSON list of saved connections (connection name, kubeconfig, kubectl executable, context, namespace, safety switches, and limits). Managed by the K8s Manager page.')
     .volatile(),
 })
 
@@ -97,6 +102,7 @@ export function settingsOf(config) {
   const allowMutations = readValue(config, 'allowMutations')
   const allowExec = readValue(config, 'allowExec')
   return {
+    connectionName: text(readValue(config, 'connectionName')),
     kubeconfig: text(readValue(config, 'kubeconfig')),
     context: text(readValue(config, 'context')),
     kubectlPath: text(readValue(config, 'kubectlPath')),
