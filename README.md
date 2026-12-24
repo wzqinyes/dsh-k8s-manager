@@ -39,7 +39,7 @@ dsh plugin --profile <profile> add dsh-k8s-manager
 
 # Or from a local package directory / packed tarball:
 dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager
-dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager-0.2.1.tgz
+dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager-0.3.0.tgz
 ```
 
 Then start or restart DSH for that profile and open the **K8s Manager** entry in the sidebar.

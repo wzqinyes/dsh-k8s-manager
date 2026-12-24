@@ -39,7 +39,7 @@ dsh plugin --profile <profile> add dsh-k8s-manager
 
 # 或从本地目录 / tarball 安装：
 dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager
-dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager-0.2.1.tgz
+dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager-0.3.0.tgz
 ```
 
 然后启动或重启对应 profile 的 DSH，打开侧栏的 **K8s 管理器**。
