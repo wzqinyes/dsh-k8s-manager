@@ -1,6 +1,6 @@
 # dsh-k8s-manager
 
-**Kubernetes manager for DeepSeek Harness (DSH).** Give DSH a kubeconfig and let it inspect and operate a Kubernetes cluster through kubectl-backed tools, with the **K8s Manager** page in the sidebar for connection settings and an on-demand cluster overview.
+**Kubernetes manager for DeepSeek Harness (DSH).** Give DSH a kubeconfig and let it inspect and operate Kubernetes clusters through 14 kubectl-backed tools, with the **K8s Manager** page in the sidebar for cluster overview, Pod logs, named connections, and safety switches. Each named connection keeps its own kubeconfig path, context, kubectl executable, default namespace, safety switches, timeout, and output limit. A **Show in sidebar** switch at the top right of the page (and on the plugin detail page) hides or restores the sidebar entry.
 
 English | [中文](README.zh.md)
 
@@ -9,7 +9,7 @@ Repository: [wzqinyes/dsh-k8s-manager](https://github.com/wzqinyes/dsh-k8s-manag
 ## What you get
 
 - **14 agent tools** — `k8s_status`, `k8s_get`, `k8s_describe`, `k8s_logs`, `k8s_events`, `k8s_top`, `k8s_api`, `k8s_apply`, `k8s_patch`, `k8s_delete`, `k8s_scale`, `k8s_rollout`, `k8s_wait`, and opt-in `k8s_exec`.
-- **A K8s Manager sidebar page** — a collapsible connection-details card (context, cluster, API server, node readiness, kubectl and kubeconfig paths, server version), collapsible Nodes / Deployments / Pods tables, Namespace filters on Deployments and Pods, in-page Pod logs, named saved connections, and a collapsible connection-settings summary. **Connection settings** shows the current connection read-only; **History** and **New connection** sit in its heading. Every named connection keeps its own kubeconfig path, context, kubectl executable, default namespace, switches, and limits. Both path fields accept DSH host paths directly; DSH Desktop adds optional **Choose file…** pickers.
+- **A K8s Manager sidebar page** — a collapsible connection-details card (context, cluster, API server, node readiness, kubectl and kubeconfig paths, server version), collapsible Nodes / Deployments / Pods tables, Namespace filters on Deployments and Pods, in-page Pod logs, named saved connections, and a collapsible connection-settings summary. **Connection settings** shows the current connection read-only; **History** and **New connection** sit in its heading. Every named connection keeps its own kubeconfig path, context, kubectl executable, default namespace, switches, and limits. Both path fields accept DSH host paths directly; DSH Desktop adds optional **Choose file…** pickers. The **Show in sidebar** switch at the top right of the page (and on the plugin detail page) hides or restores the sidebar entry without disabling the plugin.
 - **Generic kubeconfig support** — client certificates, bearer tokens, exec credential plugins, and cloud SSO work through kubectl without the plugin itself opening or copying your kubeconfig file.
 - **No build step and no hard-coded cluster** — the Host half uses Node built-ins plus kubectl; the browser half is a plain React module. Only a few DSH APIs are used.
 
@@ -17,7 +17,7 @@ Repository: [wzqinyes/dsh-k8s-manager](https://github.com/wzqinyes/dsh-k8s-manag
 
 | Requirement | Details |
 | --- | --- |
-| DSH | 0.3.x; this release is verified against DSH `0.3.0-rc.3` Web/Desktop |
+| DSH | `>=0.3.0-rc.3`; this release is verified against DSH `0.3.0-rc.3` Web/Desktop |
 | `kubectl` | Installed on the **DSH host** (the machine running DSH, not necessarily your browser). Choose the real executable — `kubectl.exe` on Windows, `kubectl` on Linux and macOS. [Official download and install guide](https://kubernetes.io/docs/tasks/tools/) |
 | Kubernetes access | A kubeconfig path readable by the DSH host, network access to the API server, and RBAC permissions for the operations you want |
 | Optional | `metrics-server` for `k8s_top`; a valid exec credential plugin in the kubeconfig for managed clusters |
@@ -39,7 +39,7 @@ dsh plugin --profile <profile> add dsh-k8s-manager
 
 # Or from a local package directory / packed tarball:
 dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager
-dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager-0.3.0.tgz
+dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager-0.3.1.tgz
 ```
 
 Then start or restart DSH for that profile and open the **K8s Manager** entry in the sidebar.
@@ -47,6 +47,8 @@ Then start or restart DSH for that profile and open the **K8s Manager** entry in
 ## Configure
 
 Open **K8s Manager** in the DSH sidebar. **Connection settings** is collapsed by default; expand it with the chevron on the right. The expanded section is a read-only summary of the current connection: its name, kubeconfig path, kubectl executable, context, default namespace, safety switches, timeout, and output limit. The **History** and **New connection** buttons sit in the Connection settings heading, right after the title and help icon. The status row leads with the current connection's name and the same accent bar used by **Connection settings**, followed by the **Connected** pill and **Refresh**. A normally connected status card has no colored left edge; only an abnormal connection adds the colored accent. The connection details in the status card are also collapsed by default.
+
+The **Show in sidebar** switch at the top right of the page hides or restores the K8s Manager entry in the left sidebar. The same switch appears on the plugin's detail page in **Plugins → Installed**, so the entry can be re-enabled even after it has been hidden. The preference is stored as `showInSidebar` in the profile config (default `true`).
 
 **New connection** opens a dialog with every connection option. The connection name is always the first field:
 
@@ -91,6 +93,7 @@ The same values can be written in a profile patch when managing a profile as cod
     allowExec: false
     timeoutSeconds: 30
     maxOutputBytes: 65536
+    showInSidebar: true
 ```
 
 ### Multiple clusters and multiple connections
@@ -203,7 +206,7 @@ The integration test uses `busybox:1.36` by default; override `K8S_TEST_IMAGE` (
 
 ## Compatibility and versions
 
-`engines.dsh` is `^0.3.0-rc.3` (the DSH 0.3 line, including the current rc). The Host uses `@deepseek-ai/schemastery` as a peer (resolved by DSH from its runtime) and Node built-ins; the browser uses the `react` supplied by DSH and no DSH client UI package imports. No build step is required.
+`engines.dsh` is `>=0.3.0-rc.3`: the plugin accepts DSH 0.3.0-rc.3 and later releases rather than being capped at the 0.3 line. This release is verified against DSH `0.3.0-rc.3` Web/Desktop. The Host uses `@deepseek-ai/schemastery` as a peer (resolved by DSH from its runtime) and Node built-ins; the browser uses the `react` supplied by DSH and no DSH client UI package imports. No build step is required.
 
 ## License
 

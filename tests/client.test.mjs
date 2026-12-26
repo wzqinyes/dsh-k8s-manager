@@ -91,10 +91,85 @@ test('client factory registers locales, the sidebar entry and the main page thro
   assert.equal(requestedNamespace, 'dsh-k8s-manager')
   assert.deepEqual(registrations.filter(item => item.options).map(item => [item.options.name, item.options.key ?? item.options.id]), [
     ['main', 'k8s-manager'],
+    ['plugins.detail.actions', 'dsh-k8s-manager-sidebar-visibility'],
     ['sidebar.panellist', 'k8s-manager'],
   ])
   assert.equal(registrations.find(item => item.options?.name === 'sidebar.panellist').options.label(), 'K8s Manager')
   assert.ok(registrations.some(item => item.injected === 'main'))
+  assert.ok(registrations.some(item => item.injected === 'plugins.detail.actions'))
+})
+
+test('showInSidebar hides and restores the sidebar entry live and the detail action targets only this bundle', () => {
+  const { definition } = loadClient()
+  const fakeReact = {
+    createElement: (type, props, ...children) => ({ type, props: props || {}, children }),
+    useCallback: fn => fn,
+    useEffect: () => {},
+    useMemo: fn => fn(),
+    useRef: value => ({ current: value }),
+    useState: value => [typeof value === 'function' ? value() : value, () => {}],
+  }
+  const exports = definition.factory(name => {
+    if (name === 'react') return fakeReact
+    throw new Error(`unexpected client require: ${name}`)
+  })
+  let snapshot = { status: 'ready', revision: 1, writable: true, value: { showInSidebar: false } }
+  const listeners = new Set()
+  const form = {
+    getSnapshot: () => snapshot,
+    subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn) },
+  }
+  const setSidebar = value => {
+    snapshot = { ...snapshot, revision: snapshot.revision + 1, value: { ...snapshot.value, showInSidebar: value } }
+    for (const listener of [...listeners]) listener()
+  }
+  const active = new Map()
+  const injected = []
+  const ctx = {
+    effect(fn) { return fn() },
+    locale: { register() { return () => {} }, bind() { return key => key } },
+    slots: {
+      inject(name, callback) {
+        injected.push(name)
+        const disposeRegistered = callback()
+        let disposed = false
+        return () => { if (disposed) return; disposed = true; if (typeof disposeRegistered === 'function') disposeRegistered() }
+      },
+      register(options, component) {
+        const token = { options, component }
+        active.set(options.name, token)
+        return () => { if (active.get(options.name) === token) active.delete(options.name) }
+      },
+    },
+    configForms: { get: () => form },
+    get() {},
+  }
+  exports.apply(ctx)
+
+  assert.ok(active.has('main'))
+  assert.ok(active.has('plugins.detail.actions'))
+  assert.ok(!active.has('sidebar.panellist'), 'an initially hidden sidebar is not registered')
+  assert.deepEqual(injected, ['main', 'plugins.detail.actions'])
+
+  const detail = active.get('plugins.detail.actions')
+  assert.equal(detail.component({ subject: { kind: 'bundle', pkg: { name: 'other-plugin' } }, t: key => key }), null)
+  assert.equal(detail.component({ subject: { kind: 'item', id: 'other' }, t: key => key }), null)
+  const ownAction = detail.component({ subject: { kind: 'bundle', pkg: { name: 'dsh-k8s-manager' } }, t: key => key })
+  assert.equal(typeof ownAction.type, 'function')
+  assert.equal(ownAction.props.form, form)
+
+  setSidebar(true)
+  assert.ok(active.has('sidebar.panellist'))
+  assert.equal(active.get('sidebar.panellist').options.id, 'k8s-manager')
+  assert.equal(active.get('sidebar.panellist').options.label(), 'panel')
+  assert.equal(injected.filter(name => name === 'sidebar.panellist').length, 1)
+
+  setSidebar(false)
+  assert.ok(!active.has('sidebar.panellist'), 'turning the preference off unregisters the sidebar entry')
+
+  setSidebar(true)
+  assert.ok(active.has('sidebar.panellist'), 'turning it back on registers the entry again')
+  assert.equal(injected.filter(name => name === 'sidebar.panellist').length, 2)
 })
 
 test('English and Chinese dictionaries have identical keys and cover static t() calls', () => {
@@ -132,6 +207,8 @@ test('global display metadata and icon are packaged and well-formed', () => {
   assert.ok(en.meta.title && en.meta.description)
   assert.ok(zh.meta.title && zh.meta.description)
   assert.notEqual(en.meta.title, 'My decoration')
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
+  assert.equal(manifest.engines.dsh, '>=0.3.0-rc.3')
   const icon = fs.readFileSync(path.join(root, 'icon.svg'), 'utf8')
   assert.match(icon, /^<svg[^>]+viewBox="0 0 36 36"/)
   assert.doesNotMatch(icon, /<script|<style|<foreignObject|onload=/i)
@@ -142,17 +219,21 @@ test('page CSS stays inside the host theme tokens and does not use literal UI co
   const cssMatch = source.match(/const css = `([\s\S]*?)`\r?\n/)
   assert.ok(cssMatch, 'CSS block found')
   const css = cssMatch[1]
+  const sidebarCssMatch = source.match(/const sidebarToggleCss = `([\s\S]*?)`\r?\n/)
+  assert.ok(sidebarCssMatch, 'sidebar toggle CSS block found')
   const allowedTokens = new Set([
     '--dsw-alias-bg-base', '--dsw-alias-bg-layer-1', '--dsw-alias-bg-layer-2', '--dsw-alias-bg-overlay',
     '--dsw-alias-border-l1', '--dsw-alias-border-l2', '--dsw-alias-brand-primary',
-    '--dsw-alias-label-primary', '--dsw-alias-label-secondary',
+    '--dsw-alias-label-primary', '--dsw-alias-label-secondary', '--dsw-alias-label-primary-foreground',
     '--dsw-alias-state-error-primary', '--dsw-alias-state-idle-primary',
     '--dsw-alias-state-success-primary', '--dsw-alias-state-warn-primary',
     '--dsh-frame-top-clearance',
   ])
-  for (const match of css.matchAll(/--[a-z0-9-]+/g)) assert.ok(allowedTokens.has(match[0]), `unexpected theme token ${match[0]}`)
-  assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i)
-  assert.doesNotMatch(css, /@import|url\(/i)
+  for (const block of [css, sidebarCssMatch[1]]) {
+    for (const match of block.matchAll(/--[a-z0-9-]+/g)) assert.ok(allowedTokens.has(match[0]), `unexpected theme token ${match[0]}`)
+    assert.doesNotMatch(block, /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i)
+    assert.doesNotMatch(block, /@import|url\(/i)
+  }
 })
 
 test('connection settings are rendered before the status and summary cards', () => {

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1 — 2026-12-26
+
+- **Richer plugin descriptions** — `locale/en.json`, `locale/zh.json`, `package.json`, `README.md`, `README.zh.md`, and the plugin-market description now explain in more detail what the plugin does: the 14 kubectl-backed tools and their read/write scope, the K8s Manager page, named connections, safety gates, prerequisites, and how to use the sidebar switch.
+- **Show in sidebar switch** — a labeled switch at the top right of the K8s Manager page (and on the plugin's detail page in **Plugins → Installed**) hides or restores the sidebar entry. It is persisted as the volatile `showInSidebar` config preference (default `true`). Turning it off hides only the sidebar entry — the plugin and its tools stay enabled — and it can be turned back on from the plugin detail page if the sidebar entry is hidden.
+- **Wider DSH compatibility** — `engines.dsh` changed from `^0.3.0-rc.3` to `>=0.3.0-rc.3`, so DSH versions beyond the 0.3 line are accepted while retaining DSH 0.3.0-rc.3 support.
+- Updated docs, tests, and the marketplace entry for 0.3.1.
+
 ## 0.3.0 — 2026-12-24
 
 ### Named connections and a dedicated connection editor

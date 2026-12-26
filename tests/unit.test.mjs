@@ -50,8 +50,11 @@ test('Config has live defaults and validates its schema', () => {
   assert.equal(parsed.allowExec.get(), false)
   assert.equal(parsed.timeoutSeconds.get(), 30)
   assert.equal(parsed.maxOutputBytes.get(), 65536)
+  assert.equal(parsed.showInSidebar.get(), true)
+  assert.equal(Config({ showInSidebar: false }).showInSidebar.get(), false)
   assert.throws(() => Config({ timeoutSeconds: 1 }))
   assert.throws(() => Config({ allowExec: 'yes' }))
+  assert.throws(() => Config({ showInSidebar: 'yes' }))
 })
 
 test('settingsOf reads Volatile and plain values and clamps numbers', () => {

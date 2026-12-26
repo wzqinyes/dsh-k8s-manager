@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Kubernetes 管理器",
-    "description": "通过自定义 kubeconfig 将 DeepSeek Harness 连接到 Kubernetes 集群。提供基于 kubectl 的 k8s_* 工具：集群状态、资源查看、日志、事件、指标、原始 API 读取、apply、patch、delete、scale、rollout、wait，以及默认关闭的 exec；另提供 K8s 管理器侧栏页面，用于按需刷新的集群概览和连接设置。DSH 宿主机需安装 kubectl；请在 K8s 管理器页面配置 kubeconfig、上下文、kubectl 路径和安全开关。"
+    "description": "通过 DSH 宿主机可读的 kubeconfig 文件与本机 kubectl 可执行文件，把 DeepSeek Harness 连接到一个或多个 Kubernetes 集群。提供 14 个基于 kubectl 的 k8s_* 工具：查看连接状态、节点、Deployment、Pod、命名空间、事件和指标，读取有界 Pod 日志与只读原始 API GET，先用服务端 dry-run 预览变更，再执行 apply 清单、patch 资源、scale 扩缩容、rollout 重启或查看状态/历史、wait 等待条件，以及只删除一个明确命名对象的 delete；k8s_exec 默认关闭，需显式开启。K8s 管理器侧栏页面提供可刷新的集群概览、Deployment 与 Pod 的命名空间筛选、页内 Pod 日志和只读当前连接信息；可创建多条命名连接，每条独立保存 kubeconfig 路径、上下文、kubectl 可执行文件、默认命名空间、安全开关、超时和输出上限，并在历史配置中载入、编辑或删除，或用新增连接测试并自动保存另一套连接。页面头部和 DSH 插件详情页右上角的“在侧边栏显示”开关可以隐藏或恢复侧栏入口。DSH 宿主机需安装 kubectl 并拥有可读的 kubeconfig；插件不会读取或返回 kubeconfig 内容，不发送遥测，写操作与 exec 均受显式安全开关约束。"
   }
 }

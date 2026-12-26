@@ -68,6 +68,10 @@ export const Config = z.object({
     .default(65536)
     .description('Maximum UTF-8 bytes of stdout returned from one tool call.')
     .volatile(),
+  showInSidebar: z.boolean()
+    .default(true)
+    .description('Show the K8s Manager entry in the DSH sidebar. Change it from the K8s Manager page header or the plugin detail page.')
+    .volatile(),
   kubeconfigHistory: z.string()
     .default('[]')
     .description('Internal JSON list of saved connections (connection name, kubeconfig, kubectl executable, context, namespace, safety switches, and limits). Managed by the K8s Manager page.')

@@ -1,6 +1,6 @@
 # dsh-k8s-manager
 
-**DeepSeek Harness（DSH）的 Kubernetes 管理器插件。** 配置 kubeconfig 后，DSH 可以通过基于 kubectl 的智能体工具查看并操作 Kubernetes 集群；侧栏还提供 **K8s 管理器** 页面，用于配置连接、按需查看集群概览和 Pod 日志。
+**DeepSeek Harness（DSH）的 Kubernetes 管理器插件。** 配置 kubeconfig 后，DSH 可以通过 14 个基于 kubectl 的智能体工具查看并操作 Kubernetes 集群；侧栏的 **K8s 管理器** 页面用于查看集群概览、Pod 日志、管理命名连接和安全开关。每条命名连接独立保存自己的 kubeconfig 路径、上下文、kubectl 可执行文件、默认命名空间、安全开关、超时和输出上限；页面头部（以及插件详情页）的 **在侧边栏显示** 开关可以隐藏或恢复侧栏入口。
 
 [English](README.md) | 中文
 
@@ -9,7 +9,7 @@
 ## 功能
 
 - **14 个智能体工具**：`k8s_status`、`k8s_get`、`k8s_describe`、`k8s_logs`、`k8s_events`、`k8s_top`、`k8s_api`、`k8s_apply`、`k8s_patch`、`k8s_delete`、`k8s_scale`、`k8s_rollout`、`k8s_wait`，以及默认关闭的 `k8s_exec`。
-- **K8s 管理器侧栏页面**：显示连接状态与可折叠的连接详情（上下文、集群、API 服务器、节点就绪情况、kubectl 与 kubeconfig 路径、服务端版本），以及可收起/展开的节点、Deployment、Pod 表格；命名空间筛选位于 Deployment 与 Pod 区域，另有 Pod 日志、已命名的历史连接和可折叠的连接设置。**连接设置**只读显示当前连接；**历史配置**与 **新增连接** 位于该区域标题行。每条命名连接都独立保存自己的 kubeconfig 路径、上下文、kubectl 可执行文件、默认命名空间、安全开关和限额。两个路径字段都支持直接填写 DSH 宿主机路径；DSH Desktop 还提供可选的 **选择文件…** 按钮。
+- **K8s 管理器侧栏页面**：显示连接状态与可折叠的连接详情（上下文、集群、API 服务器、节点就绪情况、kubectl 与 kubeconfig 路径、服务端版本），以及可收起/展开的节点、Deployment、Pod 表格；命名空间筛选位于 Deployment 与 Pod 区域，另有 Pod 日志、已命名的历史连接和可折叠的连接设置。**连接设置**只读显示当前连接；**历史配置**与 **新增连接** 位于该区域标题行。每条命名连接都独立保存自己的 kubeconfig 路径、上下文、kubectl 可执行文件、默认命名空间、安全开关和限额。两个路径字段都支持直接填写 DSH 宿主机路径；DSH Desktop 还提供可选的 **选择文件…** 按钮。页面右上角的 **在侧边栏显示** 开关（以及插件详情页的同一开关）可以隐藏或恢复侧栏入口，不会停用插件。
 - **通用 kubeconfig 支持**：客户端证书、Bearer Token、exec 凭据插件、云厂商 SSO 等由 kubectl 原生处理，插件自身不会打开或复制 kubeconfig 文件。
 - **无需构建、无硬编码集群**：Host 端只使用 Node 内置模块和 kubectl；浏览器端是普通 React 模块，只依赖少量 DSH API。
 
@@ -17,7 +17,7 @@
 
 | 条件 | 说明 |
 | --- | --- |
-| DSH | 0.3.x；本版本在 DSH `0.3.0-rc.3` 的 Web/Desktop 上验证 |
+| DSH | `>=0.3.0-rc.3`；本版本在 DSH `0.3.0-rc.3` 的 Web/Desktop 上验证 |
 | `kubectl` | 安装在 **DSH 宿主机**（运行 DSH 的机器，不一定是浏览器所在机器）。请选择真正的可执行文件：Windows 通常为 `kubectl.exe`，Linux 和 macOS 为 `kubectl`。[官方下载与安装说明](https://kubernetes.io/docs/tasks/tools/) |
 | Kubernetes 访问权限 | DSH 宿主机可读的 kubeconfig 文件、可访问 API 服务器的网络，以及完成对应操作所需的 RBAC 权限 |
 | 可选 | `metrics-server` 用于 `k8s_top`；访问托管集群时 kubeconfig 中有效的 exec 凭据插件 |
@@ -39,7 +39,7 @@ dsh plugin --profile <profile> add dsh-k8s-manager
 
 # 或从本地目录 / tarball 安装：
 dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager
-dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager-0.3.0.tgz
+dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager-0.3.1.tgz
 ```
 
 然后启动或重启对应 profile 的 DSH，打开侧栏的 **K8s 管理器**。
@@ -47,6 +47,8 @@ dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager-0.3.0.tgz
 ## 配置
 
 打开侧栏 **K8s 管理器**。**连接设置** 默认收起，点击右侧箭头展开；展开后只读显示当前连接的信息：连接名称、kubeconfig 路径、kubectl 可执行文件、上下文、默认命名空间、安全开关、超时和最大输出。**历史配置** 和 **新增连接** 按钮位于“连接设置”标题与问号说明之后。状态行把当前连接名称放在最前，并沿用 **连接设置** 标题前的竖条样式，之后依次是 **已连接** 标记和 **刷新** 按钮。连接正常时状态卡左侧不加彩色边线；连接异常才会显示彩色标记。下方状态卡里的连接详情同样默认收起。
+
+页面右上角的 **在侧边栏显示** 开关可以隐藏或恢复左侧边栏的 K8s 管理器入口。**插件 → 已安装** 中本插件的详情页右上角也提供同一开关，因此隐藏入口后仍可重新开启。此偏好保存在 profile 配置的 `showInSidebar` 字段中（默认 `true`）。
 
 点击 **新增连接** 会打开包含全部连接选项的弹窗。连接名称始终是第一项：
 
@@ -91,6 +93,7 @@ dsh plugin --profile <profile> add /absolute/path/to/dsh-k8s-manager-0.3.0.tgz
     allowExec: false
     timeoutSeconds: 30
     maxOutputBytes: 65536
+    showInSidebar: true
 ```
 
 ### 多集群与多连接
@@ -203,7 +206,7 @@ K8S_TEST_KUBECONFIG=/path/to/kubeconfig K8S_TEST_KUBECTL=/path/to/kubectl.exe np
 
 ## 兼容性与版本
 
-`engines.dsh` 为 `^0.3.0-rc.3`（DSH 0.3 系列，含当前 rc）。Host 端仅依赖 Node 内置模块，并把 `@deepseek-ai/schemastery` 声明为 peer（由 DSH 运行时提供）；浏览器端使用 DSH 提供的 `react`，不导入 DSH 客户端 UI 包。无需构建步骤。
+`engines.dsh` 为 `>=0.3.0-rc.3`：接受 DSH 0.3.0-rc.3 及后续版本，不再局限于 0.3 系列。本版本在 DSH `0.3.0-rc.3` 的 Web/Desktop 上验证。Host 端仅依赖 Node 内置模块，并把 `@deepseek-ai/schemastery` 声明为 peer（由 DSH 运行时提供）；浏览器端使用 DSH 提供的 `react`，不导入 DSH 客户端 UI 包。无需构建步骤。
 
 ## 许可证
 

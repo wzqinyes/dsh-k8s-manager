@@ -1,7 +1,7 @@
 {
   "name": "dsh-k8s-manager",
-  "version": "0.3.0",
-  "description": "Manage Kubernetes clusters from DeepSeek Harness: kubectl-backed agent tools and a cluster overview page with configurable kubeconfig, context, and safety limits.",
+  "version": "0.3.1",
+  "description": "Connect DeepSeek Harness to Kubernetes with 14 kubectl-backed agent tools and the K8s Manager sidebar page. Inspect cluster status, resources, events, metrics and Pod logs; manage named connections with their own kubectl paths; and gate apply, patch, delete, scale, rollout, wait and exec behind explicit safety switches.",
   "keywords": [
     "dsh",
     "dsh-plugin",
@@ -48,7 +48,7 @@
   ],
   "engines": {
     "node": ">=22",
-    "dsh": "^0.3.0-rc.3"
+    "dsh": ">=0.3.0-rc.3"
   },
   "scripts": {
     "test": "node --test tests/unit.test.mjs tests/client.test.mjs",

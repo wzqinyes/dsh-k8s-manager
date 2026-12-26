@@ -66,6 +66,9 @@ window.__ModuleLoader__.load({
       newConnectionSubtitle: 'Fill in the connection settings. A successful test saves and loads the connection.',
       editConnectionSubtitle: 'Update this connection. A successful test saves the changes.',
       closeEditor: 'Close connection editor',
+      showInSidebar: 'Show in sidebar',
+      showInSidebarHint: 'Show the K8s Manager entry in the sidebar. You can turn it back on from the plugin details page.',
+      sidebarVisibilitySaveFailed: 'Could not update the sidebar setting. Try again.',
       contextAutoValue: 'kubeconfig current-context',
       valueOn: 'On',
       valueOff: 'Off',
@@ -245,6 +248,9 @@ window.__ModuleLoader__.load({
       newConnectionSubtitle: '填写连接配置，测试通过后会自动保存并载入该连接。',
       editConnectionSubtitle: '修改这个连接的配置，测试通过后自动保存。',
       closeEditor: '关闭连接编辑窗口',
+      showInSidebar: '在侧边栏显示',
+      showInSidebarHint: '在侧边栏显示 K8s 管理器入口；关闭后可随时在插件详情页重新开启。',
+      sidebarVisibilitySaveFailed: '无法更新侧边栏显示设置，请重试。',
       contextAutoValue: 'kubeconfig 当前上下文',
       valueOn: '开启',
       valueOff: '关闭',
@@ -409,6 +415,7 @@ window.__ModuleLoader__.load({
 .dsh-k8s-shell{display:flex;flex-direction:column;gap:18px;max-width:1160px;min-height:100%;margin:0 auto;padding:32px clamp(20px,4vw,52px) 56px}
 html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-frame-top-clearance,0px))}
 .dsh-k8s-header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.dsh-k8s-header-tools{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:none;max-width:100%;margin-left:auto}
 .dsh-k8s-brand{display:flex;align-items:flex-start;gap:14px;min-width:0}
 .dsh-k8s-brand-mark{display:flex;align-items:center;justify-content:center;flex:none;width:48px;height:48px;border-radius:14px;background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-bg-base);box-shadow:0 14px 30px -18px var(--dsw-alias-brand-primary)}
 .dsh-k8s-brand-copy{min-width:0}
@@ -623,6 +630,20 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
 @media (max-width:700px){.dsh-k8s-brand{gap:10px}.dsh-k8s-brand-mark{width:42px;height:42px;border-radius:12px}.dsh-k8s-title{font-size:22px;line-height:28px}.dsh-k8s-grid{grid-template-columns:1fr}.dsh-k8s-field-wide{grid-column:auto}.dsh-k8s-current-grid{grid-template-columns:1fr}.dsh-k8s-current-wide{grid-column:auto}.dsh-k8s-context-row{flex-wrap:wrap}.dsh-k8s-switch-row{gap:12px}.dsh-k8s-editor-modal{padding:18px 16px}}
 @media (max-width:480px){.dsh-k8s-shell{padding-top:22px;padding-bottom:36px}.dsh-k8s-summary{grid-template-columns:1fr}.dsh-k8s-summary-card{padding:15px 16px}.dsh-k8s-card{padding:16px}.dsh-k8s-switch-grid{gap:8px}.dsh-k8s-switch-row{gap:8px;padding:10px 10px}.dsh-k8s-switch-label{font-size:12px}.dsh-k8s-kubeconfig-item{gap:8px;padding:8px}.dsh-k8s-file-row .dsh-k8s-input{flex-basis:100%}.dsh-k8s-file-row .dsh-k8s-path-btn{flex:1 1 auto}}
 @media (prefers-reduced-motion:reduce){.dsh-k8s-page *{transition:none !important}}
+`
+
+    const sidebarToggleCss = `
+.dsh-k8s-sidebar-toggle-wrap{display:inline-flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0;max-width:100%;flex-wrap:wrap}
+.dsh-k8s-sidebar-toggle{display:inline-flex;align-items:center;gap:9px;flex:none;margin:0;padding:4px 4px 4px 10px;border:0;border-radius:999px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:13px;line-height:20px;cursor:pointer;white-space:nowrap;transition:background-color .12s ease,color .12s ease}
+.dsh-k8s-sidebar-toggle:hover:not(:disabled){background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-primary)}
+.dsh-k8s-sidebar-toggle:disabled{cursor:default;opacity:.55}
+.dsh-k8s-sidebar-toggle:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
+.dsh-k8s-sidebar-toggle-label{user-select:none}
+.dsh-k8s-sidebar-toggle-track{display:inline-flex;align-items:center;flex:none;box-sizing:border-box;width:34px;height:19px;padding:2px;border-radius:999px;background:var(--dsw-alias-border-l2);transition:background-color .12s ease}
+.dsh-k8s-sidebar-toggle[aria-checked='true'] .dsh-k8s-sidebar-toggle-track{background:var(--dsw-alias-brand-primary)}
+.dsh-k8s-sidebar-toggle-knob{display:block;width:15px;height:15px;border-radius:50%;background:var(--dsw-alias-label-primary-foreground);transition:transform .12s ease}
+.dsh-k8s-sidebar-toggle[aria-checked='true'] .dsh-k8s-sidebar-toggle-knob{transform:translateX(15px)}
+.dsh-k8s-sidebar-toggle-error{max-width:240px;color:var(--dsw-alias-state-error-primary);font-size:12px;line-height:1.4}
 `
 
     function routeUrl(path, params) {
@@ -966,6 +987,55 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
           disabled: !!disabled,
           onClick: () => onChange(!checked),
         }, h('span', { className: 'dsh-k8s-switch-knob', 'aria-hidden': true })))
+    }
+
+    function showInSidebarFromSnapshot(snapshot) {
+      return !(snapshot && snapshot.status === 'ready' && snapshot.value && snapshot.value.showInSidebar === false)
+    }
+
+    function SidebarVisibilityControl({ t, form }) {
+      const [snapshot, setSnapshot] = useState(() => form.getSnapshot())
+      const [busy, setBusy] = useState(false)
+      const [error, setError] = useState('')
+      useEffect(() => {
+        const unsubscribe = form.subscribe(() => {
+          setSnapshot(form.getSnapshot())
+          setError('')
+        })
+        setSnapshot(form.getSnapshot())
+        return unsubscribe
+      }, [form])
+
+      const ready = Boolean(snapshot && snapshot.status === 'ready')
+      const checked = showInSidebarFromSnapshot(snapshot)
+      const disabled = busy || !ready || snapshot.writable === false
+      const toggle = async () => {
+        if (disabled) return
+        const base = form.getSnapshot()
+        if (!base || base.status !== 'ready' || base.writable === false) return
+        setBusy(true)
+        setError('')
+        try {
+          const accepted = await form.mutate([{ op: 'set', path: ['showInSidebar'], value: !showInSidebarFromSnapshot(base) }], base.revision)
+          if (!accepted) setError(t('sidebarVisibilitySaveFailed'))
+        } catch {
+          setError(t('sidebarVisibilitySaveFailed'))
+        } finally {
+          setBusy(false)
+        }
+      }
+
+      return h('span', { className: 'dsh-k8s-sidebar-toggle-wrap' },
+        h('style', null, sidebarToggleCss),
+        h('button', {
+          type: 'button', role: 'switch', className: 'dsh-k8s-sidebar-toggle',
+          'aria-checked': checked, 'aria-label': t('showInSidebar'), 'aria-busy': busy ? 'true' : undefined,
+          title: t('showInSidebarHint'), disabled, onClick: () => { void toggle() },
+        },
+        h('span', { className: 'dsh-k8s-sidebar-toggle-label' }, t('showInSidebar')),
+        h('span', { className: 'dsh-k8s-sidebar-toggle-track', 'aria-hidden': true },
+          h('span', { className: 'dsh-k8s-sidebar-toggle-knob' }))),
+        error ? h('span', { className: 'dsh-k8s-sidebar-toggle-error', role: 'alert' }, error) : null)
     }
 
     function FactValue({ value, mono }) {
@@ -1923,7 +1993,9 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
               h('div', { className: 'dsh-k8s-brand-copy' },
                 h('div', { className: 'dsh-k8s-eyebrow' }, t('eyebrow')),
                 h('h1', { className: 'dsh-k8s-title' }, t('title')),
-                h('p', { className: 'dsh-k8s-subtitle' }, t('subtitle'))))),
+                h('p', { className: 'dsh-k8s-subtitle' }, t('subtitle')))),
+            h('div', { className: 'dsh-k8s-header-tools' },
+              h(SidebarVisibilityControl, { t, form }))),
 
           h('section', { id: 'dsh-k8s-settings', className: 'dsh-k8s-card dsh-k8s-settings-card', 'data-open': settingsOpen ? 'true' : 'false' },
             h('div', { className: 'dsh-k8s-settings-head dsh-k8s-history-anchor' },
@@ -2137,10 +2209,40 @@ html[data-platform='darwin'] .dsh-k8s-shell{padding-top:calc(32px + var(--dsh-fr
           name: 'main', key: PANEL_ID, locale: NS,
         }, props => h(KubernetesPage, { ...props, form })))
 
-        ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
-          name: 'sidebar.panellist', id: PANEL_ID, order: 20, locale: NS,
-          label: () => t('panel'),
-        }, SidebarIcon))
+        ctx.slots.inject('plugins.detail.actions', () => ctx.slots.register({
+          name: 'plugins.detail.actions', id: `${CONFIG_NAMESPACE}-sidebar-visibility`, order: 20, locale: NS,
+        }, props => {
+          const subject = props.subject
+          if (!subject || subject.kind !== 'bundle' || !subject.pkg || subject.pkg.name !== CONFIG_NAMESPACE) return null
+          return h(SidebarVisibilityControl, { t: props.t || t, form })
+        }))
+
+        let disposeSidebar = null
+        let sidebarShown = false
+        const syncSidebarEntry = () => {
+          const visible = showInSidebarFromSnapshot(form.getSnapshot())
+          if (visible === sidebarShown) return
+          sidebarShown = visible
+          if (visible) {
+            disposeSidebar = ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
+              name: 'sidebar.panellist', id: PANEL_ID, order: 20, locale: NS,
+              label: () => t('panel'),
+            }, SidebarIcon))
+          } else {
+            if (typeof disposeSidebar === 'function') disposeSidebar()
+            disposeSidebar = null
+          }
+        }
+        ctx.effect(() => {
+          syncSidebarEntry()
+          const unsubscribe = form.subscribe(syncSidebarEntry)
+          return () => {
+            if (typeof unsubscribe === 'function') unsubscribe()
+            if (typeof disposeSidebar === 'function') disposeSidebar()
+            disposeSidebar = null
+            sidebarShown = false
+          }
+        }, 'k8s-manager: sidebar visibility')
       },
     }
   },
